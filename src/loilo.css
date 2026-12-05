@@ -743,11 +743,16 @@ html[data-m3e-account="mirror"] body .uiPopover:has(> .userProfileV2Popover) {
 html body #loilo-m3e-account {
   position: fixed !important;
   /* Mirror pins over the original button. The button cell now carries the
-     64px primary tabs mirror (section 15), so bar ≈ 10px top margin + 64px;
-     a 40px button centers at top 22px. */
+     nav-bar mirror (section 15) on pages that have it: a flush 64px bar
+     centers a 40px button at top 12px. Pages without the top-bar mirror
+     keep the original 10px-offset header geometry. */
   top: 22px !important;
   right: 12px !important;
   z-index: 60 !important;
+}
+
+html[data-m3e-topbar="mirror"] body #loilo-m3e-account {
+  top: 12px !important;
 }
 
 html body #loilo-m3e-account-menu {
@@ -801,9 +806,12 @@ html[data-m3e-topbar="mirror"] body .courseMenuTabList {
 }
 
 /* The expanded bar's items are 40px tall, not 40px buttons in a 40px row
-   with no padding: the grid row and header must grow to hold them. */
+   with no padding: the grid row and header must grow to hold them.
+   LoiLo offsets the header with `margin: 10px 16px 2px`; the bar is a
+   full-bleed top bar, so with the mirror it sits flush to the top. */
 html[data-m3e-topbar="mirror"] body .navHeader.courseMenuHeader {
   height: auto !important;
+  margin: 0 !important;
 }
 html[data-m3e-topbar="mirror"] body .navHeaderGrid {
   grid-template-rows: auto !important;

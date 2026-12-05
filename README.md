@@ -140,7 +140,9 @@ M3E navigation bar の expanded mode で作り直す。`.navHeader.courseMenuHea
 shrink-wrap するホストに `width: 100%` を与える。項目はコンポーネント既定の
 fit-content 幅のまま `.base { justify-content: center }` で中央に寄せて
 クラスタを作る（右端のアカウント mirror とは離れる）。
-loilo.css section 15。ヘッダー行は 40px からバーの高さに伸びる。
+loilo.css section 15。ヘッダー行は 40px からバーの高さに伸び、LoiLo の
+`margin: 10px 16px 2px` を外してバーは top に密着する。アカウント mirror の
+top はこのモードでは 12px（40px ボタンの中心合わせ）。
 
 `src/tabs.js` は **IIFE で包むこと**。MAIN world の content script はページと
 大域スコープを共有するため、`rail.js` が大域に宣言している
