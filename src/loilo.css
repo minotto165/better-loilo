@@ -968,9 +968,16 @@ html body #loilo-m3e-timeline {
 }
 html body #loilo-m3e-timeline .loilo-m3e-tl-header {
   display: flex !important;
-  align-items: baseline !important;
+  align-items: center !important;
   justify-content: space-between !important;
   gap: 12px !important;
+}
+/* more icon-button in the header: keep it quiet, variant-toned */
+html body #loilo-m3e-timeline .loilo-m3e-tl-header > m3e-icon-button {
+  width: 32px !important;
+  height: 32px !important;
+  margin-inline-start: auto !important;
+  color: var(--md-sys-color-on-surface-variant, inherit) !important;
 }
 html body #loilo-m3e-timeline .loilo-m3e-tl-name {
   font-size: 14px !important;
@@ -989,7 +996,7 @@ html body #loilo-m3e-timeline .loilo-m3e-tl-date {
 html body #loilo-m3e-timeline .loilo-m3e-tl-body {
   display: flex !important;
   gap: 16px !important;
-  align-items: flex-start !important;
+  align-items: center !important;
   width: 100% !important;
 }
 html body #loilo-m3e-timeline .loilo-m3e-tl-thumb {
@@ -1011,7 +1018,7 @@ html body #loilo-m3e-timeline .loilo-m3e-tl-thumb img {
 html body #loilo-m3e-timeline .timelineEntryDesc {
   min-width: 0 !important;
   display: flex !important;
-  align-items: flex-start !important;
+  align-items: center !important;
   gap: 6px !important;
   font-size: 14px !important;
   line-height: 20px !important;
@@ -1021,6 +1028,9 @@ html body #loilo-m3e-timeline .timelineEntryDescIcon {
   width: 20px !important;
   height: 20px !important;
   flex: none !important;
+  /* LoiLo ships this as a bright-blue SVG blob (teacher) — mute it to the
+     variant tone so it stops shouting on the M3 card surface. */
+  filter: grayscale(1) brightness(1.6) !important;
 }
 html body #loilo-m3e-timeline .timelineSharedDelimiter {
   white-space: pre !important;
@@ -1057,6 +1067,17 @@ html body #loilo-m3e-timeline .loilo-m3e-tl-thumb:has(img[data-loaded="true"])::
    stray link. Keep the affordance via color only. */
 html body #loilo-m3e-timeline .timelineSharedSecondary {
   text-decoration: none !important;
+}
+
+/* The body row sits in the card's content slot; cap its width so the member
+   row never rides the 16px inset. */
+html body #loilo-m3e-timeline .loilo-m3e-tl-body {
+  min-width: 0 !important;
+}
+html body #loilo-m3e-timeline .timelineEntryDesc {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
 }
 
 

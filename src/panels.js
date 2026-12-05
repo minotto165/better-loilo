@@ -301,6 +301,7 @@ function buildTimelineCard(row) {
   // card. Structure: [thumb button][desc icon + primary + delimiter + shared N].
   const body = document.createElement("div");
   body.className = "loilo-m3e-tl-body";
+  body.setAttribute("slot", "content");
   const origThumbBtn = row.querySelector(".timelineBalloonContent > .uiButton");
   const origDesc = row.querySelector(".timelineEntryDesc");
   if (origThumbBtn) {
@@ -316,21 +317,24 @@ function buildTimelineCard(row) {
   if (origDesc) {
     const desc = origDesc.cloneNode(true);
     desc.removeAttribute("title");
-    // Forward the trailing shared-members button (他N人) by index.
-    const origBtns = [...origDesc.querySelectorAll(".uiButton, [role=button]")];
-    [...desc.querySelectorAll(".uiButton, [role=button]")].forEach((b, i) => {
-      b.__fwd = origBtns[i] || null;
-      if (b.__fwd)
-        b.addEventListener("click", (e) => {
-          e.stopPropagation();
-          forward(b.__fwd, e);
-        });
+    // Forward the trailing shared-members button (他N人) by index. Resolve
+    // originals lazily at click time: LoiLo re-renders rows around the
+    // mirror builds, and expandos wired from a pre-transition snapshot die
+    // with the node they point at.
+    const origDescRef = origDesc;
+    desc.addEventListener("click", (e) => {
+      const target = e.target.closest(".uiButton, [role=button]");
+      if (!target || !origDescRef.isConnected) return;
+      const origBtns = [...origDescRef.querySelectorAll(".uiButton, [role=button]")];
+      const cloneBtns = [...desc.querySelectorAll(".uiButton, [role=button]")];
+      const original = origBtns[cloneBtns.indexOf(target)];
+      if (original) forward(original, e);
     });
     body.append(desc);
   }
   card.append(body);
-  const actions = document.createElement("m3e-card-actions");
-  actions.setAttribute("slot", "actions");
+  // The more affordance rides the header's trailing side (M3 expressives keep
+  // overflow controls near the title, not on their own row).
   const more = document.createElement("m3e-icon-button");
   const mi = document.createElement("m3e-icon");
   mi.setAttribute("name", GRID_ICON);
@@ -341,8 +345,7 @@ function buildTimelineCard(row) {
     e.stopPropagation();
     if (more.__fwd) forward(more.__fwd, e);
   });
-  actions.append(more);
-  card.append(actions);
+  header.append(more);
 
   return card;
 }
