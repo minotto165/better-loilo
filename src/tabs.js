@@ -1,12 +1,6 @@
-/* Wrapped in an IIFE: content scripts in the MAIN world share the page's
- * global scope with src/rail.js, which also declares top-level let/function
- * names (pending, reconcile, start, ...). A redeclaration there would throw
- * "Identifier ... has already been declared" and silently kill this file.
- */
-(() => {
 /**
  * Top tab bar mirror: rebuilds LoiLo's header tabs (ノート / 共有ノート /
- * 提出物 / タイムライン) as real M3E primary tabs.
+ * 提出物 / タイムライン) as an M3E navigation bar in compact mode.
  *
  *   .navHeader.courseMenuHeader
  *     .navHeaderGrid (grid, rows 40px)
@@ -15,15 +9,17 @@
  *             (role=tab, aria-selected, .courseMenuTabContent > .relative > icon+badge, span label)
  *
  * In m3e terms that is:
- *   <m3e-tabs variant="primary">
- *     <m3e-tab selected> <span slot="icon">…<m3e-badge for>…</span> label </m3e-tab>
+ *   <m3e-nav-bar mode="compact">
+ *     <m3e-nav-item selected> <span slot="icon">…<m3e-badge for>…</span> label </m3e-nav-item>
  *     …
- *   </m3e-tabs>
+ *   </m3e-nav-bar>
  *
- * Primary tabs are the canonical M3 top-level view switcher: icon above the
- * label, 64px tall, label.small type, selected = primary + 3px active
- * indicator inset 2px, divider under the tablist (TabsElement.ts). The app
- * bar row grows from 40px to the tabs' height (loilo.css section 15).
+ * The nav bar's compact mode is the canonical M3 destination switcher for
+ * 3–5 views: vertical items (icon above label, NavBarElement.ts →
+ * NavItemOrientation "vertical"), a 56×32px secondary-container pill behind
+ * the icon, min-width 112px per item on a surface-container bar, label.medium
+ * type (NavItemElement.ts). The header row grows from 40px to the bar's
+ * height (loilo.css section 15).
  *
  * React owns the original nodes, so nothing is moved or removed. The original
  * list is hidden with CSS and this mirror is built from fresh nodes; every
@@ -32,9 +28,18 @@
  * pattern as src/rail.js — rebuilds the mirror when React re-renders.
  */
 
-document.documentElement.dataset.m3eTabsBoot = "1";
+(() => {
+/**
+ * Top bar mirror. Wrapped in an IIFE: content scripts in the MAIN world share
+ * the page's global scope with src/rail.js, which also declares top-level
+ * let/function names (pending, reconcile, start, ...). A redeclaration there
+ * would throw "Identifier ... has already been declared" and silently kill
+ * this file.
+ */
 
-const TABS_ID = "loilo-m3e-tabs";
+document.documentElement.dataset.m3eTopbarBoot = "1";
+
+const BAR_ID = "loilo-m3e-nav-bar";
 
 /** LoiLo tab icon class → registered Material Symbol (same map as gen-icons). */
 const TAB_ICONS = {
@@ -53,10 +58,6 @@ function listEl() {
   return document.querySelector(".courseMenuTabList");
 }
 
-function labelOf(el) {
-  return (el?.innerText ?? "").replace(/\s+/g, " ").trim();
-}
-
 /** Trailing text span holds the pure label; the badge digit lives elsewhere. */
 function labelOfTab(o) {
   const span = o.querySelector(".courseMenuTabContent > span");
@@ -65,8 +66,8 @@ function labelOfTab(o) {
 
 /**
  * Label + badge text. aria-selected is deliberately excluded: selection moves
- * are synced in place (syncSelection) so the indicator slides instead of the
- * whole bar being rebuilt.
+ * are synced in place (syncSelection) so the pill indicator animates instead
+ * of the whole bar being rebuilt.
  */
 function tabsSignature() {
   return originalTabs()
@@ -78,10 +79,10 @@ function tabsSignature() {
 }
 
 function syncSelection() {
-  const tabs = document.getElementById(TABS_ID);
-  if (!tabs) return;
+  const bar = document.getElementById(BAR_ID);
+  if (!bar) return;
   const orig = originalTabs();
-  const mir = tabs.querySelectorAll("m3e-tab");
+  const mir = bar.querySelectorAll("m3e-nav-item");
   orig.forEach((o, i) => {
     mir[i]?.toggleAttribute("selected", o.getAttribute("aria-selected") === "true");
   });
@@ -91,22 +92,22 @@ function build() {
   const list = listEl();
   const orig = originalTabs();
   if (!list || !orig.length) {
-    document.documentElement.removeAttribute("data-m3e-tabs");
-    document.getElementById(TABS_ID)?.remove();
+    document.documentElement.removeAttribute("data-m3e-topbar");
+    document.getElementById(BAR_ID)?.remove();
     return false;
   }
   const cell = list.parentElement;
-  document.getElementById(TABS_ID)?.remove();
+  document.getElementById(BAR_ID)?.remove();
 
-  const tabs = document.createElement("m3e-tabs");
-  tabs.id = TABS_ID;
-  tabs.setAttribute("variant", "primary");
-  tabs.setAttribute("aria-label", "表示切り替え");
+  const bar = document.createElement("m3e-nav-bar");
+  bar.id = BAR_ID;
+  bar.setAttribute("mode", "compact");
+  bar.setAttribute("aria-label", "表示切り替え");
 
   let anchorN = 0;
   for (const o of orig) {
-    const tab = document.createElement("m3e-tab");
-    tab.__fwd = o;
+    const item = document.createElement("m3e-nav-item");
+    item.__fwd = o;
 
     // Icon in its own wrapper so a badge can anchor to it. The icon itself is
     // a registered m3e-icon (same symbol the CSS icon replacement uses).
@@ -130,23 +131,24 @@ function build() {
       b.textContent = count;
       wrap.append(b);
     }
-    tab.append(wrap);
+    item.append(wrap);
 
-    tab.append(document.createTextNode(labelOfTab(o)));
-    if (o.getAttribute("aria-selected") === "true") tab.setAttribute("selected", "");
-    tabs.append(tab);
+    item.append(document.createTextNode(labelOfTab(o)));
+    if (o.getAttribute("aria-selected") === "true") item.setAttribute("selected", "");
+    bar.append(item);
   }
 
-  // m3e-tab activates itself on click (TabElement #handleClick → _activate);
-  // this listener only forwards to the original tab so LoiLo's router runs.
-  // No preventDefault/stopPropagation: m3e must keep its own activation.
-  tabs.addEventListener("click", (e) => {
-    const tab = e.composedPath().find((n) => n.tagName === "M3E-TAB");
-    if (tab && tab.__fwd) tab.__fwd.click();
+  // m3e-nav-item selects itself on click (NavItemElement #handleClick →
+  // beforeinput → selected); this listener only forwards to the original tab
+  // so LoiLo's router runs. No preventDefault/stopPropagation: m3e must keep
+  // its own selection.
+  bar.addEventListener("click", (e) => {
+    const item = e.composedPath().find((n) => n.tagName === "M3E-NAV-ITEM");
+    if (item && item.__fwd) item.__fwd.click();
   });
 
-  cell.append(tabs);
-  document.documentElement.setAttribute("data-m3e-tabs", "mirror");
+  cell.append(bar);
+  document.documentElement.setAttribute("data-m3e-topbar", "mirror");
   return true;
 }
 
@@ -156,14 +158,14 @@ function reconcile() {
   pending = 0;
   try {
     const sig = tabsSignature();
-    const tabs = document.getElementById(TABS_ID);
-    if (!tabs || sig !== lastSignature) {
+    const bar = document.getElementById(BAR_ID);
+    if (!bar || sig !== lastSignature) {
       if (build()) lastSignature = tabsSignature();
     } else {
       syncSelection();
     }
   } catch (e) {
-    document.documentElement.dataset.m3eTabs = "error:" + (e?.message || String(e)).slice(0, 60);
+    document.documentElement.dataset.m3eTopbar = "error:" + (e?.message || String(e)).slice(0, 60);
   }
 }
 
@@ -182,8 +184,8 @@ function watchTabs() {
 }
 
 function start() {
-  if (!customElements.get("m3e-tabs")) {
-    document.documentElement.dataset.m3eTabs = "no-custom-elements";
+  if (!customElements.get("m3e-nav-bar")) {
+    document.documentElement.dataset.m3eTopbar = "no-custom-elements";
     return; // bundle not loaded
   }
   watchTabs();

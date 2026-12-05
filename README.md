@@ -115,21 +115,26 @@
 ### 上部タブバーの mirror（`src/tabs.js`）
 
 コースヘッダーのタブ（ノート / 共有ノート / 提出物 / タイムライン）を本物の
-M3E primary tabs で作り直す。`.navHeader.courseMenuHeader` 内の
-`.courseMenuTabList`（role=tab の 4 ボタン）を隠し、同じセルに
-`<m3e-tabs variant="primary">` を置く。各タブは
+M3E navigation bar の compact mode で作り直す。`.navHeader.courseMenuHeader`
+内の `.courseMenuTabList`（role=tab の 4 ボタン）を隠し、同じセルに
+`<m3e-nav-bar mode="compact">` を置く。各項目（`m3e-nav-item`）は
 
+- vertical orientation: アイコンの上ラベルの下、アイコンの後ろに
+  56×32px の secondary-container pill（NavItemElement.ts）
+- 項目は最小幅 112px、ラベルは `label.medium`（12px/500/16px —
+  テーマの `--md-sys-typescale-label-medium-*`。タブの 14px
+  label.large とは別役割）、バーの背景は surface-container
 - `slot="icon"` の span に `<m3e-icon>`（`.uiIcon_icon_*` の対応表で rounded）
 - 元タブに `.courseMenuTabBadge` があればその span に `<m3e-badge for>` を
   `position="above-after"` で錨止め（提出数）
 - ラベルはテキストノード。`selected` 属性は元の `aria-selected` に追従
 
-クリックは mirror 側リスナで元タブへ転送（`preventDefault` しないので
-m3e 自身の activation も生きる）。React の再描画は rail と同じ
-body レベルの `MutationObserver` + シグネチャ比較で reconcile する。
-primary tabs は高さ 64px・ラベル `label.small`（14px/500/20px）・選択色
-primary・3px の active indicator（左右 2px インセット）で、ヘッダー行は
-40px から tabs の高さに伸びる（loilo.css section 15）。
+クリックは mirror 側リスナで元タブへ転送。`m3e-nav-item` は自分で
+`selected` を立てる（`NavItemElement#handleClick` → beforeinput）ので
+`preventDefault` しない。React の再描画は rail と同じ body レベルの
+`MutationObserver` + シグネチャ比較で reconcile する。バーは最小高さ
+64px（実質 68px: pill 32px + gap 4px + ラベル 20px + ブロック余白
+6px×2）なので、ヘッダー行は 40px から伸びる（loilo.css section 15）。
 
 `src/tabs.js` は **IIFE で包むこと**。MAIN world の content script はページと
 大域スコープを共有するため、`rail.js` が大域に宣言している

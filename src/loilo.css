@@ -785,30 +785,33 @@ html body #loilo-m3e-account-menu .account-head > div:nth-child(n + 2) {
 /* ============================================================
    15. Top tab bar mirror (src/tabs.js)
    LoiLo's header tabs (ノート / 共有ノート / 提出物 / タイムライン)
-   are 160×40 buttons in a 40px row. Rebuilt as a real m3e-tabs,
-   variant primary — the M3 top-level view switcher: icon above
-   label, 64px tall, title.small type, selected = primary with a
-   3px active indicator inset 2px (TabsElement.ts).
+   are 160×40 buttons in a 40px row. Rebuilt as a real m3e-nav-bar
+   in compact mode — the M3 destination switcher for 3–5 views:
+   vertical items (icon above label), a 56×32px secondary-container
+   pill behind the icon, min-width 112px per item on a
+   surface-container bar, label.medium type (NavBarElement.ts /
+   NavItemElement.ts).
    ============================================================ */
 
 /* Hide the original list only while the mirror exists; a failed build
    falls back to LoiLo's own tab bar. */
-html[data-m3e-tabs="mirror"] body .courseMenuTabList {
+html[data-m3e-topbar="mirror"] body .courseMenuTabList {
   display: none !important;
 }
 
-/* Primary tabs are 64px (+1px divider under the tablist), not 40px: the
-   grid row and header must grow to hold them. */
-html[data-m3e-tabs="mirror"] body .navHeader.courseMenuHeader {
+/* The compact nav bar is 64px min-height (icon pill 32px + 4px gap +
+   20px label + 6px block margins), not 40px: the grid row and header
+   must grow to hold it. */
+html[data-m3e-topbar="mirror"] body .navHeader.courseMenuHeader {
   height: auto !important;
 }
-html[data-m3e-tabs="mirror"] body .navHeaderGrid {
+html[data-m3e-topbar="mirror"] body .navHeaderGrid {
   grid-template-rows: auto !important;
 }
 
-/* Icon wrapper inside each tab: 24px square, relative so the anchored
+/* Icon wrapper inside each item: 24px square, relative so the anchored
    m3e-badge positions against it. */
-html body #loilo-m3e-tabs [slot="icon"] {
+html body #loilo-m3e-nav-bar [slot="icon"] {
   position: relative !important;
   display: inline-flex !important;
   width: 24px !important;
