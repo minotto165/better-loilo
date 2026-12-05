@@ -965,6 +965,13 @@ html[data-m3e-panels~="timeline"] body .timelineBody > .timelineRow {
 html[data-m3e-panels~="timeline-pump"] body .timelineBody > .timelineRow {
   display: flex !important;
 }
+/* The original scroller (.navBody.timelineBody) is display:none under the
+   mirror, so the mirror (tall) is clipped by .navBody.courseMenuBody
+   (overflow:hidden) with nothing to scroll. Give the panel nav the
+   scroller role instead. */
+html[data-m3e-panels~="timeline"] body .nav.timelinePanelNav {
+  overflow-y: auto !important;
+}
 html body #loilo-m3e-timeline {
   max-width: 720px !important;
   margin-inline: auto !important;
