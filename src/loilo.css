@@ -958,6 +958,13 @@ html body #loilo-m3e-subs {
 html[data-m3e-panels~="timeline"] body .timelineBody > .timelineRow {
   display: none !important;
 }
+/* pumpTimelineImages() swaps the attr to "timeline-pump" while it sweeps the
+   scroller, so the originals get a box and LoiLo's viewport-based image
+   loader fires for them; the rows are below the fold anyway, the user never
+   sees them. */
+html[data-m3e-panels~="timeline-pump"] body .timelineBody > .timelineRow {
+  display: flex !important;
+}
 html body #loilo-m3e-timeline {
   max-width: 720px !important;
   margin-inline: auto !important;

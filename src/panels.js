@@ -274,7 +274,9 @@ function timelineSignature() {
         return (
           (name?.textContent ?? "").trim().slice(0, 40) +
           "\u0002" +
-          (desc?.textContent ?? "").trim().slice(0, 80)
+          (desc?.textContent ?? "").trim().slice(0, 80) +
+          "\u0002" +
+          (r.querySelector("img")?.dataset.loaded ?? "")
         );
       })
       .join("\u001f")
@@ -382,6 +384,12 @@ function reconcile() {
       document.documentElement.dataset.m3ePanelsError = key + ":" + (e?.message || String(e)).slice(0, 60);
     }
   }
+  // Kick the thumbnail pump when timeline entries still carry 1x1 stubs.
+  try {
+    if (document.documentElement.dataset.m3ePanels?.includes("timeline")) {
+      pumpIfTimelineStubs();
+    }
+  } catch {}
   // LoiLo controls panel visibility itself (React toggles the group's
   // computed display for empty or inactive states); the mirror must follow
   // whatever is actually shown, not just what exists in the DOM.
@@ -396,6 +404,58 @@ function reconcile() {
 function scheduleReconcile() {
   if (pending) return;
   pending = requestAnimationFrame(reconcile);
+}
+
+/* The original timeline rows are display:none under our mirror rule, so
+   LoiLo's viewport-based image loader never fires for them (no box = no
+   intersection) and cloned thumbs stay 1x1 stubs forever. The scroller is
+   column-reverse: scrollTop runs negative (0 = newest/bottom, negative =
+   older/top). Pump = briefly reveal the rows so the IntersectionObserver
+   sees them, sweep the scroller across its full range, then re-hide.
+   Mirrors pick the real images up on the next reconcile because
+   timelineSignature() includes each row's img[data-loaded]. */
+let pumping = false;
+let lastPump = 0;
+function pumpTimelineImages() {
+  if (pumping) return;
+  if (Date.now() - lastPump < 8000) return; // cooldown: no pump loops
+  lastPump = Date.now();
+  const scroller = document.querySelector(".navBody.timelineBody");
+  const root = timelineRoot();
+  if (!scroller || !root) return;
+  const rows = [...root.querySelectorAll(":scope > .timelineRow")];
+  if (!rows.length) return;
+  const stubs = rows.filter((r) => r.querySelector("img")?.dataset.loaded !== "true");
+  if (!stubs.length) return; // everyone loaded, nothing to pump
+  pumping = true;
+  const panels = document.documentElement.getAttribute("data-m3e-panels") || "";
+  // Temporarily reveal originals: swap our hide attr off for the sweep.
+  document.documentElement.setAttribute(
+    "data-m3e-panels",
+    panels.replace(/\btimeline\b/, "timeline-pump")
+  );
+  const bottom = scroller.scrollTop; // column-reverse: 0 = newest end
+  let i = 0;
+  const sweep = () => {
+    if (i < 40) {
+      scroller.scrollTop = i++ * -300; // climb toward the oldest end
+      setTimeout(sweep, 160);
+      return;
+    }
+    scroller.scrollTop = bottom; // return to the newest end
+    document.documentElement.setAttribute("data-m3e-panels", panels);
+    pumping = false;
+    scheduleReconcile(); // mirror rebuilds with whatever loaded
+  };
+  sweep();
+}
+function pumpIfTimelineStubs() {
+  const root = timelineRoot();
+  if (!root) return;
+  const stubs = [...root.querySelectorAll(":scope > .timelineRow img")].filter(
+    (img) => img.dataset.loaded !== "true"
+  );
+  if (stubs.length) setTimeout(pumpTimelineImages, 600);
 }
 
 const SIGS = { notes: notesSignature, subs: subsSignature, timeline: timelineSignature };
