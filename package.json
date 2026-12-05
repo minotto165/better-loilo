@@ -1,0 +1,24 @@
+{
+  "name": "loilo-m3e",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Material 3 Expressive re-skin for LoiLoNote School",
+  "scripts": {
+    "tokens": "esbuild scripts/gen-tokens.mjs --bundle --platform=node --format=esm --outfile=.tmp/gen-tokens.bundle.mjs --log-level=warning && node .tmp/gen-tokens.bundle.mjs",
+    "icons": "node scripts/gen-icons.mjs",
+    "vendor": "esbuild src/vendor/m3e-entry.js --bundle --format=iife --minify --target=chrome120 --outfile=src/vendor/m3e.bundle.js --log-level=warning",
+    "build": "npm run tokens && npm run icons && npm run vendor",
+    "mock": "python3 scripts/mock.py"
+  },
+  "devDependencies": {
+    "@material-symbols/svg-400": "^0.50.0",
+    "@material/material-color-utilities": "^0.4.0",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@m3e/icons": "^2.13.9",
+    "@m3e/web": "^2.13.9",
+    "lit": "^3.3.3"
+  }
+}

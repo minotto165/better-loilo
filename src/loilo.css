@@ -1,0 +1,712 @@
+/* ============================================================
+   LoiLo M3E — Layer 2: application
+   ------------------------------------------------------------
+   Re-skins LoiLoNote's existing DOM with Material 3 Expressive
+   shape, state, elevation, motion and type. No element is added
+   or removed, so React's virtual DOM is never disturbed.
+
+   Selectors are prefixed with `html` to win over bundle-app.css
+   (same origin author sheet, but loaded earlier).
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Shape: M3E radius scale + corner family
+   M3E sets `corner-*-shape: superellipse(1)` on every component (the
+   default `round` family computes to that), so we match it instead of
+   inventing a squircle. `corner-shape` is Chrome 139+.
+   ------------------------------------------------------------ */
+
+html .uiDialogContent,
+html .uiPopover,
+html .centerDialogInner,
+html .textCardDialog,
+html .sendDialog,
+html .addWebCardDialog,
+html .submissionBoxCreateDialog,
+html .tutorialDialog,
+html .sharedURLConfirmDialog,
+html .loginWarningWrapper,
+html .sideDrawer,
+html .navBody,
+html .navHeader,
+html .roundListItem,
+html .noteListGridItem,
+html .noteListListItem,
+html .courseListCell,
+/* A superellipse at 8px reads as a pointed corner, so the small
+   controls keep the plain radius and only the large surfaces morph. */
+html .navCreateButton,
+html .uiButton,
+html .toggleButton,
+html .calendarPanel {
+  corner-shape: superellipse(1);
+}
+
+/* Dialogs and sheets: extra-large M3E corners */
+html .uiDialogContent {
+  border-radius: var(--m3e-corner-xl);
+}
+html .centerDialogInner {
+  border-radius: var(--m3e-corner-xl);
+}
+html .textCardDialog,
+html .sendDialog,
+html .addWebCardDialog,
+html .submissionBoxCreateDialog,
+html .tutorialDialog,
+html .sharedURLConfirmDialog {
+  border-radius: var(--m3e-corner-xl);
+}
+
+/* Menus / popovers: large corners */
+html .uiPopover {
+  border-radius: var(--m3e-corner-lg-plus);
+}
+
+/* Buttons: expressive pill by default, morph to a tighter radius
+   while pressed (M3E "shape morph"). */
+html .navCreateButton {
+  border-radius: var(--m3e-corner-full);
+  /* LoiLo paints this button primary-container and writes the label in
+     --primaryBlue. In a dark scheme primary is light, so the label needs
+     the matching on-colour instead. */
+  color: var(--md-sys-color-on-primary-container);
+  transition:
+    border-radius var(--m3e-spring-fast-effects),
+    background-color var(--m3e-dur-short4) var(--m3e-ease-standard),
+    box-shadow var(--m3e-dur-short4) var(--m3e-ease-standard);
+}
+html .navCreateButton:active {
+  border-radius: var(--m3e-corner-md);
+}
+
+html .editorSquareButton {
+  border-radius: var(--m3e-corner-md);
+  transition: border-radius var(--m3e-spring-fast-effects);
+}
+html .editorSquareButton:active {
+  border-radius: var(--m3e-corner-full);
+}
+
+/* Lists: medium corners, section-aware */
+html .roundListItem {
+  --roundListItemRadius: var(--m3e-corner-md);
+}
+
+/* ------------------------------------------------------------
+   2. Elevation
+   ------------------------------------------------------------ */
+
+html .uiDialogContent,
+html .centerDialogInner,
+html .textCardDialog,
+html .sendDialog,
+html .addWebCardDialog,
+html .submissionBoxCreateDialog,
+html .tutorialDialog {
+  box-shadow: var(--m3e-elev-3);
+}
+
+html .uiPopover {
+  box-shadow: var(--m3e-elev-2);
+}
+
+html .sideDrawer {
+  box-shadow: var(--m3e-elev-2);
+}
+
+html .noteListGridItem {
+  transition:
+    background-color var(--m3e-dur-short4) var(--m3e-ease-standard),
+    box-shadow var(--m3e-dur-short4) var(--m3e-ease-standard);
+}
+html .noteListGridItem:hover {
+  box-shadow: var(--m3e-elev-1);
+}
+
+/* ------------------------------------------------------------
+   3. State layers
+   A translucent on-surface wash instead of hard-coded greys,
+   so selection reads correctly in light and dark.
+   ------------------------------------------------------------ */
+
+html .navButton,
+html .uiButton,
+html .editorSquareButton,
+html .roundListItem {
+  transition:
+    background-color var(--m3e-dur-short4) var(--m3e-ease-standard),
+    color var(--m3e-dur-short4) var(--m3e-ease-standard);
+}
+
+html .navButton:hover,
+html .uiButton:hover,
+html .editorSquareButton:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+html .navButton:active,
+html .uiButton:active,
+html .editorSquareButton:active {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+}
+
+/* ------------------------------------------------------------
+   4. Focus ring — M3E: 2px primary, offset from the shape
+   ------------------------------------------------------------ */
+
+html select:focus-visible,
+html a:focus-visible,
+html input:focus-visible,
+html button:focus-visible,
+html [role="slider"]:focus-visible,
+html [role="spinbutton"]:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------
+   5. Typography — M3E type voice on LoiLo's existing scale
+   ------------------------------------------------------------ */
+
+html .navTitle,
+html .menuTitle,
+html .roundListSectionHeader,
+html .uiDialogTitle,
+html .centerDialogTitle {
+  letter-spacing: 0.01em;
+}
+
+html .navTitle,
+html .uiDialogTitle,
+html .centerDialogTitle {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------
+   6. Motion
+   ------------------------------------------------------------ */
+
+html[data-m3e-motion="expressive"] .navCreateButton,
+html[data-m3e-motion="expressive"] .editorSquareButton {
+  transition-timing-function: var(--m3e-spring-fast-effects);
+}
+
+html[data-m3e-motion="reduced"] *,
+html[data-m3e-motion="reduced"] *::before,
+html[data-m3e-motion="reduced"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html * ,
+  html *::before,
+  html *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   7. Density
+   ------------------------------------------------------------ */
+
+html[data-m3e-density="compact"] {
+  --navBarHeight: 44px;
+  --navItemPadding: 4px;
+  --navHeaderMarginTop: 6px;
+}
+
+/* ------------------------------------------------------------
+   8. Scrollbars
+   ------------------------------------------------------------ */
+
+html {
+  scrollbar-color: var(--md-sys-color-outline) transparent;
+}
+
+/* ------------------------------------------------------------
+   9. Dark mode patches for hard-coded surfaces
+   LoiLo paints many containers pure white. In dark mode those
+   become surface containers. Only containers are touched; art
+   canvases and note cards are intentionally left alone.
+   ------------------------------------------------------------ */
+
+/* Recolour by variable, not by selector.
+   LoiLo reads --primaryBgColor / --roundListItem… in hundreds of
+   places, so overriding the variables reaches far more of the UI
+   than any hand-written selector list could. The selector rules
+   below only cover the panels that hardcode #fff. */
+html[data-m3e-dark="true"] {
+  color-scheme: dark;
+
+  --primaryBgColor: var(--md-sys-color-surface-container-low) !important;
+  --roundListItemBackgroundColor: var(--md-sys-color-surface-container-low) !important;
+  --roundListItemSelectedBackgroundColor: var(--md-sys-color-secondary-container) !important;
+  --whiteBgColor: var(--md-sys-color-surface-container-low) !important;
+  --whiteBgHoverColor: var(--md-sys-color-surface-container) !important;
+  --whiteBgSelectedColor: var(--md-sys-color-secondary-container) !important;
+  --brightSeparatorColor: var(--md-sys-color-outline-variant) !important;
+  --textSecondary: var(--md-sys-color-on-surface-variant) !important;
+  --primaryBlueHighlight: var(--md-sys-color-primary-container) !important;
+  --noteListItemOpenedBackgroundColor: var(--md-sys-color-primary-container) !important;
+  --desktopBackColor: color-mix(in oklab, var(--md-sys-color-primary) 22%, #050d1a) !important;
+
+  --m3e-hardcoded-white: var(--md-sys-color-surface-container-low) !important;
+  --m3e-hardcoded-white-high: var(--md-sys-color-surface-container-high) !important;
+}
+
+/* Background and text colour always move together: setting only the
+   background is what turns a dark skin into white-on-white. */
+html[data-m3e-dark="true"] .uiDialogContent,
+html[data-m3e-dark="true"] .uiPopover,
+html[data-m3e-dark="true"] .centerDialogInner,
+html[data-m3e-dark="true"] .textCardDialog,
+html[data-m3e-dark="true"] .sendDialog,
+html[data-m3e-dark="true"] .addWebCardDialog,
+html[data-m3e-dark="true"] .submissionBoxCreateDialog,
+html[data-m3e-dark="true"] .tutorialDialog,
+html[data-m3e-dark="true"] .sideDrawer,
+html[data-m3e-dark="true"] .roundList,
+html[data-m3e-dark="true"] .roundListItem,
+html[data-m3e-dark="true"] .noteListGridItem,
+html[data-m3e-dark="true"] .noteListListItem,
+html[data-m3e-dark="true"] .courseListCell,
+html[data-m3e-dark="true"] .navBody,
+html[data-m3e-dark="true"] .navBodyBackgroundBright,
+html[data-m3e-dark="true"] .courseMenu,
+html[data-m3e-dark="true"] .tabList,
+html[data-m3e-dark="true"] .tabListItem[data-selected="true"],
+html[data-m3e-dark="true"] .backgroundColorButtonIcon {
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+}
+
+html[data-m3e-dark="true"] .uiPopover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+html[data-m3e-dark="true"] ::-webkit-scrollbar-thumb {
+  background-color: var(--md-sys-color-outline);
+}
+
+/* ------------------------------------------------------------
+   10. Traffic: keep LoiLo's semantic colours legible on dark
+   ------------------------------------------------------------ */
+
+/* Badges keep their semantic fill, but the label has to match it.
+   LoiLo tints the text with a variable we remapped, so it went dark-on-dark. */
+html .redBadge {
+  background-color: var(--md-sys-color-error) !important;
+  color: var(--md-sys-color-on-error) !important;
+}
+
+html .greenBadge {
+  background-color: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
+}
+
+/* ------------------------------------------------------------
+   11. App shell: M3E surfaces for the rail, list and app bar
+   Iterated live on loilonote.app before being written down.
+   ------------------------------------------------------------ */
+
+html body .nav.coruseMenuNav { background-color: var(--md-sys-color-surface) !important; }
+html body .navBody.courseMenuBody { background-color: transparent !important; }
+html body .navHeader.courseMenuHeader { margin: 10px 16px 2px !important; }
+
+/* --- note list -> M3E list items --- */
+/* Numbers from @m3e/web ListItemElement:
+     min-height 56px, padding 8px 16px, gap space200 (16px),
+     typescale body.large (16px / 400 / 24px / 0.5px),
+     default shape none -> hover medium (12px) -> focus large (16px).
+   The radius morph is what makes an M3E list read as a list; a fixed
+   radius turns it into a stack of cards, which is not the same component. */
+html body .noteListView {
+  /* LoiLo sizes this box to the pane, so padding overflows it without this. */
+  box-sizing: border-box !important;
+  padding: 2px 12px 112px !important;
+}
+html body .noteListListItem {
+  /* Two-line list item: min-height 72px, padding-block space100 (8px).
+     LoiLo ships content-box, so M3E's border-box min-height needs saying. */
+  box-sizing: border-box !important;
+  min-height: 72px !important;
+  margin: 0 !important;
+  padding: 8px 16px !important;
+  border-radius: var(--md-sys-shape-corner-none, 0) !important;
+  background-color: transparent !important;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)),
+    background-color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html body .noteListListItem:hover {
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+html body .noteListListItem:focus-visible {
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+}
+html body .noteListListItem:active {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent) !important;
+}
+html body .noteListListItem + .noteListListItem { border-top-color: transparent !important; }
+html body .noteListListItemGrid {
+  padding: 0 !important;
+  column-gap: 16px !important;
+  /* LoiLo hardcodes `72px 958px 144px 40px`; with the real 16px gap that
+     overflows and the date wraps onto a second line, which inflates the row
+     past its 72px two-line height. Let the name column absorb the slack. */
+  grid-template-columns: 72px minmax(0, 1fr) auto 40px !important;
+}
+html body .gridAreaNoteUpdatedDate {
+  white-space: nowrap !important;
+}
+html body .noteListListItem .gridAreaNoteName {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
+  letter-spacing: 0.5px !important;
+}
+html body .gridAreaNoteThumbnail {
+  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+  overflow: hidden !important;
+  /* LoiLo tints the thumbnail frame with --desktopBackColor, which turns into
+     navy blocks in dark mode once that variable maps to a primary mix. */
+  background-color: var(--md-sys-color-surface-container-highest) !important;
+}
+html body .gridAreaNoteMoreButton { border-radius: 50% !important; }
+html body .gridAreaNoteMoreButton:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+
+/* --- note grid -> M3E elevated cards --- */
+/* CardToken: shape shape.corner.medium (12px), padding space200 (16px).
+   Elevated variant: container surface-container-low + elevation level1,
+   hover raises to level2 with an 8% state layer. */
+html body .noteListGridItem {
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  overflow: hidden !important;
+  background-color: var(--md-sys-color-surface-container-low) !important;
+  box-shadow: var(--md-sys-elevation-level1, 0 1px 2px rgb(0 0 0 / 0.3)) !important;
+  transition:
+    background-color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    box-shadow var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html body .noteListGridItem:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container-low)) !important;
+  box-shadow: var(--md-sys-elevation-level2, 0 2px 6px rgb(0 0 0 / 0.3)) !important;
+}
+html body .noteListGridItem .gridAreaNoteName {
+  padding: 16px 16px 0 !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
+  letter-spacing: 0.5px !important;
+}
+html body .noteListGridItem .gridAreaNoteUpdatedDate {
+  padding: 4px 16px 16px !important;
+  white-space: nowrap !important;
+}
+
+/* --- side rail: M3E navigation drawer --- */
+/* Values below are read from @m3e/web, not eyeballed:
+     m3e-nav-menu .base     padding-inline: space150 (12px)
+     m3e-nav-menu-item .base padding-inline: space300 (24px), height 56px,
+                                 column-gap space150 (12px),
+                                 shape.corner.full, typescale.label.large
+     m3e-nav-menu-item .icon  margin-inline-start: -space100 (-8px), 24px
+     m3e-nav-menu-item-group .label  margin-inline-start: space200 (16px),
+                                 margin-block: space200 (16px)
+   So from the drawer edge: item pill at 12px, item text at 36px, item icon at
+   28px, trailing icon at 28px from the right, group label at 28px.
+   LoiLo's rail rows are 44px tall with a 0.5px divider under
+   .roundListItemInner, and .courseListBody adds another 20px of inline
+   padding that m3e does not have. Both have to go. */
+html body .courseListBody {
+  padding-inline: 0 !important;
+}
+html body .roundList {
+  padding: 0 !important;
+  background-color: transparent !important;
+}
+/* m3e-nav-menu's .base carries the 12px inline inset for both the items and
+   the group labels, so it belongs on the group, not on .roundList. */
+html body .roundListSection {
+  padding: 0 12px !important;
+}
+html body .courseListNavigationButtonGroup {
+  padding: 0 12px !important;
+}
+html body .roundListSection + .roundListSection { margin-top: 0 !important; }
+/* Group label == m3e-nav-menu-item-group's .label around an <m3e-heading
+   variant="label" size="large">: inset space200 from the group, space200
+   above and below, typescale.label.large. The heading sets type only, so the
+   colour is inherited from the body (on-background). */
+html body .roundListSectionHeader {
+  margin: 16px 0 16px 16px !important;
+  padding: 0 !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.00625rem !important;
+}
+html body .roundListItem {
+  position: relative !important;
+  isolation: isolate !important;
+  min-height: 56px !important;
+  margin: 0 !important;
+  padding: 0 24px !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: transparent !important;
+  /* NavMenuItemElement puts typescale.label.large on .base itself, not on an
+     inner span, and an unselected item uses on-surface-variant. */
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.00625rem !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  /* .base transitions colour only — the container is a separate layer. */
+  transition: color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html body .roundListItemInner {
+  min-height: 56px !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  border-bottom: 0 !important;
+}
+/* label.large */
+html body .roundListItemBody {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.00625rem !important;
+}
+html body .roundListItemColumn {
+  width: 32px !important;
+  /* NavMenuItemElement gives the trailing icon margin-inline-end: -space100,
+     so a 24px icon lands 16px from the edge, not 24px. */
+  margin-inline-end: -8px !important;
+}
+html body .ellipsesButtonHitArea {
+  width: 32px !important;
+  height: 32px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: var(--m3e-corner-full) !important;
+  transition: background-color var(--md-sys-motion-duration-medium1, 250ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html body .ellipsesButtonHitArea:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent) !important;
+}
+
+/* --- M3E selection indicator + state layer -------------------------
+   NavMenuItemElement does not paint the row. It renders an
+   <m3e-selection-indicator> (absolutely positioned, inset 0, radius and
+   corner-shape inherited, pointer-events none) plus an
+   <m3e-state-layer>. So the row stays transparent and the two overlays
+   move independently. Reproduced here with ::before / ::after.
+   Opacities are the M3E tokens: hover 8%, focus 10%, pressed 10%. */
+html body .roundListItem::before,
+html body .roundListItem::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  corner-shape: inherit !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+html body .roundListItem::before {
+  background-color: var(--md-sys-color-secondary-container) !important;
+  opacity: 0 !important;
+  transition: opacity var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html body .roundListItem::after {
+  background-color: var(--md-sys-color-on-surface) !important;
+  opacity: 0 !important;
+  transition: opacity var(--md-sys-motion-duration-medium1, 250ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html body .roundListItem:hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity, 0.08) !important; }
+html body .roundListItem:focus-visible::after { opacity: var(--md-sys-state-focus-state-layer-opacity, 0.1) !important; }
+html body .roundListItem:active::after { opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1) !important; }
+
+/* Selection is aria-selected, not data-selected. data-highlight means "recruiting".
+   Selected container colour is secondary-container; the state layer switches
+   to on-secondary-container on top of it. */
+html body .roundListItem[aria-selected="true"] {
+  color: var(--md-sys-color-on-secondary-container) !important;
+  animation: m3e-nav-menu-grow var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)) !important;
+}
+html body .roundListItem[aria-selected="true"]::before {
+  opacity: 1 !important;
+  transition: none !important;
+}
+html body .roundListItem[aria-selected="true"]::after {
+  background-color: var(--md-sys-color-on-secondary-container) !important;
+}
+html body .roundListItem[aria-selected="true"] .roundListItemBody {
+  color: var(--md-sys-color-on-secondary-container) !important;
+}
+@keyframes m3e-nav-menu-grow {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* Search + material box: same 56px pill rhythm as the rows below them. */
+html body .courseListNavigationButton {
+  position: relative !important;
+  isolation: isolate !important;
+  /* NavMenuItemElement is display:flex, not a grid. LoiLo ships
+     grid-template-columns: 2rem 1fr 1rem, which pushed the label to 56px
+     and left a dead 1rem column. */
+  display: flex !important;
+  align-items: center !important;
+  min-height: 56px !important;
+  margin: 0 !important;
+  padding: 0 24px !important;
+  border-radius: var(--m3e-corner-full) !important;
+  background-color: transparent !important;
+  /* label.large + space150, straight from NavMenuItemElement */
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.00625rem !important;
+  column-gap: 12px !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  transition: color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+/* NavMenuItemElement pulls the leading icon out by space100:
+   .icon { margin-inline-start: calc(0px - space100) } and sizes it at 24px.
+   LoiLo's leading glyphs are not .uiIcon, so cover both shapes. */
+html body .courseListNavigationButton .uiIcon,
+html body .courseListNavigationButton .noteSearchIconWrap,
+html body .courseListNavigationButton .materialBoxNavigationIcon {
+  margin-inline-start: -8px !important;
+  width: 24px !important;
+  height: 24px !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}
+html body .courseListNavigationButton > :last-child:not(.uiIcon) {
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+}
+/* Same overlay pattern as the rows: indicator + state layer. */
+html body .courseListNavigationButton::before,
+html body .courseListNavigationButton::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  corner-shape: inherit !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+  opacity: 0 !important;
+}
+html body .courseListNavigationButton::before {
+  background-color: var(--md-sys-color-secondary-container) !important;
+}
+html body .courseListNavigationButton::after {
+  background-color: var(--md-sys-color-on-surface) !important;
+  transition: opacity var(--md-sys-motion-duration-medium1, 250ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html body .courseListNavigationButton:hover::after {
+  opacity: var(--md-sys-state-hover-state-layer-opacity, 0.08) !important;
+}
+html body .courseListNavigationButton:focus-visible::after {
+  opacity: var(--md-sys-state-focus-state-layer-opacity, 0.1) !important;
+}
+html body .courseListNavigationButton:active::after {
+  opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1) !important;
+}
+html body .courseListNavigationButtonTitle {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.00625rem !important;
+}
+/* 検索 and 資料箱 are nav items like every other row in m3e — leading icon,
+   label, 56px. LoiLo marks up both as .courseListNavigationButton, so they
+   already pick up the item geometry above. Nothing screen-specific here. */
+
+/* The rail itself is one step below the note list, not the same black. */
+html body .navBody:not(.courseMenuBody) {
+  background-color: var(--md-sys-color-surface-container) !important;
+  border-right: 1px solid var(--md-sys-color-outline-variant) !important;
+}
+
+/* Thin M3E scrollbar instead of macOS overlay bars. */
+html body .navBody::-webkit-scrollbar,
+html body .courseListBody::-webkit-scrollbar { width: 8px !important; }
+html body .navBody::-webkit-scrollbar-track,
+html body .courseListBody::-webkit-scrollbar-track { background: transparent !important; }
+html body .navBody::-webkit-scrollbar-thumb,
+html body .courseListBody::-webkit-scrollbar-thumb {
+  background-color: var(--md-sys-color-outline-variant) !important;
+  border-radius: var(--m3e-corner-full) !important;
+}
+
+/* LoiLo paints a white disc behind the search glyph so the old illustration
+   reads on any background. With a masked symbol on top it becomes a white blob. */
+html body .noteSearchIconWrap,
+html body .materialBoxNavigationIconWrap {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* ============================================================
+   13. Rail mirror (src/rail.js)
+   LoiLo's rail is hidden and rebuilt as a real m3e-nav-menu:
+   leaf items for 検索 / 資料箱, a divider, then one expandable
+   nav-menu-item per course with its notes as nested child items.
+   ============================================================ */
+
+/* Hide the original rail content only while the mirror exists. Keyed on
+   data-m3e-rail so a failed build falls back to LoiLo's own rail. */
+html[data-m3e-rail="mirror"] body .roundListSectionGroup,
+html[data-m3e-rail="mirror"] body .courseListNavigationButtonGroup,
+html[data-m3e-rail="mirror"] body .newsButtonContainer {
+  display: none !important;
+}
+
+/* Mirror geometry: keep the menu inside LoiLo's scroll container. */
+html body #loilo-m3e-rail {
+  display: block !important;
+  min-height: 0 !important;
+  padding-bottom: 24px !important;
+}
+
+/* m3e clips labels with .label { overflow: hidden } only; give the slotted
+   spans the ellipsis behaviour LoiLo's rows had. */
+html body #loilo-m3e-rail [slot="label"] {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Cloned badges sit in the badge slot; keep their original look compact. */
+html body #loilo-m3e-rail [slot="badge"] {
+  flex: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+html body #loilo-m3e-rail .ellipsesButtonHitArea {
+  width: 32px !important;
+  height: 32px !important;
+  display: grid !important;
+  place-items: center !important;
+  cursor: pointer !important;
+}

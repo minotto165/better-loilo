@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja" data-m3e-accent="blue">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LoiLo M3E</title>
+    <link rel="stylesheet" href="tokens.generated.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-mark" aria-hidden="true">M3</div>
+      <div>
+        <h1>LoiLo M3E</h1>
+        <p>Material 3 Expressive re-skin</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="group" aria-labelledby="accent-label">
+        <h2 id="accent-label">アクセント</h2>
+        <div class="swatches" role="radiogroup" aria-labelledby="accent-label" id="accents"></div>
+      </section>
+
+      <section class="group" aria-labelledby="scheme-label">
+        <h2 id="scheme-label">配色</h2>
+        <div class="segmented" role="radiogroup" aria-labelledby="scheme-label" data-key="scheme">
+          <button type="button" role="radio" data-value="auto">自動</button>
+          <button type="button" role="radio" data-value="light">ライト</button>
+          <button type="button" role="radio" data-value="dark">ダーク</button>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="shape-label">
+        <h2 id="shape-label">角のかたち</h2>
+        <div class="segmented" role="radiogroup" aria-labelledby="shape-label" data-key="shape">
+          <button type="button" role="radio" data-value="squircle">Squircle</button>
+          <button type="button" role="radio" data-value="round">Round</button>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="density-label">
+        <h2 id="density-label">密度</h2>
+        <div class="segmented" role="radiogroup" aria-labelledby="density-label" data-key="density">
+          <button type="button" role="radio" data-value="comfortable">標準</button>
+          <button type="button" role="radio" data-value="compact">コンパクト</button>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="motion-label">
+        <h2 id="motion-label">モーション</h2>
+        <div class="segmented" role="radiogroup" aria-labelledby="motion-label" data-key="motion">
+          <button type="button" role="radio" data-value="expressive">Expressive</button>
+          <button type="button" role="radio" data-value="standard">Standard</button>
+          <button type="button" role="radio" data-value="reduced">低減</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <button type="button" class="text-button" id="reset">初期設定に戻す</button>
+      <p class="note">loilonote.app を開き直すと反映されます。</p>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

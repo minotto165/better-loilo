@@ -1,0 +1,164 @@
+/* LoiLo M3E — popup */
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  --m3e-corner-sm: 8px;
+  --m3e-corner-md: 12px;
+  --m3e-corner-lg: 16px;
+  --m3e-corner-full: 9999px;
+  --m3e-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  padding: 20px 18px 16px;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Noto Sans JP", Roboto, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.hero-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--m3e-corner-lg);
+  corner-shape: squircle;
+  display: grid;
+  place-items: center;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hero p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.group {
+  margin-bottom: 18px;
+}
+
+.group h2 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.swatches {
+  display: flex;
+  gap: 10px;
+}
+
+.swatch {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--m3e-corner-full);
+  cursor: pointer;
+  position: relative;
+  transition: transform 150ms var(--m3e-ease);
+}
+
+.swatch::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid var(--md-sys-color-primary);
+  opacity: 0;
+  transition: opacity 150ms var(--m3e-ease);
+}
+
+.swatch[aria-checked="true"]::after {
+  opacity: 1;
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--m3e-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.segmented button {
+  flex: 1;
+  border: none;
+  border-radius: var(--m3e-corner-full);
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--m3e-ease),
+    color 150ms var(--m3e-ease);
+}
+
+.segmented button:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.segmented button[aria-checked="true"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.text-button {
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--md-sys-color-on-surface-variant);
+}
