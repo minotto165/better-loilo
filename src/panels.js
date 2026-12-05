@@ -388,6 +388,10 @@ function reconcile() {
   try {
     if (document.documentElement.dataset.m3ePanels?.includes("timeline")) {
       pumpIfTimelineStubs();
+      if (!pumpUntilCompleteRunning) {
+        pumpUntilCompleteRunning = true;
+        pumpUntilComplete();
+      }
     }
   } catch {}
   // LoiLo controls panel visibility itself (React toggles the group's
@@ -448,6 +452,30 @@ function pumpTimelineImages() {
     scheduleReconcile(); // mirror rebuilds with whatever loaded
   };
   sweep();
+}
+
+/* LoiLo's thumbnail fetcher is slow and stalls partway through a session
+   (which entries convert is not deterministic). The user wants ALL thumbs,
+   so keep pumping in the background until no stubs remain — bounded by a
+   stable-count cap so an entry that truly has no asset doesn't spin the
+   pump forever. */
+let pumpRound = 0;
+let pumpUntilCompleteRunning = false;
+function pumpUntilComplete() {
+  const root = timelineRoot();
+  if (!root) return;
+  const stubs = [...root.querySelectorAll(":scope > .timelineRow img")].filter(
+    (img) => img.dataset.loaded !== "true"
+  );
+  if (!stubs.length) {
+    pumpRound = 0; // reset for the next timeline
+    return;
+  }
+  pumpTimelineImages();
+  if (pumpRound < 30) {
+    pumpRound++;
+    setTimeout(pumpUntilComplete, 6000);
+  }
 }
 function pumpIfTimelineStubs() {
   const root = timelineRoot();
