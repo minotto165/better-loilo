@@ -1,7 +1,7 @@
 // Generates src/icons.generated.css: Material Symbols (Rounded) masks that
 // replace LoiLoNote's hand-drawn 26x26 SVG icons.
 //
-// Source: node_modules/@material-symbols/svg-400/rounded/*.svg
+// Source: node_modules/@material-symbols/svg-500/rounded/*.svg
 // Output: html .uiIcon_x { -webkit-mask-image: url("data:image/svg+xml,...") }
 //
 // LoiLo paints its icons with -webkit-mask-image and background-color, so a
@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DIR = "node_modules/@material-symbols/svg-400/rounded";
+const DIR = "node_modules/@material-symbols/svg-500/rounded";
 const OUT = "src/icons.generated.css";
 
 // LoiLo icon class -> Material Symbol

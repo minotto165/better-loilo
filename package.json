@@ -19,6 +19,7 @@
   "dependencies": {
     "@m3e/icons": "^2.13.9",
     "@m3e/web": "^2.13.9",
+    "@material-symbols/svg-500": "^0.50.0",
     "lit": "^3.3.3"
   }
 }

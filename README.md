@@ -52,6 +52,8 @@
      `border-bottom: 0.5px`。消すのはこちら。
    - アイコンの白い丸は `.noteSearchIconWrap` の `background-color: #fff`。
      マスク化するときは一緒に消す。
+   - アイコンは Material Symbols Rounded **weight 500**
+     （`node_modules/@material-symbols/svg-500`、`npm run icons` で再生成）。
 
 4. **アイコン置換** — ロイロのアイコンは `<svg>` ではなく
    `.uiIcon` + `-webkit-mask-image` の div。マスクの画像だけを
@@ -225,6 +227,9 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
 - アクセントを足す → `scripts/gen-tokens.mjs` の `ACCENTS` を編集して `npm run tokens`。
 - アイコンの対応を足す → `scripts/gen-icons.mjs` の `MAP` を編集して `npm run icons`。
 - 生成物（`tokens.generated.css` / `icons.generated.css` / `m3e.bundle.js`）はコミットする。
+- アイコンを足す → `src/vendor/m3e-entry.js` のコメント一覧に名前を加え
+  `npm run vendor`（`m3e-icon` 用）、`scripts/gen-icons.mjs` の `MAP` と
+  `npm run icons`（マスク用）。
   拡張の読み込みにビルドを挟まないため。
 
 ## 既知の制約
@@ -236,8 +241,10 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
 - リップル（`<m3e-ripple>`）は当てていない。ロイロの要素は React の
   イベントで動いているので、押下位置を取るにはポインタを横取りする必要があり、
   現状は状態レイヤー（hover / focus / pressed）で表現している。
-- アイコンは `font-weight 400` 固定。M3E と同じく filled/500 にするには
-  マスクの SVG 自体を差し替える（`scripts/gen-icons.mjs` の `SVG_BASE`）。
+- アイコンの線の太さは weight 500 で統一。`m3e-icon` は
+  `src/vendor/icons-register.js`（`npm run vendor` で再ビルド）、マスクは
+  `npm run icons` で再生成する。太さを変えるには `svg-500` を別 weight の
+  パッケージに差し替えて両方を再生成する。
 - ダークモードは、ロイロが `#fff` を直書きしている箇所を
   `src/loilo.css` のセクション 7 で個別に潰している。漏れがあればそこに追加する。
 - ノート内のカード（手書き・図形）は canvas/SVG 描画なので対象外。UI クロームのみ。
@@ -254,6 +261,7 @@ src/
   tokens.generated.css  生成された配色トークン（自動生成・手編集しない）
   tokens.css            M3E の非色トークン + ロイロ変数のマッピング
   icons.generated.css   アイコンのマスク差し替え（自動生成）
+  icons-register.js     m3e-icon へのアイコン登録（weight 500、自動生成）
   loilo.css             形状・状態・エレベーション・モーション・ダークの上書き
   fab.css               FAB の配置とメニューのアンカー、元ボタンの非表示
   fab.js                FAB の組み立てと元ボタンへのクリック転送（MAIN world）
@@ -264,6 +272,7 @@ src/
 scripts/
   gen-tokens.mjs        配色生成
   gen-icons.mjs         Material Symbols → mask 用 CSS
+  gen-vendor-icons.mjs  m3e-icon 用の registerIcon コード生成（weight 500）
   mock.py               目視確認用モック
   fab-preview.py        FAB の目視確認用モック
 ```
