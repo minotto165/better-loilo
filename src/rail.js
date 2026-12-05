@@ -49,6 +49,15 @@ function railRoot() {
   return document.querySelector(".courseListBody.joinedCourseListNavigation");
 }
 
+/** The rail scrolls in .navBody, not in the root itself. */
+function scrollableAncestor(el) {
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight) return n;
+  }
+  return null;
+}
+
 function shelfButtons() {
   return [...document.querySelectorAll(".courseListNavigationButtonGroup .courseListNavigationButton")];
 }
@@ -66,7 +75,71 @@ function forward(original, event) {
   if (!original) return;
   event.preventDefault();
   event.stopPropagation();
+  // LoiLo's router resets the rail's scroll to 0 shortly after a route
+  // change. Guard the position for a moment and undo exactly that reset —
+  // user scrolls made afterwards are left alone.
+  const scroller = scrollableAncestor(original) || scrollableAncestor(railRoot());
+  if (scroller) guardScroll(scroller);
   original.click();
+}
+
+/**
+ * Hold `scroller` at its current position for ~1.6 s after a forwarded
+ * navigation. LoiLo's router resets the rail scroll (to 0, or to the selected
+ * course) shortly after a route change; assert the kept position back through
+ * both scroll events and a short poll, clamped to what the content allows.
+ * Any user scroll input (wheel, touch, scrollbar drag) releases the guard at
+ * once so the user is never fought over the scrollbar.
+ */
+function guardScroll(scroller) {
+  const keep = scroller.scrollTop;
+  if (!keep) return;
+  const t0 = Date.now();
+  let released = false;
+  const release = () => {
+    released = true;
+    clearInterval(iv);
+    scroller.removeEventListener("scroll", onScroll);
+    for (const [type, fn] of cancelers) scroller.removeEventListener(type, fn);
+  };
+  const assert = () => {
+    if (released || Date.now() - t0 > 1500) {
+      if (!released) release();
+      return false;
+    }
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    const want = Math.min(keep, max);
+    if (Math.abs(scroller.scrollTop - want) > 1) scroller.scrollTop = want;
+    return true;
+  };
+  const onScroll = () => {
+    if (!assert()) release();
+  };
+  const cancelers = [
+    ["wheel", release],
+    ["touchstart", release],
+    ["pointerdown", release],
+  ];
+  for (const [type, fn] of cancelers) scroller.addEventListener(type, fn, { passive: true, capture: true });
+  scroller.addEventListener("scroll", onScroll, { passive: true });
+  const iv = setInterval(onScroll, 60);
+  setTimeout(release, 1600);
+}
+
+/**
+ * Snapshot of which parent items are expanded, keyed by label. Rebuilds restore
+ * it so folding survives React re-renders.
+ */
+function snapshotOpen() {
+  const menu = document.getElementById(MENU_ID);
+  if (!menu) return null;
+  const state = {};
+  for (const item of menu.querySelectorAll(":scope m3e-nav-menu-item")) {
+    if (item.querySelector(":scope > m3e-nav-menu-item")) {
+      state[item.querySelector("[slot=label]")?.textContent?.trim()] = item.hasAttribute("open");
+    }
+  }
+  return state;
 }
 
 function buildItem({ label, icon, fwd, selected, open, badgeNodes, parent }) {
@@ -98,8 +171,30 @@ function buildItem({ label, icon, fwd, selected, open, badgeNodes, parent }) {
 
   if (selected) item.setAttribute("selected", "");
   if (open) item.setAttribute("open", "");
-  parent.append(item);
+  parent?.append(item); // bottom-shelf items are placed by build() later
   return item;
+}
+
+/**
+ * Mirror `selected` onto the live tree without rebuilding: leaves follow the
+ * original `aria-selected`, parents follow "any child selected". Called on
+ * React's attribute churn, so selection changes animate natively instead of
+ * replaying the whole menu.
+ */
+function syncSelection() {
+  const menu = document.getElementById(MENU_ID);
+  if (!menu) return;
+  for (const item of menu.querySelectorAll(":scope m3e-nav-menu-item")) {
+    const original = item.__fwd;
+    if (item.querySelector(":scope > m3e-nav-menu-item")) {
+      const childSelected = [...item.querySelectorAll(":scope > m3e-nav-menu-item")].some((c) =>
+        c.hasAttribute("selected"),
+      );
+      item.toggleAttribute("selected", childSelected);
+    } else if (original) {
+      item.toggleAttribute("selected", original.getAttribute("aria-selected") === "true");
+    }
+  }
 }
 
 function build() {
@@ -119,6 +214,14 @@ function build() {
     ".newsButtonContainer > a.courseListNavigationButton",
   );
 
+  const openState = snapshotOpen();
+
+  // Removing the mirror collapses the rail's content height, so the real
+  // scroll container (.navBody) clamps back to 0. Remember its position and
+  // restore it after the fresh tree is in place.
+  const scroller = scrollableAncestor(root);
+  const scrollTop = scroller ? scroller.scrollTop : 0;
+
   const existing = document.getElementById(MENU_ID);
   if (existing) existing.remove();
 
@@ -126,27 +229,35 @@ function build() {
   menu.id = MENU_ID;
   menu.setAttribute("aria-label", "授業一覧");
 
-  // First: the announcement link (an <a>, so plain navigation works).
-  if (news) {
-    buildItem({
-      icon: "notifications",
-      label: labelOf(news.querySelector(".courseListNavigationButtonTitle")) || labelOf(news),
-      fwd: news,
-      parent: menu,
-    });
-  }
+  // Shelf leaves are split: 検索/資料箱/自主学習 stay at the top, while
+  // お知らせ/閉講した授業/新機能 move to the very bottom of the rail,
+  // below the courses (a second m3e-divider separates that group).
+  const BOTTOM_SHELF = new Set(["endedCourseIcon", "notificationIcon"]);
+  const newsItem = news
+    ? buildItem({
+        icon: "notifications",
+        label: labelOf(news.querySelector(".courseListNavigationButtonTitle")) || labelOf(news),
+        fwd: news,
+      })
+    : null;
 
-  // Leaf items: 検索 / 資料箱. m3e keeps leading icons flush with the 24px
-  // padding via a -8px margin on .icon, which the component does itself.
+  // Leaf items. m3e keeps leading icons flush with the 24px padding via a
+  // -8px margin on .icon, which the component does itself.
+  const bottomItems = [];
+  if (newsItem) bottomItems.push(newsItem);
   for (const btn of shelf) {
-    const iconEl = btn.querySelector(":scope > [class]");
+    // 新機能's icon is an <img> nested in a layout div (class "relative"),
+    // so match any descendant whose class names the icon, not just the first
+    // child element.
+    const iconEl = btn.querySelector("[class*='Icon']");
     const firstClass = iconEl ? iconEl.classList[0] : "default";
-    buildItem({
+    const item = buildItem({
       icon: SHELF_ICONS[firstClass] || SHELF_ICONS.default,
       label: labelOf(btn.querySelector(".courseListNavigationButtonTitle")) || labelOf(btn),
       fwd: btn,
-      parent: menu,
     });
+    if (BOTTOM_SHELF.has(firstClass)) bottomItems.push(item);
+    else menu.append(item);
   }
 
   // m3e docs: "Use a m3e-divider to separate groups in a menu."
@@ -162,7 +273,9 @@ function build() {
     const parent = buildItem({
       label,
       fwd: header,
-      open: notes.length > 0,
+      // Preserve the user's fold state across rebuilds; default to expanded
+      // only on the very first build.
+      open: openState ? openState[label] !== false : notes.length > 0,
       parent: menu,
     });
 
@@ -192,65 +305,98 @@ function build() {
     }
   }
 
-  // One click handler for the whole tree. m3e toggles parents on click, but in
-  // LoiLo a course row navigates; keep the notes of the clicked course open.
+  // Bottom group: お知らせ → 閉講した授業 → 新機能, after the courses.
+  if (bottomItems.length) {
+    menu.append(document.createElement("m3e-divider"));
+    menu.append(...bottomItems);
+  }
+
+  // Click semantics follow m3e's own (#handleClick in NavMenuItemElement.ts):
+  // a parent item toggles, a leaf selects + navigates. For leaves the m3e
+  // select() is skipped (forward() stops propagation before it) — selection
+  // visuals come from syncSelection() following the original's aria-selected.
+  // Parents get NO forwarding at all: m3e toggles them natively, and the
+  // course itself is reached through one of its notes.
   menu.addEventListener(
     "click",
     (e) => {
       const item = e.composedPath().find((n) => n.tagName === "M3E-NAV-MENU-ITEM");
       if (!item) return;
+      if (item.querySelector(":scope > m3e-nav-menu-item")) return; // parent: m3e toggles
       const original = item.__fwd;
       if (!original) return;
-
-      if (item.hasAttribute("data-fwd") && item.__fwdIsParent) {
-        // parent: navigate, never collapse
-        forward(original, e);
-        item.setAttribute("open", "");
-        return;
-      }
-      // leaf: let m3e manage selection visuals, then mirror the action
       forward(original, e);
     },
     true,
   );
 
-  // Mark parents for the capture handler above.
-  for (const item of menu.querySelectorAll("m3e-nav-menu-item")) {
-    item.__fwdIsParent = item.querySelector(":scope > m3e-nav-menu-item") != null;
-  }
-
+  // Rebuilds must not replay the selected-item grow animation. Mark during
+  // initial tree construction, then clear once connected and styled.
+  menu.setAttribute("data-m3e-rebuild", "");
   root.append(menu);
+  if (scroller) scroller.scrollTop = scrollTop;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => menu.removeAttribute("data-m3e-rebuild"));
+    // Layout may still be settling (collapsibles opening, fonts); re-assert.
+    if (scroller) scroller.scrollTop = scrollTop;
+  });
   document.documentElement.setAttribute("data-m3e-rail", "mirror");
   return true;
 }
 
-/** Observe the original rail for React re-renders. */
-function watchRail() {
-  const targets = [
-    document.querySelector(".roundListSectionGroup"),
-    document.querySelector(".courseListNavigationButtonGroup"),
-  ].filter(Boolean);
-  targets.forEach(
-    (t) =>
-      new MutationObserver(scheduleRebuild).observe(t, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["aria-selected", "class"],
-      }),
-  );
+/**
+ * React re-renders replace the original rail's nodes wholesale, which also
+ * wipes the mirror. A single body-level observer survives all of that;
+ * `reconcile()` decides per event burst whether the mirror needs a full
+ * rebuild (structure changed or menu gone) or just an in-place selection sync.
+ */
+function railSignature() {
+  const parts = [];
+  const news = document.querySelector(".newsButtonContainer > a.courseListNavigationButton");
+  parts.push(news ? news.href : "-");
+  for (const btn of shelfButtons()) {
+    parts.push(labelOf(btn.querySelector(".courseListNavigationButtonTitle")) || "?");
+  }
+  for (const sec of sections()) {
+    parts.push(labelOf(sec.querySelector(".roundListSectionHeader")) || "?");
+    for (const note of sec.querySelectorAll(":scope > ul.roundList > .roundListItem")) {
+      parts.push(labelOf(note.querySelector(".roundListItemBody")) || "?");
+    }
+  }
+  return parts.join("\u001f");
 }
 
-let scheduled = 0;
-function scheduleRebuild() {
-  if (scheduled) return;
-  scheduled = requestAnimationFrame(() => {
-    scheduled = 0;
-    try {
-      build();
-    } catch (e) {
-      document.documentElement.dataset.m3eRail = "error:" + e.message.slice(0, 60);
+let pending = 0;
+let lastSignature = null;
+function reconcile() {
+  pending = 0;
+  try {
+    const sig = railSignature();
+    const menu = document.getElementById(MENU_ID);
+    if (!menu || sig !== lastSignature) {
+      // aria-selected churn must NOT count as a structural change (a rebuild
+      // here would replay the grow animation on every subject click), so the
+      // signature excludes it and selection moves are synced in place.
+      if (build()) lastSignature = railSignature();
+    } else {
+      syncSelection();
     }
+  } catch (e) {
+    document.documentElement.dataset.m3eRail = "error:" + (e?.message || String(e)).slice(0, 60);
+  }
+}
+
+function scheduleReconcile() {
+  if (pending) return;
+  pending = requestAnimationFrame(reconcile);
+}
+
+function watchRail() {
+  new MutationObserver(scheduleReconcile).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["aria-selected", "class"],
   });
 }
 
@@ -259,27 +405,13 @@ function start() {
     document.documentElement.dataset.m3eRail = "no-custom-elements";
     return; // bundle not loaded
   }
-  // React hydrates after DOMContentLoaded; the rail body appears later.
-  const root = railRoot();
-  if (!root) {
-    const mo = new MutationObserver(() => {
-      if (railRoot() && sections().length) {
-        mo.disconnect();
-        if (build()) watchRail();
-      }
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
-    document.documentElement.dataset.m3eRail = "waiting";
-    return;
-  }
-  if (!build()) return; // build() records its own failure marker
   watchRail();
-
-
-  // Rail root itself can be re-created on navigation.
-  new MutationObserver(() => {
-    if (!document.getElementById(MENU_ID)) scheduleRebuild();
-  }).observe(document.body, { childList: true, subtree: true });
+  // React hydrates after DOMContentLoaded; the rail body appears later.
+  if (!railRoot() || !sections().length) {
+    document.documentElement.dataset.m3eRail = "waiting";
+  } else {
+    reconcile();
+  }
 }
 
 if (document.readyState === "loading") {

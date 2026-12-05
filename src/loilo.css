@@ -687,6 +687,13 @@ html body #loilo-m3e-rail {
   padding-bottom: 24px !important;
 }
 
+/* m3e's own menu rule gives dividers only margin-block: 4px (space50);
+   give the two group separators in the mirror more breathing room. */
+html body #loilo-m3e-rail > m3e-divider {
+  display: block !important;
+  margin-block: 14px !important;
+}
+
 /* m3e clips labels with .label { overflow: hidden } only; give the slotted
    spans the ellipsis behaviour LoiLo's rows had. */
 html body #loilo-m3e-rail [slot="label"] {
@@ -709,4 +716,65 @@ html body #loilo-m3e-rail .ellipsesButtonHitArea {
   display: grid !important;
   place-items: center !important;
   cursor: pointer !important;
+}
+
+/* A rebuild reconstructs the whole tree; the freshly-mounted [selected] item
+   would replay m3e's grow animation (scaleX 0→1). Suppress it only for the
+   rebuild frame — user-driven selection changes animate normally. */
+html body #loilo-m3e-rail[data-m3e-rebuild] m3e-nav-menu-item {
+  animation: none !important;
+}
+
+/* ============================================================
+   14. Account mirror (src/account.js)
+   LoiLo's top-right user button and its popover, rebuilt as an
+   m3e-button + m3e-menu. Only the profile popover is hidden —
+   other .uiPopover instances (sort menu etc.) stay untouched.
+   ============================================================ */
+
+html[data-m3e-account="mirror"] body .userProfileV2UserName,
+html[data-m3e-account="mirror"] body .uiPopover:has(> .userProfileV2Popover) {
+  display: none !important;
+}
+
+/* The mirror lives on document.body so React's header re-renders cannot
+   remove it; pin it where the original button sat (navBarHeight 52px,
+   button height 40px → top 6px). */
+html body #loilo-m3e-account {
+  position: fixed !important;
+  top: 6px !important;
+  right: 12px !important;
+  z-index: 60 !important;
+}
+
+html body #loilo-m3e-account-menu {
+  z-index: 9999 !important;
+  /* Default container max-height clips the 6 items + header; the viewport
+     has plenty of room below the button, so raise it. */
+  --m3e-menu-container-max-height: 560px !important;
+}
+
+/* Popover header: school / id / name. Menus are 48px rows; a plain div
+   inside the menu only needs padding and typography. */
+html body #loilo-m3e-account-menu .account-head {
+  padding: 16px !important;
+  display: grid !important;
+  gap: 4px !important;
+}
+html body #loilo-m3e-account-menu .account-head > div:first-child {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.00625rem !important;
+  color: var(--md-sys-color-on-surface, inherit) !important;
+}
+html body #loilo-m3e-account-menu .account-head > div:nth-child(n + 2) {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: var(--md-sys-color-on-surface-variant, inherit) !important;
+  max-width: 200px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }

@@ -3,11 +3,19 @@
   "name": "LoiLo M3E",
   "version": "0.2.0",
   "description": "ロイロノート・スクールを Material 3 Expressive で再スキンします。",
-  "permissions": ["storage"],
-  "host_permissions": ["https://loilonote.app/*", "https://*.loilonote.app/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://loilonote.app/*",
+    "https://*.loilonote.app/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://loilonote.app/*", "https://*.loilonote.app/*"],
+      "matches": [
+        "https://loilonote.app/*",
+        "https://*.loilonote.app/*"
+      ],
       "css": [
         "src/tokens.generated.css",
         "src/tokens.css",
@@ -15,13 +23,23 @@
         "src/loilo.css",
         "src/fab.css"
       ],
-      "js": ["src/content.js"],
+      "js": [
+        "src/content.js"
+      ],
       "run_at": "document_start",
       "all_frames": false
     },
     {
-      "matches": ["https://loilonote.app/*", "https://*.loilonote.app/*"],
-      "js": ["src/vendor/m3e.bundle.js", "src/fab.js", "src/rail.js"],
+      "matches": [
+        "https://loilonote.app/*",
+        "https://*.loilonote.app/*"
+      ],
+      "js": [
+        "src/vendor/m3e.bundle.js",
+        "src/fab.js",
+        "src/rail.js",
+        "src/account.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN",
       "all_frames": false

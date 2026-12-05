@@ -36,3 +36,7 @@ import "@m3e/icons/rounded/archive";
 import "@m3e/icons/rounded/history_edu";
 import "@m3e/icons/rounded/campaign";
 import "@m3e/icons/rounded/notifications";
+// Account mirror (src/account.js): user button + profile menu.
+import "@m3e/web/menu";
+import "@m3e/web/button";
+import "@m3e/icons/rounded/arrow_drop_down";

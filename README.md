@@ -70,20 +70,43 @@
    CSS で隠し、同じスクロールコンテナに本物の `<m3e-nav-menu>` を
    新規ノードで構築して載せる:
 
-   - お知らせ / 検索 / 資料箱 / 閉講した授業 / 自主学習 / 新機能 → leaf item
-     （Material Symbols SVG: `notifications` `search` `inventory_2`
-     `archive` `history_edu` `campaign`）
+   - 上段: 検索 / 資料箱 / 自主学習 → leaf item（Material Symbols SVG:
+     `search` `inventory_2` `history_edu`）
    - `<m3e-divider>` で区切り（`margin-block: space50` = 4px）
    - 授業名 → 親 item（`open` 属性で展開、右端に toggle）。
      ロイロのセクション見出しはクリックで遷移する**親 item** と同型
    - ノート → 親 item の子 item。未読バッジ・「募集中」タグ・「…」ボタンは
      `badge` スロットに clone して載せ、「…」は元の hit area へ転送
+   - 最下段: `<m3e-divider>` の次にお知らせ / 閉講した授業 / 新機能 →
+     leaf item（`notifications` `archive` `campaign`）。新機能のアイコンは
+     `<img class="notificationIcon">` なので `class*="Icon"` で判定する
 
-   すべてのクリックは元要素へ `click()` で転送されるため React の
-   ハンドラは壊れない。`.roundListSectionGroup` と
-   `.courseListNavigationButtonGroup` の MutationObserver で React の
-   再描画に追従して再構築する。失敗時は `data-m3e-rail` に原因を記録し、
-   ロイロ本来のレールにフォールバックする。
+   クリックの意味論は m3e 本家（`#handleClick`）に従う:
+
+   - **leaf item** → 元要素へ `click()` 転送（遷移）。m3e の `select()` は
+     転送側で止め、選択表示は元の `aria-selected` を `syncSelection()` が
+     ミラーする。
+   - **親 item** → 何も転送しない。m3e ネイティブの `toggle()` で
+     折りたたみ・展開が動く（授業ページ自体はどれかのノート click で開ける）。
+
+   React の再描画には `document.body` 直付けの MutationObserver 1 本で
+   追従する（SPA 遷移でロイロがノードを作り直しても observer が死なない）。
+   rAF デバウンス後の `reconcile()` が、レールの構造シグネチャ
+   （お知らせ href・shelf・親ラベル・ノートラベル）を比較して
+   「構造が変わった / mirror が消えた」→ `open` 状態を保存・復元して
+   再構築、「変わりなし」→ `syncSelection()` の in-place 同期のみ。
+   これにより科目を選び直しても grow アニメーション（選択インジケータの
+   scaleX 0→1）が再生されるのは本当の選択変更時だけで、再構築時には
+   `data-m3e-rebuild` + `animation: none` で抑制する。
+
+   ロイロのルータはルート変更の直後にレールのスクロール位置を 0 に
+   リセットする。`forward()` は転送前に `guardScroll()` でその位置を保存
+   しておき、約 1.6 秒は scroll イベント監視 + 60ms ポーリングで
+   リセット（0 への巻き戻しや選択科目への自動スクロール）を巻き戻す。
+   ユーザーのスクロール入力（`wheel` / `touchstart` / `pointerdown`）を
+   検知した瞬間ガードは解除され、以降は一切干渉しない。
+   失敗時は `data-m3e-rail` に原因を記録し、ロイロ本来のレールに
+   フォールバックする。
 
    `<m3e-theme>` には `variant` を設定しない。m3e の既定は `tonal-spot`
    （`ThemeElement.ts:204`）で、これがフォールバック CSS とも一致する。
@@ -103,6 +126,31 @@ content script の isolated world では `window.customElements` が **null** �
 `data-m3e-accent` / `-scheme` / `-dark` / `-shape` / `-density` / `-motion`
 を立てる（チラつき防止）。設定は `chrome.storage.sync` と同期し、
 `fab.js` はその属性を読んで `<m3e-theme>` を更新する。
+
+### 右上のアカウント mirror（`src/account.js`）
+
+ヘッダーのユーザー名ボタン（`.userProfileV2UserName`）とその吹き出し
+（`.userProfileV2Popover`）を m3e で置き換える。レール mirror と同じ
+「元は隠して新規ノード」方式で、`<m3e-button>` + `<m3e-menu-trigger>` +
+`<m3e-menu position-x="before">` を `document.body` 直下に置く
+（ヘッダーは React が作り直すため）。メニューは
+
+- ヘッダーブロック（学校 / ID / 名前）— 吹き出しが存在しないと
+  React が描かないので、mirror が一度元ボタンを click して読み取る
+- `<m3e-menu-gap>`
+- サポート / サービス状況 → リンクそのものを mirror するため
+  `m3e-menu-item` に `href` / `target` / `rel` を付ける（素の `<a>` を
+  スロットすると item スタイルが効かない）
+- チュートリアルを見る / アプリ設定 / パスワード変更 / ログアウト →
+  クリックを元の `.uiPopoverItem` へ転送（吹き出しが無ければ先に
+  元ボタンを click して開いてから）
+
+既定の `--m3e-menu-container-max-height`（282px）では 6 項目が入らないので
+560px に上げている。Pop は Popover API なので開閉は `:popover-open` と
+`toggle` イベントの `newState` で扱う（`open` 属性は付かない）。
+転送に使う `click()` は untrusted なので、`document.body` にバブル
+フェーズで `stopPropagation()` を掛けて m3e-menu の外側クリック検知
+（document まで届くと mirror メニューが閉じる）を無効化している。
 
 ## インストール
 
