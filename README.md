@@ -152,6 +152,39 @@ top はこのモードでは 12px（40px ボタンの中心合わせ）。
 `SyntaxError: Identifier ... has already been declared` でファイル全体が
 一行も実行されない（node --check は単体で通るので検知できない）。
 
+### タブ中身の mirror（`src/panels.js`）
+
+ノート / 共有ノート / 提出物 / タイムラインの 4 つのタブの中身を
+m3e コンポーネントで作り直す。rail と同じ「元は隠して新規ノード」+
+`MutationObserver` + シグネチャ比較の reconcile。
+
+- ノート（グリッド）→ `<m3e-card actionable>`（thumbnail / 名前 /
+  日付 + more icon-button）、リスト → `<m3e-list-item>`
+- 共有ノート → 同上。空コースは `.createNoteGuidance` の代わりに
+  `m3e-heading`（title.medium）+ `m3e-body`（medium）で案内文を出す
+- 提出物 → `<m3e-nav-menu>` + `m3e-nav-menu-item-group`（label slot に
+  `m3e-heading variant=label size=large`）。LoiLo 側が非表示のときは
+  mirror も display を同期
+- タイムライン → `<m3e-card>`（name + date ヘッダー、サムネ + 説明文、
+  more ボタンは header に）
+
+**タイムラインのサムネについて**: ロイロはサムネを
+「エントリが viewport に入ったら」で取得する（遅延）。元の行は
+mirror 運用で `display:none` なので IO が発火せず、clone した
+img は 1x1 の透過スタブのままになる。scroller は
+`flex-direction: column-reverse` で scrollTop が負方向
+（0 = 最新側、負 = 過去側）なので注意。対策:
+
+1. `timelineSignature()` に各行 `img[data-loaded]` を含める —
+   画像が取得されたら mirror カードが実画像に再構築される
+2. `pumpTimelineImages()` が `data-m3e-panels` を一瞬
+   `timeline-pump` に差し替えて元の行を可視化し、scroller を
+   `scrollTop = -300` 刻み 40 ステップで掃いて戻す。ロイロの
+   サムネ取得キューが回り、実画像が手に入る。8 秒クールダウンで
+   pump ループを防止
+3. それでも取れないエントリ（ロイロ側でサムネ未生成）は
+   doc アイコンの 40px チップで代替表示する
+
 ### MAIN world が必要な理由
 
 `@m3e/web` はカスタム要素なので `customElements.define` が要る。
@@ -266,6 +299,9 @@ src/
   fab.css               FAB の配置とメニューのアンカー、元ボタンの非表示
   fab.js                FAB の組み立てと元ボタンへのクリック転送（MAIN world）
   rail.js               左レールの m3e-nav-menu mirror（MAIN world）
+  tabs.js               上部タブバーの m3e-nav-bar mirror（MAIN world）
+  account.js            右上アカウント mirror（MAIN world）
+  panels.js             タブ中身（カード/リスト/提出物/タイムライン）の mirror（MAIN world）
   content.js            属性の切り替えと設定同期
   vendor/               m3e のバンドル（自動生成）
   popup.html/.css/.js   設定パネル
