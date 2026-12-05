@@ -112,6 +112,31 @@
    （`ThemeElement.ts:204`）で、これがフォールバック CSS とも一致する。
    `expressive` を指定すると secondary が緑に回り、選択行が緑になる。
 
+### 上部タブバーの mirror（`src/tabs.js`）
+
+コースヘッダーのタブ（ノート / 共有ノート / 提出物 / タイムライン）を本物の
+M3E primary tabs で作り直す。`.navHeader.courseMenuHeader` 内の
+`.courseMenuTabList`（role=tab の 4 ボタン）を隠し、同じセルに
+`<m3e-tabs variant="primary">` を置く。各タブは
+
+- `slot="icon"` の span に `<m3e-icon>`（`.uiIcon_icon_*` の対応表で rounded）
+- 元タブに `.courseMenuTabBadge` があればその span に `<m3e-badge for>` を
+  `position="above-after"` で錨止め（提出数）
+- ラベルはテキストノード。`selected` 属性は元の `aria-selected` に追従
+
+クリックは mirror 側リスナで元タブへ転送（`preventDefault` しないので
+m3e 自身の activation も生きる）。React の再描画は rail と同じ
+body レベルの `MutationObserver` + シグネチャ比較で reconcile する。
+primary tabs は高さ 64px・ラベル `label.small`（14px/500/20px）・選択色
+primary・3px の active indicator（左右 2px インセット）で、ヘッダー行は
+40px から tabs の高さに伸びる（loilo.css section 15）。
+
+`src/tabs.js` は **IIFE で包むこと**。MAIN world の content script はページと
+大域スコープを共有するため、`rail.js` が大域に宣言している
+`let pending` / `let lastSignature` / `function reconcile()` 等を再宣言すると
+`SyntaxError: Identifier ... has already been declared` でファイル全体が
+一行も実行されない（node --check は単体で通るので検知できない）。
+
 ### MAIN world が必要な理由
 
 `@m3e/web` はカスタム要素なので `customElements.define` が要る。

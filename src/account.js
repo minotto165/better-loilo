@@ -1,3 +1,4 @@
+document.documentElement.dataset.m3eAccountBoot = "1";
 /**
  * Account mirror: replaces LoiLo's top-right user button
  * (.userProfileV2UserName) and its popover (.userProfileV2Popover) with a

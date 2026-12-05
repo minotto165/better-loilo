@@ -38,5 +38,8 @@ import "@m3e/icons/rounded/campaign";
 import "@m3e/icons/rounded/notifications";
 // Account mirror (src/account.js): user button + profile menu.
 import "@m3e/web/menu";
+// Tabs mirror (src/tabs.js): primary tabs + submission badge.
+import "@m3e/web/tabs";
+import "@m3e/web/badge";
 import "@m3e/web/button";
 import "@m3e/icons/rounded/arrow_drop_down";

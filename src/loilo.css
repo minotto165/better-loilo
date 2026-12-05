@@ -742,7 +742,10 @@ html[data-m3e-account="mirror"] body .uiPopover:has(> .userProfileV2Popover) {
    button height 40px → top 6px). */
 html body #loilo-m3e-account {
   position: fixed !important;
-  top: 6px !important;
+  /* Mirror pins over the original button. The button cell now carries the
+     64px primary tabs mirror (section 15), so bar ≈ 10px top margin + 64px;
+     a 40px button centers at top 22px. */
+  top: 22px !important;
   right: 12px !important;
   z-index: 60 !important;
 }
@@ -777,4 +780,37 @@ html body #loilo-m3e-account-menu .account-head > div:nth-child(n + 2) {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
+}
+
+/* ============================================================
+   15. Top tab bar mirror (src/tabs.js)
+   LoiLo's header tabs (ノート / 共有ノート / 提出物 / タイムライン)
+   are 160×40 buttons in a 40px row. Rebuilt as a real m3e-tabs,
+   variant primary — the M3 top-level view switcher: icon above
+   label, 64px tall, title.small type, selected = primary with a
+   3px active indicator inset 2px (TabsElement.ts).
+   ============================================================ */
+
+/* Hide the original list only while the mirror exists; a failed build
+   falls back to LoiLo's own tab bar. */
+html[data-m3e-tabs="mirror"] body .courseMenuTabList {
+  display: none !important;
+}
+
+/* Primary tabs are 64px (+1px divider under the tablist), not 40px: the
+   grid row and header must grow to hold them. */
+html[data-m3e-tabs="mirror"] body .navHeader.courseMenuHeader {
+  height: auto !important;
+}
+html[data-m3e-tabs="mirror"] body .navHeaderGrid {
+  grid-template-rows: auto !important;
+}
+
+/* Icon wrapper inside each tab: 24px square, relative so the anchored
+   m3e-badge positions against it. */
+html body #loilo-m3e-tabs [slot="icon"] {
+  position: relative !important;
+  display: inline-flex !important;
+  width: 24px !important;
+  height: 24px !important;
 }
