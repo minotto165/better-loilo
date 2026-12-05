@@ -87,6 +87,31 @@ document.documentElement.dataset.m3eAccountBoot = "1";
     "ログアウト",
   ];
 
+  /**
+   * LoiLo renders its menu popover inside a full-screen transparent
+   * focusScope modal. The modal closes on an outside pointerdown; programmatic
+   * flows that skip that signal leave it stuck open — an invisible element
+   * that intercepts every real click on the page. Nudge it shut and verify.
+   */
+  function closeStaleModal() {
+    const covers = (d) => {
+      const r = d.getBoundingClientRect();
+      return r.width > window.innerWidth * 0.9 && r.height > window.innerHeight * 0.9;
+    };
+    const stuck = [...document.querySelectorAll(".focusScope.fadeModal")].find(covers);
+    if (!stuck) return;
+    const pop = document.querySelector(".uiPopover");
+    if (pop && (pop.matches(":popover-open") || getComputedStyle(pop).display !== "none")) return;
+    setTimeout(() => {
+      const still = [...document.querySelectorAll(".focusScope.fadeModal")].some(covers);
+      if (still) {
+        (document.activeElement || document.body).dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+        );
+      }
+    }, 150);
+  }
+
   /** Open LoiLo's (CSS-hidden) popover, then click the matching item. */
   async function forward(label) {
     const btn = originalButton();
@@ -101,6 +126,7 @@ document.documentElement.dataset.m3eAccountBoot = "1";
       (el) => (el.textContent || "").trim() === label
     );
     if (item) item.click();
+    closeStaleModal();
   }
 
   /**
@@ -124,7 +150,11 @@ document.documentElement.dataset.m3eAccountBoot = "1";
         d.textContent = t;
         return d;
       }));
-      if (opened) btn.click(); // restore LoiLo's state
+      // Restore: the focusScope modal around the popover closes on an
+      // OUTSIDE pointerdown, not on the popover's click toggle, so a second
+      // btn.click() leaves an invisible full-screen click-blocker behind.
+      document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      closeStaleModal();
     }
   }
 
@@ -197,10 +227,6 @@ document.documentElement.dataset.m3eAccountBoot = "1";
       menu.addEventListener("toggle", (e) => {
         if (e.newState === "open") syncHeader(menu, head);
       });
-      // The popover header (school / id / name) only exists while LoiLo's
-      // popover is rendered. Fill it once up front so the first open shows
-      // it; syncHeader() re-runs on open only if it never got filled.
-      syncHeader(menu, head);
 
       document.body.append(host, menu);
     }

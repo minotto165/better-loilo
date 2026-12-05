@@ -1,0 +1,429 @@
+/**
+ * Panel mirrors: rebuild the CONTENT of LoiLo's four top tabs with M3E
+ * components.
+ *
+ *   notes      .navBodyNote > .noteListView
+ *              → grid: <m3e-card> grid · list: <m3e-list>/<m3e-list-item>
+ *   shared     same .navBodyNote structure (mirror only when it has items)
+ *   submission .coursePanel panel navBody > .roundListSectionGroup
+ *              → <m3e-nav-menu> of course sections + submission rows
+ *   timeline   .timelineBody > .timelineRow (main and per-course panels)
+ *              → <m3e-card> list
+ *
+ * Same contract as src/rail.js / src/tabs.js: React owns the original nodes,
+ * so nothing is moved or removed — originals are hidden with CSS
+ * (loilo.css section 16) and this mirror is built from fresh nodes, every
+ * interaction is forwarded to the original element, and one body-level
+ * MutationObserver rebuilds mirrors whose signature changed while selection
+ * moves sync in place.
+ */
+
+(() => {
+document.documentElement.dataset.m3ePanelsBoot = "1";
+
+const NOTES_ID = "loilo-m3e-notes";
+const SUBS_ID = "loilo-m3e-subs";
+const TIMELINE_ID = "loilo-m3e-timeline";
+
+/** ---------- shared helpers (IIFE-local: MAIN world shares globals) ---------- */
+
+function forward(original, event) {
+  if (!original) return;
+  event.preventDefault();
+  event.stopPropagation();
+  original.click();
+}
+
+function setMirrorAttr(key, on) {
+  const root = document.documentElement;
+  const cur = root.getAttribute("data-m3e-panels") || "";
+  const set = new Set(cur.split(" ").filter(Boolean));
+  if (on) set.add(key);
+  else set.delete(key);
+  const next = [...set].sort().join(" ");
+  if (next) root.setAttribute("data-m3e-panels", next);
+  else root.removeAttribute("data-m3e-panels");
+}
+
+/** ---------- notes: grid / list note cards ---------- */
+
+const GRID_ICON = "more_horiz";
+
+function noteList() {
+  return document.querySelector(".navBodyNote .noteListView");
+}
+
+function notesSignature() {
+  const view = noteList();
+  if (!view) return null;
+  const cards = [...view.querySelectorAll(".noteListGridItem, .noteListListItem")];
+  const guidance = view.querySelector(".createNoteGuidanceTitle")?.textContent?.trim() ?? "";
+  return (
+    (view.className.includes("noteListGridView") ? "g" : "l") +
+    "\u0001" +
+    guidance +
+    "\u0001" +
+    cards
+      .map((c) => (c.querySelector(".gridAreaNoteName")?.textContent ?? "").trim() + "\u0002" + (c.querySelector(".gridAreaNoteUpdatedDate")?.textContent ?? "").trim())
+      .join("\u001f")
+  );
+}
+
+function buildNoteCard(o) {
+  const card = document.createElement("m3e-card");
+  card.__fwd = o.querySelector(".uiButton");
+  card.setAttribute("actionable", "");
+
+  const thumb = o.querySelector(".noteThumbnail");
+  if (thumb) {
+    const clone = thumb.cloneNode(true);
+    clone.setAttribute("slot", "header");
+    card.append(clone);
+  }
+
+  const name = document.createElement("div");
+  name.setAttribute("slot", "content");
+  name.className = "loilo-m3e-note-name";
+  name.textContent = (o.querySelector(".gridAreaNoteName")?.textContent ?? "").trim();
+  card.append(name);
+
+  const actions = document.createElement("m3e-card-actions");
+  actions.setAttribute("slot", "actions");
+  actions.setAttribute("end", "");
+  const date = document.createElement("span");
+  date.className = "loilo-m3e-note-date";
+  date.textContent = (o.querySelector(".gridAreaNoteUpdatedDate")?.textContent ?? "").trim();
+  actions.append(date);
+  const more = document.createElement("m3e-icon-button");
+  const origMore = o.querySelector(".ellipsesButtonHitArea .uiButton") || o.querySelector(".ellipsesButtonHitArea");
+  const mi = document.createElement("m3e-icon");
+  mi.setAttribute("name", GRID_ICON);
+  mi.setAttribute("variant", "rounded");
+  more.append(mi);
+  more.__fwd = origMore;
+  more.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (more.__fwd) forward(more.__fwd, e);
+  });
+  actions.append(more);
+  card.append(actions);
+
+  card.addEventListener("click", (e) => {
+    if (e.composedPath().some((n) => n.tagName === "M3E-ICON-BUTTON")) return;
+    if (card.__fwd) forward(card.__fwd, e);
+  });
+  return card;
+}
+
+function buildNoteRow(o) {
+  const item = document.createElement("m3e-list-item");
+  item.__fwd = o.querySelector(".uiButton");
+  item.setAttribute("interactive", "");
+
+  const thumb = o.querySelector(".noteThumbnail");
+  if (thumb) {
+    const clone = thumb.cloneNode(true);
+    clone.setAttribute("slot", "leading");
+    item.append(clone);
+  }
+
+  const name = document.createElement("div");
+  name.textContent = (o.querySelector(".gridAreaNoteName")?.textContent ?? "").trim();
+  item.append(name);
+
+  const date = document.createElement("div");
+  date.setAttribute("slot", "supporting-text");
+  date.textContent = (o.querySelector(".gridAreaNoteUpdatedDate")?.textContent ?? "").trim();
+  item.append(date);
+
+  const more = document.createElement("m3e-icon-button");
+  more.setAttribute("slot", "trailing");
+  const mi = document.createElement("m3e-icon");
+  mi.setAttribute("name", GRID_ICON);
+  mi.setAttribute("variant", "rounded");
+  more.append(mi);
+  more.__fwd = o.querySelector(".ellipsesButtonHitArea .uiButton") || o.querySelector(".ellipsesButtonHitArea");
+  more.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (more.__fwd) forward(more.__fwd, e);
+  });
+  item.append(more);
+
+  item.addEventListener("click", (e) => {
+    if (e.composedPath().some((n) => n.tagName === "M3E-ICON-BUTTON")) return;
+    if (item.__fwd) forward(item.__fwd, e);
+  });
+  return item;
+}
+
+function buildNotes() {
+  const view = noteList();
+  const cards = view ? [...view.querySelectorAll(".noteListGridItem, .noteListListItem")] : [];
+  document.getElementById(NOTES_ID)?.remove();
+  const guidance = view
+    ? (view.querySelector(".createNoteGuidance") ||
+      view.parentElement?.querySelector(".createNoteGuidance"))
+    : null;
+  if (!view || (!cards.length && !guidance)) {
+    setMirrorAttr("notes", false);
+    return false;
+  }
+  const grid = view.className.includes("noteListGridView");
+  const mirror = document.createElement(grid ? "div" : "m3e-list");
+  mirror.id = NOTES_ID;
+  for (const o of cards) mirror.append(grid ? buildNoteCard(o) : buildNoteRow(o));
+  // Empty course: mirror LoiLo's guidance text as M3 typescale.
+  if (guidance) {
+    const head = document.createElement("m3e-heading");
+    head.setAttribute("variant", "title");
+    head.setAttribute("size", "medium");
+    head.textContent = (guidance.querySelector(".createNoteGuidanceTitle")?.textContent ?? "").trim();
+    const desc = document.createElement("m3e-body");
+    desc.setAttribute("size", "medium");
+    desc.textContent = (guidance.querySelector(".createNoteGuidanceDescription")?.textContent ?? "").trim();
+    mirror.append(head, desc);
+  }
+  view.append(mirror);
+  setMirrorAttr("notes", true);
+  return true;
+}
+
+/** ---------- submissions: panel roundListSectionGroup → nav-menu ---------- */
+
+function subsRoot() {
+  return document.querySelector(".coursePanel .navBody:not(.courseMenuBody) .roundListSectionGroup");
+}
+
+function subsSignature() {
+  const root = subsRoot();
+  if (!root) return null;
+  const rows = [...root.querySelectorAll(".roundListItem")];
+  return (
+    "s\u0001" +
+    rows
+      .map((r) => {
+        const status = r.querySelector(".submissionStatusBadge");
+        return (
+          (r.querySelector(".roundListItemBody, .ellipsesButtonText")?.textContent ?? r.textContent).trim().slice(0, 60) +
+          "\u0002" +
+          (status ? status.textContent.trim() : "-")
+        );
+      })
+      .join("\u001f")
+  );
+}
+
+function buildSubs() {
+  const root = subsRoot();
+  document.getElementById(SUBS_ID)?.remove();
+  if (!root || !root.querySelector(".roundListItem")) {
+    setMirrorAttr("subs", false);
+    return false;
+  }
+  const menu = document.createElement("m3e-nav-menu");
+  menu.id = SUBS_ID;
+  for (const section of root.querySelectorAll(":scope > .roundListSection")) {
+    const label = (section.querySelector(".roundListSectionHeader")?.textContent ?? "").trim();
+    const group = document.createElement("m3e-nav-menu-item-group");
+    const head = document.createElement("m3e-heading");
+    head.setAttribute("variant", "label");
+    head.setAttribute("size", "large");
+    head.setAttribute("slot", "label");
+    head.textContent = label;
+    group.append(head);
+    for (const row of section.querySelectorAll(".roundListItem")) {
+      const item = document.createElement("m3e-nav-menu-item");
+      item.__fwd = row.querySelector(".uiButton") || row;
+      item.dataset.fwd = "";
+      const span = document.createElement("span");
+      span.setAttribute("slot", "label");
+      span.textContent = (row.querySelector(".roundListItemBody, .ellipsesButtonText")?.textContent ?? row.textContent).trim();
+      item.append(span);
+      const status = row.querySelector(".submissionStatusBadge");
+      if (status) {
+        const clone = status.cloneNode(true);
+        clone.setAttribute("slot", "badge");
+        item.append(clone);
+      }
+      group.append(item);
+      item.addEventListener("click", (e) => forward(item.__fwd, e));
+    }
+    menu.append(group);
+  }
+  root.parentElement.appendChild(menu);
+  setMirrorAttr("subs", true);
+  return true;
+}
+
+/** ---------- timeline: .timelineRow → cards ---------- */
+
+function timelineRoot() {
+  return [...document.querySelectorAll(".timelineBody")].find((b) => b.querySelector(".timelineRow"));
+}
+
+function timelineSignature() {
+  const root = timelineRoot();
+  if (!root) return null;
+  const rows = [...root.querySelectorAll(".timelineRow")];
+  return (
+    "t\u0001" +
+    rows
+      .map((r) => {
+        const desc = r.querySelector(".timelineEntryDesc");
+        const name = r.querySelector(".timelineDisplayName");
+        return (
+          (name?.textContent ?? "").trim().slice(0, 40) +
+          "\u0002" +
+          (desc?.textContent ?? "").trim().slice(0, 80)
+        );
+      })
+      .join("\u001f")
+  );
+}
+
+function buildTimelineCard(row) {
+  const card = document.createElement("m3e-card");
+
+  const header = document.createElement("div");
+  header.setAttribute("slot", "header");
+  header.className = "loilo-m3e-tl-header";
+  const name = document.createElement("span");
+  name.className = "loilo-m3e-tl-name";
+  name.textContent = (row.querySelector(".timelineDisplayName")?.textContent ?? "").trim();
+  const date = document.createElement("span");
+  date.className = "loilo-m3e-tl-date";
+  date.textContent = (row.querySelector(".timelineDate")?.textContent ?? "").trim();
+  header.append(name, date);
+  card.append(header);
+
+  // Rebuild the balloon cleanly instead of cloning it: the original element
+  // carries absolute positioning and a solid background that break inside a
+  // card. Structure: [thumb button][desc icon + primary + delimiter + shared N].
+  const body = document.createElement("div");
+  body.className = "loilo-m3e-tl-body";
+  const origThumbBtn = row.querySelector(".timelineBalloonContent > .uiButton");
+  const origDesc = row.querySelector(".timelineEntryDesc");
+  if (origThumbBtn) {
+    const thumb = origThumbBtn.cloneNode(true);
+    thumb.className = "loilo-m3e-tl-thumb " + thumb.className;
+    thumb.__fwd = origThumbBtn;
+    thumb.addEventListener("click", (e) => {
+      e.stopPropagation();
+      forward(origThumbBtn, e);
+    });
+    body.append(thumb);
+  }
+  if (origDesc) {
+    const desc = origDesc.cloneNode(true);
+    desc.removeAttribute("title");
+    // Forward the trailing shared-members button (他N人) by index.
+    const origBtns = [...origDesc.querySelectorAll(".uiButton, [role=button]")];
+    [...desc.querySelectorAll(".uiButton, [role=button]")].forEach((b, i) => {
+      b.__fwd = origBtns[i] || null;
+      if (b.__fwd)
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          forward(b.__fwd, e);
+        });
+    });
+    body.append(desc);
+  }
+  card.append(body);
+  const actions = document.createElement("m3e-card-actions");
+  actions.setAttribute("slot", "actions");
+  const more = document.createElement("m3e-icon-button");
+  const mi = document.createElement("m3e-icon");
+  mi.setAttribute("name", GRID_ICON);
+  mi.setAttribute("variant", "rounded");
+  more.append(mi);
+  more.__fwd = row.querySelector(".timelineMoreButton .uiButton") || row.querySelector(".timelineMoreButton");
+  more.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (more.__fwd) forward(more.__fwd, e);
+  });
+  actions.append(more);
+  card.append(actions);
+
+  return card;
+}
+
+function buildTimeline() {
+  const root = timelineRoot();
+  document.getElementById(TIMELINE_ID)?.remove();
+  if (!root || !root.querySelector(".timelineRow")) {
+    setMirrorAttr("timeline", false);
+    return false;
+  }
+  const mirror = document.createElement("div");
+  mirror.id = TIMELINE_ID;
+  for (const row of root.querySelectorAll(":scope > .timelineRow")) mirror.append(buildTimelineCard(row));
+  root.parentElement.appendChild(mirror);
+  setMirrorAttr("timeline", true);
+  return true;
+}
+
+/** ---------- reconcile loop (one observer, per-mirror signatures) ---------- */
+
+let pending = 0;
+const lastSig = { notes: null, subs: null, timeline: null };
+
+function reconcile() {
+  pending = 0;
+  for (const key of ["notes", "subs", "timeline"]) {
+    try {
+      const sig = SIGS[key]();
+      if (sig !== lastSig[key]) {
+        if (BUILDS[key]()) lastSig[key] = SIGS[key]();
+      }
+    } catch (e) {
+      document.documentElement.dataset.m3ePanelsError = key + ":" + (e?.message || String(e)).slice(0, 60);
+    }
+  }
+  // LoiLo controls panel visibility itself (React toggles the group's
+  // computed display for empty or inactive states); the mirror must follow
+  // whatever is actually shown, not just what exists in the DOM.
+  const subs = document.getElementById(SUBS_ID);
+  const root = subsRoot();
+  if (subs && root) {
+    const shown = getComputedStyle(root).display !== "none" && root.getBoundingClientRect().height > 0;
+    subs.style.display = shown ? "" : "none";
+  }
+}
+
+function scheduleReconcile() {
+  if (pending) return;
+  pending = requestAnimationFrame(reconcile);
+}
+
+const SIGS = { notes: notesSignature, subs: subsSignature, timeline: timelineSignature };
+const BUILDS = { notes: buildNotes, subs: buildSubs, timeline: buildTimeline };
+
+function start() {
+  const trace = [];
+  try {
+    if (!customElements.get("m3e-card")) {
+      document.documentElement.dataset.m3ePanels = "no-custom-elements";
+      return; // bundle not loaded
+    }
+    trace.push("obs:" + !!document.body);
+    new MutationObserver(scheduleReconcile).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "aria-selected"],
+    });
+    reconcile();
+    trace.push("done");
+  } catch (e) {
+    trace.push("ERR:" + (e?.message || e));
+  }
+  document.documentElement.dataset.m3ePanelsBoot = "1|" + trace.join(",");
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", start, { once: true });
+} else {
+  start();
+}
+
+})();

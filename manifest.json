@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LoiLo M3E",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "ロイロノート・スクールを Material 3 Expressive で再スキンします。",
   "permissions": [
     "storage"
@@ -39,7 +39,8 @@
         "src/fab.js",
         "src/rail.js",
         "src/account.js",
-        "src/tabs.js"
+        "src/tabs.js",
+        "src/panels.js"
       ],
       "run_at": "document_start",
       "world": "MAIN",

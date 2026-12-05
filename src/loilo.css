@@ -847,3 +847,229 @@ html body #loilo-m3e-nav-bar [slot="icon"] {
   width: 24px !important;
   height: 24px !important;
 }
+
+/* ============================================================
+   section 16: panel mirrors (src/panels.js)
+   Content of the four tabs rebuilt with m3e card / list / nav-menu.
+   The mirror element itself is appended INSIDE React's scroll
+   container, so it scrolls with the panel and needs no fixed height;
+   only the originals get hidden.
+   ============================================================ */
+
+/* The per-tab toolbar strip (作成 / レイアウト / 並び替え / 再読み込み /
+   その他) is empty now — its buttons moved into the FAB menu and the rail.
+   Remove the band entirely. */
+html body .navBar.navHeaderNote {
+  display: none !important;
+}
+
+/* --- notes (grid + list), shared notes share the markup --- */
+html[data-m3e-panels~="notes"] body .noteListView > .noteListGridItem,
+html[data-m3e-panels~="notes"] body .noteListView > .noteListListItem {
+  display: none !important;
+}
+/* The view is a grid track container for LoiLo's own cards; once only the
+   mirror remains, let it size the full width itself. */
+html[data-m3e-panels~="notes"] body .noteListView {
+  display: block !important;
+}
+
+/* Grid: responsive card grid of m3e-cards. */
+html body #loilo-m3e-notes {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+  gap: 16px !important;
+  padding: 24px !important;
+}
+
+/* m3e-card defaults: thumbnail slot has no padding, content/actions get
+   16px (CardToken). Keep the header media at the LoiLo aspect and make
+   the clone fill the card top. */
+html body #loilo-m3e-notes > m3e-card [slot="header"] {
+  display: block !important;
+  width: 100% !important;
+}
+html body #loilo-m3e-notes > m3e-card [slot="header"] .noteThumbnail {
+  width: 100% !important;
+  height: 148px !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+}
+/* The card's content/actions slots already carry the 16px padding; the
+   header slot has none, so pad it explicitly (CardToken geometry). */
+html body #loilo-m3e-notes > m3e-card [slot="header"] {
+  padding: 12px 12px 0 !important;
+}
+html body #loilo-m3e-notes > m3e-card [slot="header"] .noteThumbnail img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+html body #loilo-m3e-notes > m3e-card .loilo-m3e-note-name {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
+  letter-spacing: 0.03125rem !important;
+  color: var(--md-sys-color-on-surface, inherit) !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+html body #loilo-m3e-notes > m3e-card .loilo-m3e-note-date {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: var(--md-sys-color-on-surface-variant, inherit) !important;
+}
+
+/* List: m3e-list rows (56px one-line min-height, 16px/400 body.large,
+   hover morph to 12px per ListItemElement.ts). */
+html body #loilo-m3e-notes {
+  padding: 24px !important;
+}
+html[data-m3e-panels~="notes"] body m3e-list#loilo-m3e-notes {
+  display: block !important;
+}
+html body #loilo-m3e-notes > m3e-list-item [slot="leading"] {
+  width: 72px !important;
+  height: 48px !important;
+  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+  overflow: hidden !important;
+  display: block !important;
+  flex: none !important;
+}
+html body #loilo-m3e-notes > m3e-list-item [slot="leading"] img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+/* --- submissions: panel section group → nav-menu mirror --- */
+html[data-m3e-panels~="subs"] body .coursePanel .navBody:not(.courseMenuBody) > .roundListSectionGroup {
+  display: none !important;
+}
+html body #loilo-m3e-subs {
+  max-width: 720px !important;
+}
+/* --- timeline: rows → cards --- */
+html[data-m3e-panels~="timeline"] body .timelineBody > .timelineRow {
+  display: none !important;
+}
+html body #loilo-m3e-timeline {
+  max-width: 720px !important;
+  margin-inline: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  padding: 24px 16px !important;
+}
+html body #loilo-m3e-timeline .loilo-m3e-tl-header {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+html body #loilo-m3e-timeline .loilo-m3e-tl-name {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  color: var(--md-sys-color-on-surface, inherit) !important;
+}
+html body #loilo-m3e-timeline .loilo-m3e-tl-date {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: var(--md-sys-color-on-surface-variant, inherit) !important;
+  white-space: nowrap !important;
+}
+/* Timeline body: rebuilt [thumb][desc] row (no LoiLo balloon chrome). */
+html body #loilo-m3e-timeline .loilo-m3e-tl-body {
+  display: flex !important;
+  gap: 16px !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+}
+html body #loilo-m3e-timeline .loilo-m3e-tl-thumb {
+  width: 200px !important;
+  height: 112px !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  overflow: hidden !important;
+  flex: none !important;
+  padding: 0 !important;
+  background-color: var(--md-sys-color-surface-container-highest, transparent) !important;
+}
+html body #loilo-m3e-timeline .loilo-m3e-tl-thumb .documentThumbnail,
+html body #loilo-m3e-timeline .loilo-m3e-tl-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+html body #loilo-m3e-timeline .timelineEntryDesc {
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  color: var(--md-sys-color-on-surface, inherit) !important;
+}
+html body #loilo-m3e-timeline .timelineEntryDescIcon {
+  width: 20px !important;
+  height: 20px !important;
+  flex: none !important;
+}
+html body #loilo-m3e-timeline .timelineSharedDelimiter {
+  white-space: pre !important;
+}
+
+/* Cloned thumbnails carry LoiLo's loading-bar placeholder; the mirror is a
+   static snapshot, so the bar never animates and reads as a stuck stripe. */
+html body #loilo-m3e-notes .uiDialogLoadingBarWrapper,
+html body #loilo-m3e-timeline .uiDialogLoadingBarWrapper {
+  display: none !important;
+}
+
+
+/* Timeline thumb placeholder: the original image is a 1x1 transparent
+   stub until LoiLo's lazy loader fires (hidden originals never intersect),
+   so give the thumb a doc-icon placeholder; hide it once a real image
+   lands. */
+html body #loilo-m3e-timeline .loilo-m3e-tl-thumb::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  margin: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  background-color: var(--md-sys-color-on-surface-variant, currentColor) !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M350.43-249.52H609.8q13.26%200%2022.23-9.13T641-281.1q0-13.33-8.97-22.19-8.97-8.86-22.23-8.86H350.2q-13.26%200-22.23%209.01T319-280.8q0%2013.32%209.04%2022.3t22.39%208.98Zm0-170H609.8q13.26%200%2022.23-9.13T641-451.1q0-13.33-8.97-22.19-8.97-8.86-22.23-8.86H350.2q-13.26%200-22.23%209.01T319-450.8q0%2013.32%209.04%2022.3t22.39%208.98ZM222.15-74.02q-27.6%200-47.86-20.27-20.27-20.26-20.27-47.86v-675.7q0-27.7%2020.27-48.03%2020.26-20.34%2047.86-20.34h332.89q14.15%200%2026.97%205.72%2012.82%205.72%2022.01%2014.91l181.57%20181.57q9.19%209.19%2014.91%2022.01%205.72%2012.82%205.72%2026.97v492.89q0%2027.6-20.34%2047.86-20.33%2020.27-48.03%2020.27h-515.7Zm326.7-591.89v-151.94h-326.7v675.7h515.7v-489.7H582.91q-14.42%200-24.24-9.82-9.82-9.82-9.82-24.24Zm-326.7-151.94v186-186%20675.7-675.7Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M350.43-249.52H609.8q13.26%200%2022.23-9.13T641-281.1q0-13.33-8.97-22.19-8.97-8.86-22.23-8.86H350.2q-13.26%200-22.23%209.01T319-280.8q0%2013.32%209.04%2022.3t22.39%208.98Zm0-170H609.8q13.26%200%2022.23-9.13T641-451.1q0-13.33-8.97-22.19-8.97-8.86-22.23-8.86H350.2q-13.26%200-22.23%209.01T319-450.8q0%2013.32%209.04%2022.3t22.39%208.98ZM222.15-74.02q-27.6%200-47.86-20.27-20.27-20.26-20.27-47.86v-675.7q0-27.7%2020.27-48.03%2020.26-20.34%2047.86-20.34h332.89q14.15%200%2026.97%205.72%2012.82%205.72%2022.01%2014.91l181.57%20181.57q9.19%209.19%2014.91%2022.01%205.72%2012.82%205.72%2026.97v492.89q0%2027.6-20.34%2047.86-20.33%2020.27-48.03%2020.27h-515.7Zm326.7-591.89v-151.94h-326.7v675.7h515.7v-489.7H582.91q-14.42%200-24.24-9.82-9.82-9.82-9.82-24.24Zm-326.7-151.94v186-186%20675.7-675.7Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat !important;
+}
+html body #loilo-m3e-timeline .loilo-m3e-tl-thumb:has(img[data-loaded="true"])::before {
+  display: none !important;
+}
+
+/* LoiLo underlines the shared-members button; in an M3 card that reads as a
+   stray link. Keep the affordance via color only. */
+html body #loilo-m3e-timeline .timelineSharedSecondary {
+  text-decoration: none !important;
+}
+
+
+/* Empty-course guidance mirror (built by panels.js): give the M3 typescale
+   blocks the same inset as the card grid. */
+html body #loilo-m3e-notes > m3e-heading,
+html body #loilo-m3e-notes > m3e-body {
+  grid-column: 1 / -1;
+  padding-inline: 4px;
+}
+html body #loilo-m3e-notes > m3e-body {
+  margin-top: 8px;
+}
+html[data-m3e-panels~="notes"] body .navBodyNote > .createNoteGuidance {
+  display: none !important;
+}
