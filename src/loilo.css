@@ -1014,19 +1014,20 @@ html body #loilo-m3e-subs {
 html[data-m3e-panels~="timeline"] body .timelineBody > .timelineRow {
   display: none !important;
 }
-/* pumpTimelineImages() swaps the attr to "timeline-pump" while it sweeps the
-   scroller, so the originals get a box and LoiLo's viewport-based image
-   loader fires for them; the rows are below the fold anyway, the user never
-   sees them. */
-html[data-m3e-panels~="timeline-pump"] body .timelineBody > .timelineRow {
+/* pumpTimelineImages() sets data-m3e-pump="1" while it sweeps the scroller,
+   so the originals get a box and LoiLo's viewport-based image loader fires
+   for them; the rows are below the fold anyway, the user never sees them. */
+html[data-m3e-pump="1"] body .timelineBody > .timelineRow {
   display: flex !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 /* While pumping, the panel nav owns the layout and the original scroller
    collapses (flex-basis 0% next to the tall mirror) — its internal
    column-reverse scrollTop sweep then moves nothing. Pin it to a real
    height for the sweep so rows actually pass through the viewport and
    LoiLo's loader fires for every one of them. */
-html[data-m3e-panels~="timeline-pump"] body .navBody.timelineBody {
+html[data-m3e-pump="1"] body .navBody.timelineBody {
   height: 800px !important;
   flex: none !important;
 }

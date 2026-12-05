@@ -432,12 +432,13 @@ function pumpTimelineImages() {
   const stubs = rows.filter((r) => r.querySelector("img")?.dataset.loaded !== "true");
   if (!stubs.length) return; // everyone loaded, nothing to pump
   pumping = true;
-  const panels = document.documentElement.getAttribute("data-m3e-panels") || "";
-  // Temporarily reveal originals: swap our hide attr off for the sweep.
-  document.documentElement.setAttribute(
-    "data-m3e-panels",
-    panels.replace(/\btimeline\b/, "timeline-pump")
-  );
+  // Temporarily reveal originals for the sweep. Use a dedicated attribute
+  // instead of swapping the data-m3e-panels token: buildTimeline() writes
+  // that token from the reconcile loop and a token swap collides with it
+  // (both "timeline" and "timeline-pump" matching at once makes the two
+  // !important hide/unhide rules fight and the raw rows win — the "raw UI"
+  // state).
+  document.documentElement.setAttribute("data-m3e-pump", "1");
   const bottom = scroller.scrollTop; // column-reverse: 0 = newest end
   let i = 0;
   const sweep = () => {
@@ -447,7 +448,7 @@ function pumpTimelineImages() {
       return;
     }
     scroller.scrollTop = bottom; // return to the newest end
-    document.documentElement.setAttribute("data-m3e-panels", panels);
+    document.documentElement.removeAttribute("data-m3e-pump");
     pumping = false;
     scheduleReconcile(); // mirror rebuilds with whatever loaded
   };
