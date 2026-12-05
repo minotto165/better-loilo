@@ -786,11 +786,12 @@ html body #loilo-m3e-account-menu .account-head > div:nth-child(n + 2) {
    15. Top tab bar mirror (src/tabs.js)
    LoiLo's header tabs (ノート / 共有ノート / 提出物 / タイムライン)
    are 160×40 buttons in a 40px row. Rebuilt as a real m3e-nav-bar
-   in compact mode — the M3 destination switcher for 3–5 views:
-   vertical items (icon above label), a 56×32px secondary-container
-   pill behind the icon, min-width 112px per item on a
-   surface-container bar, label.medium type (NavBarElement.ts /
-   NavItemElement.ts).
+   in expanded mode — the M3 destination switcher for 3–5 views:
+   horizontal items (icon + label side by side), a 40px
+   secondary-container pill, 16px leading/trailing space,
+   padding-inline 16px on a surface-container bar, label.medium type
+   (NavBarElement.ts / NavItemElement.ts). The bar spans the header's
+   full width and the items stretch evenly.
    ============================================================ */
 
 /* Hide the original list only while the mirror exists; a failed build
@@ -799,14 +800,40 @@ html[data-m3e-topbar="mirror"] body .courseMenuTabList {
   display: none !important;
 }
 
-/* The compact nav bar is 64px min-height (icon pill 32px + 4px gap +
-   20px label + 6px block margins), not 40px: the grid row and header
-   must grow to hold it. */
+/* The expanded bar's items are 40px tall, not 40px buttons in a 40px row
+   with no padding: the grid row and header must grow to hold them. */
 html[data-m3e-topbar="mirror"] body .navHeader.courseMenuHeader {
   height: auto !important;
 }
 html[data-m3e-topbar="mirror"] body .navHeaderGrid {
   grid-template-rows: auto !important;
+}
+
+/* The bar fills the whole header row: the center cell (which holds the
+   tabs) spans all three grid columns. The left cell is empty and the
+   right cell only held the account button, which the account mirror
+   already hides. */
+html[data-m3e-topbar="mirror"] body .navHeaderGridCellCenter {
+  grid-column: 1 / -1 !important;
+}
+
+/* The host shrink-wraps its content; make it fill the stretched cell.
+   The account mirror (fixed, top-right) shares the bar's row, so the
+   item track must stop short of it: the trailing-space token (public,
+   NavBarElement.ts) widens every item's end margin, and with
+   flex: 1 1 0% the leftover width goes to the margins instead of the
+   items — 188px clears the account pill plus a small gap. */
+html body #loilo-m3e-nav-bar {
+  width: 100% !important;
+  --m3e-nav-bar-horizontal-nav-item-trailing-space: calc(16px + 172px);
+}
+
+/* Items stretch evenly across the full-width bar. The component caps
+   horizontal items at fit-content; the host keeps flex: 1 1 0%, so lifting
+   the cap makes every item share the row equally (outer-tree !important
+   beats the shadow :host rule). */
+html body #loilo-m3e-nav-bar > m3e-nav-item {
+  max-width: none !important;
 }
 
 /* Icon wrapper inside each item: 24px square, relative so the anchored

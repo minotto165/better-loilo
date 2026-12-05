@@ -9,17 +9,17 @@
  *             (role=tab, aria-selected, .courseMenuTabContent > .relative > icon+badge, span label)
  *
  * In m3e terms that is:
- *   <m3e-nav-bar mode="compact">
+ *   <m3e-nav-bar mode="expanded">
  *     <m3e-nav-item selected> <span slot="icon">…<m3e-badge for>…</span> label </m3e-nav-item>
  *     …
  *   </m3e-nav-bar>
  *
- * The nav bar's compact mode is the canonical M3 destination switcher for
- * 3–5 views: vertical items (icon above label, NavBarElement.ts →
- * NavItemOrientation "vertical"), a 56×32px secondary-container pill behind
- * the icon, min-width 112px per item on a surface-container bar, label.medium
- * type (NavItemElement.ts). The header row grows from 40px to the bar's
- * height (loilo.css section 15).
+ * Expanded mode is the canonical M3 destination switcher for 3–5 views:
+ * horizontal items (icon + label side by side, NavBarElement.ts →
+ * NavItemOrientation "horizontal"), a 40px secondary-container pill, 16px
+ * leading/trailing space, padding-inline 16px on a surface-container bar,
+ * label.medium type (NavItemElement.ts). The bar spans the header's full
+ * width and its items stretch evenly (loilo.css section 15).
  *
  * React owns the original nodes, so nothing is moved or removed. The original
  * list is hidden with CSS and this mirror is built from fresh nodes; every
@@ -101,7 +101,7 @@ function build() {
 
   const bar = document.createElement("m3e-nav-bar");
   bar.id = BAR_ID;
-  bar.setAttribute("mode", "compact");
+  bar.setAttribute("mode", "expanded");
   bar.setAttribute("aria-label", "表示切り替え");
 
   let anchorN = 0;

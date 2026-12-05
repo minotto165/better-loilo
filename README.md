@@ -115,13 +115,14 @@
 ### 上部タブバーの mirror（`src/tabs.js`）
 
 コースヘッダーのタブ（ノート / 共有ノート / 提出物 / タイムライン）を本物の
-M3E navigation bar の compact mode で作り直す。`.navHeader.courseMenuHeader`
+M3E navigation bar の expanded mode で作り直す。`.navHeader.courseMenuHeader`
 内の `.courseMenuTabList`（role=tab の 4 ボタン）を隠し、同じセルに
-`<m3e-nav-bar mode="compact">` を置く。各項目（`m3e-nav-item`）は
+`<m3e-nav-bar mode="expanded">` を置く。各項目（`m3e-nav-item`）は
 
-- vertical orientation: アイコンの上ラベルの下、アイコンの後ろに
-  56×32px の secondary-container pill（NavItemElement.ts）
-- 項目は最小幅 112px、ラベルは `label.medium`（12px/500/16px —
+- horizontal orientation: アイコン + ラベルを横並びにし、高さ 40px の
+  secondary-container pill（NavItemElement.ts）、leading/trailing
+  space 16px、`.base` の padding-inline 16px
+- ラベルは `label.medium`（12px/500/16px —
   テーマの `--md-sys-typescale-label-medium-*`。タブの 14px
   label.large とは別役割）、バーの背景は surface-container
 - `slot="icon"` の span に `<m3e-icon>`（`.uiIcon_icon_*` の対応表で rounded）
@@ -132,9 +133,17 @@ M3E navigation bar の compact mode で作り直す。`.navHeader.courseMenuHead
 クリックは mirror 側リスナで元タブへ転送。`m3e-nav-item` は自分で
 `selected` を立てる（`NavItemElement#handleClick` → beforeinput）ので
 `preventDefault` しない。React の再描画は rail と同じ body レベルの
-`MutationObserver` + シグネチャ比較で reconcile する。バーは最小高さ
-64px（実質 68px: pill 32px + gap 4px + ラベル 20px + ブロック余白
-6px×2）なので、ヘッダー行は 40px から伸びる（loilo.css section 15）。
+`MutationObserver` + シグネチャ比較で reconcile する。
+
+バーはヘッダー行いっぱいに広がる: 中央セル
+（`.navHeaderGridCellCenter`）を `grid-column: 1 / -1` で全 3 列にまたがらせ、
+shrink-wrap するホストに `width: 100%` を与え、項目の
+`max-width: fit-content` を外して host の `flex: 1 1 0%` で 4 項目を均等配置する
+（outer-tree の `!important` は shadow の `:host` ルールに勝つ）。
+右端にはアカウント mirror（fixed, right 12px）が居座るため、公開トークン
+`--m3e-nav-bar-horizontal-nav-item-trailing-space` を `calc(16px + 172px)`
+に広げて項目トラックをそこで止める（バーの背景は全幅のまま。
+loilo.css section 15）。ヘッダー行は 40px からバーの高さに伸びる。
 
 `src/tabs.js` は **IIFE で包むこと**。MAIN world の content script はページと
 大域スコープを共有するため、`rail.js` が大域に宣言している
