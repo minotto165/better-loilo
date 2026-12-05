@@ -135,15 +135,12 @@ M3E navigation bar の expanded mode で作り直す。`.navHeader.courseMenuHea
 `preventDefault` しない。React の再描画は rail と同じ body レベルの
 `MutationObserver` + シグネチャ比較で reconcile する。
 
-バーはヘッダー行いっぱいに広がる: 中央セル
+バーの面（surface-container）はヘッダー行いっぱいに広がる: 中央セル
 （`.navHeaderGridCellCenter`）を `grid-column: 1 / -1` で全 3 列にまたがらせ、
-shrink-wrap するホストに `width: 100%` を与え、項目の
-`max-width: fit-content` を外して host の `flex: 1 1 0%` で 4 項目を均等配置する
-（outer-tree の `!important` は shadow の `:host` ルールに勝つ）。
-右端にはアカウント mirror（fixed, right 12px）が居座るため、公開トークン
-`--m3e-nav-bar-horizontal-nav-item-trailing-space` を `calc(16px + 172px)`
-に広げて項目トラックをそこで止める（バーの背景は全幅のまま。
-loilo.css section 15）。ヘッダー行は 40px からバーの高さに伸びる。
+shrink-wrap するホストに `width: 100%` を与える。項目はコンポーネント既定の
+fit-content 幅のまま `.base { justify-content: center }` で中央に寄せて
+クラスタを作る（右端のアカウント mirror とは離れる）。
+loilo.css section 15。ヘッダー行は 40px からバーの高さに伸びる。
 
 `src/tabs.js` は **IIFE で包むこと**。MAIN world の content script はページと
 大域スコープを共有するため、`rail.js` が大域に宣言している

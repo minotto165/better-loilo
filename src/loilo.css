@@ -817,23 +817,18 @@ html[data-m3e-topbar="mirror"] body .navHeaderGridCellCenter {
   grid-column: 1 / -1 !important;
 }
 
-/* The host shrink-wraps its content; make it fill the stretched cell.
-   The account mirror (fixed, top-right) shares the bar's row, so the
-   item track must stop short of it: the trailing-space token (public,
-   NavBarElement.ts) widens every item's end margin, and with
-   flex: 1 1 0% the leftover width goes to the margins instead of the
-   items — 188px clears the account pill plus a small gap. */
+/* The host shrink-wraps its content; make the bar's surface fill the
+   stretched cell while the items keep their fit-content width — the
+   component centers them on the bar (.base { justify-content: center }),
+   which keeps the cluster clear of the account mirror at the
+   top-right corner. The item's own cap lives in a :state(--horizontal)
+   rule that needs Chrome 169+, so drop the host's flex: 1 1 0% instead
+   (outer-tree !important beats the shadow :host rule). */
 html body #loilo-m3e-nav-bar {
   width: 100% !important;
-  --m3e-nav-bar-horizontal-nav-item-trailing-space: calc(16px + 172px);
 }
-
-/* Items stretch evenly across the full-width bar. The component caps
-   horizontal items at fit-content; the host keeps flex: 1 1 0%, so lifting
-   the cap makes every item share the row equally (outer-tree !important
-   beats the shadow :host rule). */
 html body #loilo-m3e-nav-bar > m3e-nav-item {
-  max-width: none !important;
+  flex: 0 1 auto !important;
 }
 
 /* Icon wrapper inside each item: 24px square, relative so the anchored
