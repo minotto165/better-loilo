@@ -285,6 +285,62 @@ html[data-m3e-dark="true"] .backgroundColorButtonIcon {
   color: var(--md-sys-color-on-surface);
 }
 
+/* Standalone pages (material-box, self-study) render list rows from
+   listViewCell and a white search pill; LoiLo paints them with literal
+   #fff, so the variable override never reaches them. */
+html[data-m3e-dark="true"] .listViewCell {
+  background-color: var(--md-sys-color-surface-container-low) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+/* bundle-app.css paints .listViewCell #fff and a #c5ddfb highlight */
+html[data-m3e-dark="true"] .listViewCell[data-highlight="true"],
+html[data-m3e-dark="true"] .listViewCell[data-clickable="true"]:not([aria-disabled="true"]):active {
+  background-color: var(--md-sys-color-surface-container-high) !important;
+}
+
+html[data-m3e-dark="true"] .searchBox,
+html[data-m3e-dark="true"] .materialBox .searchBox {
+  background-color: var(--md-sys-color-surface-container-high) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+html[data-m3e-dark="true"] .searchBox input,
+html[data-m3e-dark="true"] .searchBox input::placeholder {
+  color: var(--md-sys-color-on-surface) !important;
+  background: transparent !important;
+}
+
+html[data-m3e-dark="true"] .searchBox .uiButton,
+html[data-m3e-dark="true"] .searchBox button {
+  background-color: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
+}
+
+/* The standalone-page header (X close button) sits on surface; keep its
+   icon and title readable. */
+html[data-m3e-dark="true"] .navHeader,
+html[data-m3e-dark="true"] .navBody {
+  color: var(--md-sys-color-on-surface);
+}
+
+/* The translucent header on standalone pages paints a literal #f5f5f7e6
+   band behind the title; re-tint it to surface. Row separators in
+   .listViewCell are literal #e0e0e0. */
+html[data-m3e-dark="true"] .navTranslucentHeaderGroup::after {
+  background-color: color-mix(in srgb, var(--md-sys-color-surface) 90%, transparent);
+}
+
+html[data-m3e-dark="true"] .listViewCell {
+  border-top-color: var(--md-sys-color-outline-variant);
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
+html[data-m3e-dark="true"] .listViewCell .ellipsesTextColor,
+html[data-m3e-dark="true"] .listViewCell .listViewSectionTitle {
+  color: var(--md-sys-color-on-surface);
+}
+
 html[data-m3e-dark="true"] .uiPopover {
   background-color: var(--md-sys-color-surface-container-high);
 }
