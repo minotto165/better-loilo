@@ -84,6 +84,49 @@ function forward(original, event) {
 }
 
 /**
+ * Forward a click on a row's "…" button. LoiLo anchors the popover to the
+ * clicked (original, rail-hidden) button's rect — with the rail hidden the
+ * rect is the ORIGINAL layout position, which can be far from where the
+ * mirror row sits (different scroll, margins, nesting). Before forwarding,
+ * pin the original button (position:fixed) exactly over the mirror clone's
+ * rect so the popover lands next to the row the user clicked; clear the pin
+ * when the popover goes away.
+ */
+function forwardEllipsis(hitArea, anchor, event) {
+  const original = hitArea.querySelector(".uiButton") || hitArea;
+  // The popover must land next to the MIRROR row, so the pin rect comes
+  // from the mirror's clone, not from the (rail-hidden) original.
+  const rect = (anchor || hitArea).getBoundingClientRect();
+  const prev = original.getAttribute("style");
+  original.style.cssText =
+    "position:fixed;left:" + rect.left + "px;top:" + rect.top +
+    "px;width:" + Math.max(rect.width, 1) + "px;height:" +
+    Math.max(rect.height, 1) + "px;margin:0;z-index:-1;pointer-events:none;";
+  const unpin = () => {
+    original.style.cssText = prev || "";
+    document.removeEventListener("click", onDocClick, true);
+  };
+  const onDocClick = (e) => {
+    // First click outside the popover (or on a menu item) closes it.
+    setTimeout(() => {
+      const w = [...document.querySelectorAll(".uiPopoverWrapper")].find(
+        (w) => w.getBoundingClientRect().width > 0,
+      );
+      if (!w) unpin();
+    }, 300);
+  };
+  document.addEventListener("click", onDocClick, true);
+  // Fallback: if no popover ever shows, unpin quickly.
+  setTimeout(() => {
+    const w = [...document.querySelectorAll(".uiPopoverWrapper")].find(
+      (w) => w.getBoundingClientRect().width > 0,
+    );
+    if (!w) unpin();
+  }, 900);
+  forward(original, event);
+}
+
+/**
  * Hold `scroller` at its current position for ~1.6 s after a forwarded
  * navigation. LoiLo's router resets the rail scroll (to 0, or to the selected
  * course) shortly after a route change; assert the kept position back through
@@ -302,7 +345,7 @@ function build() {
         clone.setAttribute("slot", "badge");
         clone.addEventListener(
           "click",
-          (e) => forward(more.querySelector(".uiButton") || more, e),
+          (e) => forwardEllipsis(more, clone, e),
           true,
         );
         item.append(clone);
