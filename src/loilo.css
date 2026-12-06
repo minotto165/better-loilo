@@ -773,6 +773,19 @@ html body #loilo-m3e-rail .ellipsesButtonHitArea {
   place-items: center !important;
   cursor: pointer !important;
 }
+/* The inner .uiButton is 40x40 in LoiLo's own CSS — bigger than the 32px
+   hit area, so its hover circle bulged outside the row pill (the "double
+   indicator"). Fit it to the hit area; the hover state comes from the
+   hit area itself above. */
+html body #loilo-m3e-rail .ellipsesButtonHitArea .uiButton {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: none !important;
+  border: none !important;
+}
 
 /* A rebuild reconstructs the whole tree; the freshly-mounted [selected] item
    would replay m3e's grow animation (scaleX 0→1). Suppress it only for the
@@ -979,6 +992,19 @@ html body #loilo-m3e-notes > m3e-card .loilo-m3e-note-date {
   line-height: 16px !important;
   color: var(--md-sys-color-on-surface-variant, inherit) !important;
 }
+/* Actions row: date left, ⋯ right, vertically centered — the 40px icon
+   button next to 16px text otherwise reads cramped (gap 0, 12px offset). */
+html body #loilo-m3e-notes > m3e-card m3e-card-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+}
+html body #loilo-m3e-notes > m3e-card m3e-card-actions m3e-icon-button {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+}
 
 /* List: m3e-list rows (56px one-line min-height, 16px/400 body.large,
    hover morph to 12px per ListItemElement.ts). */
@@ -1039,15 +1065,30 @@ html[data-m3e-accent] body .timelineBody > .timelineRow:hover {
 html[data-m3e-accent] body .timelineBody > .timelineRow:active {
   background-color: var(--md-sys-color-surface-container-highest, rgb(29, 32, 38)) !important;
 }
-/* The more (⋯) button lives in .timelineAction — pin it inside the card. */
+/* The more (⋯) button lives in .timelineAction — pin it inside the card,
+   sized to 32px like m3e-icon-button; LoiLo's 40px box pushed the icon
+   partly below the header line, clipping the dots into a comma shape. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineAction {
   position: absolute !important;
-  top: 10px !important;
-  right: 10px !important;
+  top: 8px !important;
+  right: 8px !important;
   margin: 0 !important;
 }
+html[data-m3e-accent] body .timelineBody > .timelineRow .timelineAction .uiButton,
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineMoreButton {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: var(--m3e-corner-full) !important;
+  transition: background-color var(--md-sys-motion-duration-medium1, 250ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html[data-m3e-accent] body .timelineBody > .timelineRow .timelineMoreButton:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent) !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow:last-child {
   margin-bottom: 0 !important;
@@ -1128,6 +1169,9 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDisplayName {
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDate {
   grid-area: date !important;
+  /* .timelineAction (⋯) is a sibling of .timelineContent — it can't join
+     the header grid, so keep the date clear of the pinned button. */
+  margin-right: 40px !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloon {
   grid-area: balloon !important;
@@ -1182,4 +1226,27 @@ html body #loilo-m3e-notes > m3e-body {
 }
 html[data-m3e-panels~="notes"] body .navBodyNote > .createNoteGuidance {
   display: none !important;
+}
+
+/* --- popovers (LoiLo .uiPopover): theme to M3E. The structure is
+   .uiPopoverWrapper > [.uiPopoverTri > .uiPopoverTriInner (CSS triangle
+   with an INLINE white border-bottom set by React)] + .uiPopover
+   (surface-container-high pill, radius 20). LoiLo paints menu items
+   (.uiPopoverItem) literal white with primary text — a menu item is a
+   plain item here: transparent bg, on-surface text, pill hover. --- */
+html[data-m3e-accent] body .uiPopover .uiPopoverItem {
+  background-color: transparent !important;
+  color: var(--md-sys-color-on-surface) !important;
+  border-radius: var(--m3e-corner-full) !important;
+  transition: background-color var(--md-sys-motion-duration-medium1, 250ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html[data-m3e-accent] body .uiPopover .uiPopoverItem:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent) !important;
+}
+html[data-m3e-accent] body .uiPopoverTriInner {
+  border-bottom-color: var(--md-sys-color-surface-container-high, rgb(29, 32, 38)) !important;
+  border-top-color: var(--md-sys-color-surface-container-high, rgb(29, 32, 38)) !important;
+  border-left-color: transparent !important;
+  border-right-color: transparent !important;
 }
