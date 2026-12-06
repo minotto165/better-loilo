@@ -131,6 +131,17 @@ const ART_MAP = {
   trashBoxImg: "delete",
 };
 
+// The 12px status badge on a submission row in the course list. The class is
+// the same for every state, so the selector keys off `data-status`. LoiLo keeps
+// painting the colour; only the glyph is swapped.
+const STATUS_MAP = {
+  notSubmitted: "error",
+  submitted: "check_circle",
+  expired: "event_busy",
+  returned: "assignment_return",
+  evaluated: "grading",
+};
+
 // Free-standing icons that our own DOM injects (src/note.js). LoiLo paints
 // its rail with <img src="...svg">, which cannot take a colour, so the icon
 // is replaced by a span carrying currentColor + a mask.
@@ -248,6 +259,26 @@ for (const [cls, symbol] of Object.entries(ART_MAP)) {
   mask-image: url("${uri}") !important;
   -webkit-mask-size: 24px 24px !important;
   mask-size: 24px 24px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}`,
+  );
+}
+
+for (const [status, symbol] of Object.entries(STATUS_MAP)) {
+  const uri = loadSymbol(symbol);
+  if (!uri) {
+    missing.push(`badge[${status}] -> ${symbol}`);
+    continue;
+  }
+  rules.push(
+    `html .submissionStatusBadge[data-status="${status}"] .maskedImage.icon {
+  -webkit-mask-image: url("${uri}") !important;
+  mask-image: url("${uri}") !important;
+  -webkit-mask-size: 100% 100% !important;
+  mask-size: 100% 100% !important;
   -webkit-mask-repeat: no-repeat !important;
   mask-repeat: no-repeat !important;
   -webkit-mask-position: center !important;
