@@ -29,13 +29,14 @@ html {
   --m3e-ease-standard: cubic-bezier(0.2, 0, 0, 1) !important;
   --m3e-ease-standard-decel: cubic-bezier(0, 0, 0, 1) !important;
   --m3e-ease-standard-accel: cubic-bezier(0.3, 0, 1, 1) !important;
-  /* Spring curves and durations are copied verbatim from
-     @m3e/web MotionToken.ts — not approximated. When <m3e-theme> is in the
-     document these come from --md-sys-motion-* instead; these are the
-     fallback for the first paint before the theme element upgrades. */
-  --m3e-spring-fast-spatial: 350ms cubic-bezier(0.27, 1.06, 0.18, 1) !important;
-  --m3e-spring-default-spatial: 500ms cubic-bezier(0.27, 1.06, 0.18, 1) !important;
-  --m3e-spring-slow-spatial: 750ms cubic-bezier(0.27, 1.06, 0.18, 1) !important;
+  /* Spring curves and durations are copied verbatim from @m3e/web's
+     expressive motion scheme (ThemeElement.ts) — not approximated. When
+     <m3e-theme> is in the document these come from --md-sys-motion-*
+     instead (linear()-sampled springs); these are the fallback for the
+     first paint before the theme element upgrades. */
+  --m3e-spring-fast-spatial: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9) !important;
+  --m3e-spring-default-spatial: 500ms cubic-bezier(0.38, 1.21, 0.22, 1) !important;
+  --m3e-spring-slow-spatial: 650ms cubic-bezier(0.39, 1.29, 0.35, 0.98) !important;
   --m3e-spring-fast-effects: 150ms cubic-bezier(0.31, 0.94, 0.34, 1) !important;
   --m3e-spring-default-effects: 200ms cubic-bezier(0.34, 0.8, 0.34, 1) !important;
   --m3e-spring-slow-effects: 300ms cubic-bezier(0.34, 0.88, 0.34, 1) !important;
