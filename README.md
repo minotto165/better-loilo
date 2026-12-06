@@ -380,6 +380,14 @@ DOM なので M3E コンポーネントに置き換えられる。
 - ペン列の折りたたみは**属性が変わらない**（幅だけ）ので、
   MutationObserver では拾えない。編集中は 300ms のポーリングを併用する。
 
+フッターのページ帯はロイロの `cell` と `button` の寸法をそのまま使い（独自に
+縮めるとロイロが持つ帯の幅計算とずれて中央から外れる）、角丸 8px・
+`surface-container-highest`・`outline-variant` の 1px 罫線・現在ページは
+`primary` の 2px アウトライン、という M3E のタイルに塗り替える。灰色の
+三角マーカーは隠し、再生位置の青いスライバーは `primary` の 2px に作り直す。
+現在ページのタイルはロイロが `zoom: 1.3` で拡大するが、これは選択の合図と
+してそのまま活かしている。
+
 ### アイコンは全部 Material Symbols Rounded 700
 
 例外なしの一本化。生成元は `node_modules/@material-symbols/svg-700/rounded`
