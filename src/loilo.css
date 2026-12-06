@@ -1044,8 +1044,9 @@ html body #loilo-m3e-subs {
 }
 /* --- timeline: CSS-only. The rows stay in the DOM and get the card look
    here; panels.js no longer builds a mirror for the timeline. Layout:
-   header line (name ... date), the document thumbnail as the card body
-   (the original design), members meta below it, more button top-right. --- */
+   name line, the document thumbnail as the card body, then the members
+   line with the date pinned to its right edge. The more (⋯) button is
+   pinned so its right edge lines up with the thumbnail's. --- */
 html[data-m3e-accent] body .timelineBody > .timelineRow {
   position: relative !important;
   display: flex !important;
@@ -1073,11 +1074,14 @@ html[data-m3e-accent] body .timelineBody > .timelineRow:active {
 }
 /* The more (⋯) button lives in .timelineAction — pin it inside the card,
    sized to 32px like m3e-icon-button; LoiLo's 40px box pushed the icon
-   partly below the header line, clipping the dots into a comma shape. */
+   partly below the header line, clipping the dots into a comma shape.
+   `right` is measured against the row's padding box, so 16px (row padding)
+   + 5px margin + 5px padding of .timelineEntry = 26px, which puts the
+   button's right edge exactly on the thumbnail's. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineAction {
   position: absolute !important;
   top: 8px !important;
-  right: 8px !important;
+  right: 26px !important;
   margin: 0 !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineAction .uiButton,
@@ -1107,24 +1111,17 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloonArrow {
   display: none !important;
 }
 
-html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloon {
-  position: static !important;
-  width: 100% !important;
-  padding: 0 !important;
-}
+/* `display: contents` promotes the thumbnail and the members line into the
+   card grid, so the date can sit on the members line instead of the header.
+   The wrapper boxes carry no chrome anymore (the notch is gone), so
+   dissolving them costs nothing and buys the row layout. */
+html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloon,
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloonContent {
-  position: static !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  width: 100% !important;
-  max-width: none !important;
-  background-color: transparent !important;
-  border: none !important;
-  padding: 0 !important;
+  display: contents !important;
 }
 /* The thumbnail is the card body: large, rounded, clickable. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloonContent > .uiButton {
+  grid-area: thumb !important;
   width: 100% !important;
   height: 260px !important;
   flex: none !important;
@@ -1140,7 +1137,7 @@ html[data-m3e-accent] body .timelineBody > .timelineRow img {
   object-fit: cover !important;
   display: block !important;
 }
-/* Header line: name left, date right (both in .timelineContent). */
+/* Header line: just the name now — the date moved down to the members line. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDisplayName {
   font-size: 14px !important;
   font-weight: 500 !important;
@@ -1154,16 +1151,16 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDate {
   color: var(--md-sys-color-on-surface-variant, inherit) !important;
   white-space: nowrap !important;
 }
-/* Name and date on one header line, thumbnail spanning below: the
-   bundle's own .timelineContent rule is !important and CORS-locked (its
-   cssRules can't be read, only overridden by a later sheet), so flex-flow
-   AND grid-template-areas are both set to defeat it. */
+/* Name on top, thumbnail across the middle, members + date on the bottom
+   line: the bundle's own .timelineContent rule is !important and
+   CORS-locked (its cssRules can't be read, only overridden by a later
+   sheet), so flex-flow AND grid-template-areas are both set to defeat it. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineContent {
   display: grid !important;
   flex-direction: unset !important;
-  grid-template-columns: 1fr auto !important;
-  grid-template-areas: "name date" "balloon balloon" !important;
-  gap: 4px 8px !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas: "name name" "thumb thumb" "desc date" !important;
+  gap: 4px 12px !important;
   width: 100% !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDisplayName {
@@ -1172,17 +1169,18 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDisplayName {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
+  /* clear of the pinned ⋯ */
+  padding-right: 40px !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDate {
   grid-area: date !important;
-  /* .timelineAction (⋯) is a sibling of .timelineContent — it can't join
-     the header grid, so keep the date clear of the pinned button. */
-  margin-right: 40px !important;
-}
-html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloon {
-  grid-area: balloon !important;
+  /* Sits on the members line, right edge on the thumbnail's. */
+  margin-right: 0 !important;
+  align-self: end !important;
+  text-align: right !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineEntryDesc {
+  grid-area: desc !important;
   min-width: 0 !important;
   display: flex !important;
   align-items: center !important;
