@@ -182,7 +182,8 @@ m3e コンポーネントで作り直す。rail と同じ「元は隠して新�
 `MutationObserver` + シグネチャ比較の reconcile。
 
 - ノート（グリッド）→ `<m3e-card actionable>`（thumbnail / 名前 /
-  日付 + more icon-button）、リスト → `<m3e-list-item>`
+  日付 + more icon-button）、リスト → `<m3e-action-list>` +
+  `<m3e-list-action>`（trailing に more icon-button）
 - 共有ノート → 同上。空コースは `.createNoteGuidance` の代わりに
   `m3e-heading`（title.medium）+ `m3e-body`（medium）で案内文を出す
 - 提出物 → `<m3e-action-list>` + `<m3e-list-action>`（セクション見出しは
@@ -195,6 +196,16 @@ m3e コンポーネントで作り直す。rail と同じ「元は隠して新�
   常に非表示になってしまう
 - タイムライン → `<m3e-card>`（name + date ヘッダー、サムネ + 説明文、
   more ボタンは header に）
+
+**ポップオーバーの位置について**: グリッドカード / リスト行の ⋯ は
+LoiLo の元ボタン（`display: none`）へクリックを転送する。ロイローは
+**トリガーのキャッシュされた bounds** から位置を決めるので、元ボタンの
+矩形は 0 になり、メニューが画面左上 (10,10) に出てしまう。
+`anchorPopover()` がミラーボタンの右下を `--pop-right` / `--pop-top` に
+書き、`html[data-m3e-pop-anchor] body .uiPopoverWrapper[style*="position: fixed"]`
+が右揃えで固定する（メニュー幅を知らなくてよい）。閉じたら 250ms ごとの
+settle 監視で属性を外す。M3E のメニューに尾は無いので、この
+モードでは LoiLo の `.uiPopoverTri` を消している。
 
 **タイムラインのサムネについて**: ロイロはサムネを
 「エントリが viewport に入ったら」で取得する（遅延）。元の行は
@@ -225,6 +236,18 @@ ripple / state layer / focus ring / 形状モーフ（非対話の
 
 見出しの inset は 16px（リスト項目の `padding-inline` と同じ）にしないと
 アイコンの光学マージンと揃わない。
+
+行の中に `<m3e-icon-button>`（⋯）を置いても動く。`m3e-icon-button` 側で
+`click` を `stopPropagation()` すれば行の転送は起きない。
+
+### FAB メニューの「表示を切り替え」
+
+グリッド / リストの切替ボタンは `role="switch"` の `.navIconButton` で、
+アイコンは**現在のモードで入れ替わる**（グリッド表示中は
+`uiIcon_list_view`、リスト表示中は `uiIcon_grid_3x3`）。どちらも拾う。
+`新しいノート` は `.navHeaderNote .navCreateButton` に絞る — レールの
+「クラス参加コードを入力」も同じ `.navCreateButton` を持っている。
+ラベルは `refresh()` で貼り直す（ロイロは画面ごとにボタンを差し替える）。
 
 ### MAIN world が必要な理由
 
