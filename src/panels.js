@@ -372,9 +372,15 @@ function buildTimeline() {
 let pending = 0;
 const lastSig = { notes: null, subs: null, timeline: null };
 
+/* CSS-only timeline: the original rows are themeable to the same M3 look
+   with plain CSS, and LoiLo's viewport-based thumb loader fires naturally
+   when nothing hides them — no mirror, no pump, none of the instability. */
+const CSS_ONLY_TIMELINE = true;
+
 function reconcile() {
   pending = 0;
-  for (const key of ["notes", "subs", "timeline"]) {
+  for (const key of ["notes", "subs", "timeline"])
+    if (key === "timeline" && CSS_ONLY_TIMELINE) continue; else {
     try {
       const sig = SIGS[key]();
       if (sig !== lastSig[key]) {
@@ -385,8 +391,9 @@ function reconcile() {
     }
   }
   // Kick the thumbnail pump when timeline entries still carry 1x1 stubs.
+  // (CSS-only timeline: no mirror hides the rows, so no pump either.)
   try {
-    if (document.documentElement.dataset.m3ePanels?.includes("timeline")) {
+    if (!CSS_ONLY_TIMELINE && document.documentElement.dataset.m3ePanels?.includes("timeline")) {
       pumpIfTimelineStubs();
       if (!pumpUntilCompleteRunning) {
         pumpUntilCompleteRunning = true;
