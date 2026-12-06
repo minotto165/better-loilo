@@ -1054,12 +1054,13 @@ html[data-m3e-accent] body .timelineBody > .timelineRow {
   gap: 8px !important;
   box-sizing: border-box !important;
   max-width: 640px !important;
-  margin: 0 auto 16px !important;
-  padding: 12px 16px 12px !important;
+  margin: 0 auto 20px !important;
+  padding: 16px 20px 16px !important;
   /* Corner-large at rest, extra-large on hover — a wide 640px card reads
      better with a larger radius (M3 shape scale: small 8 / medium 12 /
-     large 16 / extra-large 28). */
-  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+     large 16 / extra-large 28). 20px sits between large and extra-large:
+     the Expressive silhouette without turning the card into a capsule. */
+  border-radius: 20px !important;
   background-color: var(--md-sys-color-surface-container-high, rgb(29, 32, 38)) !important;
   color: var(--md-sys-color-on-surface, inherit) !important;
   /* Hover only lifts the card (elevation); the radius stays fixed. */
@@ -1075,13 +1076,13 @@ html[data-m3e-accent] body .timelineBody > .timelineRow:active {
 /* The more (⋯) button lives in .timelineAction — pin it inside the card,
    sized to 32px like m3e-icon-button; LoiLo's 40px box pushed the icon
    partly below the header line, clipping the dots into a comma shape.
-   `right` is measured against the row's padding box, so 16px (row padding)
-   + 5px margin + 5px padding of .timelineEntry = 26px, which puts the
+   `right` is measured against the row's padding box, so 20px (row padding)
+   + 5px margin + 5px padding of .timelineEntry = 30px, which puts the
    button's right edge exactly on the thumbnail's. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineAction {
   position: absolute !important;
-  top: 8px !important;
-  right: 26px !important;
+  top: 12px !important;
+  right: 30px !important;
   margin: 0 !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineAction .uiButton,
@@ -1146,7 +1147,7 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDisplayName {
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDate {
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: 500 !important;
   line-height: 16px !important;
   color: var(--md-sys-color-on-surface-variant, inherit) !important;
   white-space: nowrap !important;
@@ -1160,7 +1161,7 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineContent {
   flex-direction: unset !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
   grid-template-areas: "name name" "thumb thumb" "desc date" !important;
-  gap: 4px 12px !important;
+  gap: 8px 14px !important;
   width: 100% !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDisplayName {
@@ -1184,16 +1185,17 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineEntryDesc {
   min-width: 0 !important;
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  font-size: 13px !important;
-  line-height: 18px !important;
+  gap: 8px !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
   color: var(--md-sys-color-on-surface-variant, inherit) !important;
 }
+/* The person bust is a background-image in LoiLo's bundle; icons.generated.css
+   turns it into a Material Symbols mask that paints with currentColor. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineEntryDescIcon {
-  width: 18px !important;
-  height: 18px !important;
+  width: 20px !important;
+  height: 20px !important;
   flex: none !important;
-  filter: grayscale(1) brightness(1.4) !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineSharedDelimiter {
   white-space: pre !important;

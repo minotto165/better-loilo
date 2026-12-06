@@ -100,6 +100,14 @@ const BG_MAP = {
   materialBoxNavigationIcon: "inventory_2",
 };
 
+// Same treatment, but the illustration fills its own box (a person bust in a
+// 30x30 viewBox), so the mask runs edge to edge instead of the 72% crop the
+// round rail illustrations need. The blue #0075f8 baked into LoiLo's SVG is
+// dropped by masking: the glyph paints with currentColor instead.
+const PERSON_MAP = {
+  timelineEntryDescIcon: "person",
+};
+
 const svgCache = new Map();
 function loadSymbol(name) {
   if (svgCache.has(name)) return svgCache.get(name);
@@ -157,6 +165,28 @@ for (const [cls, symbol] of Object.entries(BG_MAP)) {
   mask-image: url("${uri}") !important;
   -webkit-mask-size: 72% 72% !important;
   mask-size: 72% 72% !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}`,
+  );
+}
+
+for (const [cls, symbol] of Object.entries(PERSON_MAP)) {
+  const uri = loadSymbol(symbol);
+  if (!uri) {
+    missing.push(`${cls} -> ${symbol}`);
+    continue;
+  }
+  rules.push(
+    `html .${cls} {
+  background-image: none !important;
+  background-color: currentColor !important;
+  -webkit-mask-image: url("${uri}") !important;
+  mask-image: url("${uri}") !important;
+  -webkit-mask-size: 100% 100% !important;
+  mask-size: 100% 100% !important;
   -webkit-mask-repeat: no-repeat !important;
   mask-repeat: no-repeat !important;
   -webkit-mask-position: center !important;
