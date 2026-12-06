@@ -1234,43 +1234,88 @@ html[data-m3e-panels~="notes"] body .navBodyNote > .createNoteGuidance {
   display: none !important;
 }
 
-/* --- popovers (LoiLo .uiPopover): theme to M3E. The structure is
-   .uiPopoverWrapper > [.uiPopoverTri > .uiPopoverTriInner (CSS triangle
-   with an INLINE white border-bottom set by React)] + .uiPopover
-   (surface-container-high pill, radius 20). LoiLo paints menu items
-   (.uiPopoverItem) literal white with primary text — a menu item is a
-   plain item here: transparent bg, on-surface text, pill hover. --- */
+/* --- popovers (LoiLo .uiPopover): themed as an M3E menu ----------
+   Structure: .uiPopoverWrapper > [.uiPopoverTri > .uiPopoverTriInner (CSS
+   triangle with an INLINE colour set by React)] + .uiPopover > .uiPopoverItems
+   > .uiPopoverItem. Measured from the real component (menu.html probe):
+   container = surfaceContainer, 16px corners, 4px padding, elevation level3,
+   max-width 280px; item = 44px tall (48px touch), 12px inline padding, 8px
+   gap, label.large 14/500/20/0.1, 4px corners with the first/last outer
+   corners at 16-4=12px. Note the popover is NOT mirrored into <m3e-menu>:
+   hiding LoiLo's surface flashed the raw popover on close (its React state
+   outlives the mirror and it only dismisses on a real outside pointer). */
+html[data-m3e-accent] body .uiPopover {
+  background-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  border-radius: var(--m3e-popover-radius, 16px) !important;
+  corner-shape: superellipse(1) !important;
+  padding: 4px !important;
+  box-shadow: var(
+    --md-sys-elevation-level3,
+    0 3px 5px -1px rgb(0 0 0 / 0.2),
+    0 6px 10px rgb(0 0 0 / 0.14),
+    0 1px 18px rgb(0 0 0 / 0.12)
+  ) !important;
+}
+html[data-m3e-accent] body .uiPopover .uiPopoverItems {
+  border-radius: calc(var(--m3e-popover-radius, 16px) - 4px) !important;
+  overflow: hidden;
+}
 html[data-m3e-accent] body .uiPopover .uiPopoverItem {
   background-color: transparent !important;
   color: var(--md-sys-color-on-surface) !important;
-  border-radius: var(--m3e-corner-full) !important;
-  transition: background-color var(--md-sys-motion-duration-medium1, 250ms)
+  border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+  corner-shape: superellipse(1);
+  padding: 10px 12px !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
     var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
 }
 html[data-m3e-accent] body .uiPopover .uiPopoverItem:hover {
-  background-color: color-mix(in srgb, currentColor 8%, transparent) !important;
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+html[data-m3e-accent] body .uiPopover .uiPopoverItem:active {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent) !important;
+}
+/* The popover's corners are rounded by the container, so the first and last
+   item take the inner radius (16 - 4). */
+html[data-m3e-accent] body .uiPopover .uiPopoverItem:first-child {
+  border-start-start-radius: calc(var(--m3e-popover-radius, 16px) - 4px) !important;
+  border-start-end-radius: calc(var(--m3e-popover-radius, 16px) - 4px) !important;
+}
+html[data-m3e-accent] body .uiPopover .uiPopoverItem:last-child {
+  border-end-start-radius: calc(var(--m3e-popover-radius, 16px) - 4px) !important;
+  border-end-end-radius: calc(var(--m3e-popover-radius, 16px) - 4px) !important;
+}
+/* LoiLo's own inline colours inside a popover item (13px/700 title,
+   13px/400 lines) → an M3E menu entry: label.large + body.small. */
+html[data-m3e-accent] body .uiPopover .coursePeriodPopoverItemTitle {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+html[data-m3e-accent] body .uiPopover .coursePeriodPopoverItemContent {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.4px !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
 }
 html[data-m3e-accent] body .uiPopoverTriInner {
-  border-bottom-color: var(--md-sys-color-surface-container-high, rgb(29, 32, 38)) !important;
-  border-top-color: var(--md-sys-color-surface-container-high, rgb(29, 32, 38)) !important;
+  border-bottom-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
+  border-top-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
   border-left-color: transparent !important;
   border-right-color: transparent !important;
 }
 
-/* ---------- 17. Rail ellipsis popover → m3e-menu mirror (src/rail.js) ----------
-   LoiLo anchors its ⋯ popovers to CACHED anchor bounds from its own scroll
-   store; with the original rail display:none those bounds are zero and the
-   popover spawns at the portal corner. While the mirror menu is open the
-   LoiLo surface is hidden (attr below); a FOLLOW-UP popover opened by a
-   forwarded item click (e.g. 開講期間 → the dates popover) is repositioned
-   from the anchor vars published in forwardEllipsis (--pop-x/--pop-y on
-   <html>, cleared when the chain settles). The popover is 272px wide, so
-   left centers it on the anchor. */
-html[data-m3e-pop-mirror] body .uiPopoverWrapper,
-html[data-m3e-pop-mirror] body .uiPopoverWrapper * {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
+/* ---------- 17. Rail ellipsis popover anchoring (src/rail.js) ----------
+   LoiLo anchors its ⋯ popovers to CACHED bounds from its own scroll store;
+   with the original rail hidden those bounds are zero and the surface spawns
+   at the portal corner. forwardEllipsis publishes the clicked pill's position
+   as --pop-x/--pop-y, and every fixed-position wrapper is pulled under the
+   pill while the vars are set (they are dropped once the chain closes).
+   The popover is 272px wide, so left centers it on the anchor. */
 html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position: fixed"],
 html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position:fixed"] {
   left: calc(var(--pop-x, 0px) - 136px) !important;

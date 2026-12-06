@@ -110,6 +110,22 @@
    失敗時は `data-m3e-rail` に原因を記録し、ロイロ本来のレールに
    フォールバックする。
 
+   ### 「…」のポップオーバーは mirror しない
+
+   レールの「…」が開くのは `coursePeriodPopoverItem`（開講期間）で、
+   これはロイロの `/.uiPopover` そのもの。かつてはこれを隠して
+   `<m3e-menu>` に差し替えていたが、閉じた瞬間に素の吹き出しが
+   1 フレーム見えた。原因はロイロの React state が mirror より長生きし、
+   実ポインタの外側クリックでしか閉じないこと。
+   いまは実体を隠さず、`§15` の CSS で m3e-menu の実測値
+   （container = surface-container / 16px 角丸 / 4px padding /
+   elevation level3 / 最大 280px、item = 44px・12px padding・
+   label.large・角丸 4px＋端だけ 12px）に合わせて塗る。
+   開閉・Escape・再オープンの状態はすべてロイロ自身が持つので、
+   flash も state のずれも構造的に起きない。
+   `forwardEllipsis()` は転送前に `--pop-x` / `--pop-y` を出して
+   実測アンカー位置に置くだけで、ポップオーバーが閉じたら vars を捨てる。
+
    `<m3e-theme>` には `variant` を設定しない。m3e の既定は `tonal-spot`
    （`ThemeElement.ts:204`）で、これがフォールバック CSS とも一致する。
    `expressive` を指定すると secondary が緑に回り、選択行が緑になる。
