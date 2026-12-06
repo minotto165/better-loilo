@@ -343,8 +343,27 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
   チップと保存ピルは自前の面を持つのでテーマ色のまま。
 
-アイコンは `npm run icons` で生成する（`scripts/gen-icons.mjs` の
-`SYMBOL_MAP` が `[data-icon]` 用のルールを吐く）。
+### アイコンは全部 Material Symbols Rounded 500
+
+例外なしの一本化。生成元は `node_modules/@material-symbols/svg-500/rounded`
+（weight 500 の Rounded。400 は細すぎるので使わない）。
+
+- `scripts/gen-icons.mjs` の 4 つの表がすべてを決める:
+  - `MAP` — ロイロの `.uiIcon_*`（マスク）→ 記号
+  - `BG_MAP` — 背景画像で描かれた丸い挿絵 → 記号（72% にクロップ）
+  - `PERSON_MAP` — 人物絵（box いっぱいにマスク、青は currentColor に落ちる）
+  - `ART_MAP` — エディタの 46px の絵（SVG data URI / base64 PNG）→ 記号。
+    `background-image: none` + `background-color: currentColor` + 24px の
+    マスクに置き換える。絵に焼き込まれた色は捨て、インクは `src/loilo.css`
+    のセクション 20 で決める（ツールの白いピルは両テーマで白いままなので、
+    インクはライト用の値をリテラルで置く）
+  - `SYMBOL_MAP` — `src/note.js` が `<img>` の代わりに挿す `[data-icon]` 用
+- `<m3e-icon>` は `variant="rounded"` を必ず付ける（既定は `outlined` で、
+  レジストリのキーは `${variant}-${name}`。付け忘れると ligature フォント
+  扱いになり、ロイロはそのフォントを読み込まないので**生のテキスト**が出る）。
+- 未登録の名前を使うと同じくテキストになるので、`src/vendor/m3e-entry.js` の
+  アイコン import を足してから `node scripts/gen-vendor-icons.mjs` →
+  `npm run vendor`。
 
 ## インストール
 

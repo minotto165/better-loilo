@@ -25,6 +25,10 @@ const MAP = {
   uiIcon_chevron_left_nospace: "arrow_back",
   uiIcon_grid_3x3: "grid_view",
   uiIcon_list: "view_list",
+  // the "レイアウト" button next to the note list header
+  uiIcon_grid_slider: "dashboard",
+  // the list/grid toggle shows the *target* view
+  uiIcon_list_view: "view_list",
   uiIcon_sort: "sort",
   uiIcon_reload: "refresh",
   uiIcon_search: "search",
@@ -107,6 +111,24 @@ const BG_MAP = {
 // dropped by masking: the glyph paints with currentColor instead.
 const PERSON_MAP = {
   timelineEntryDescIcon: "person",
+};
+
+// Icons LoiLo ships as a painted background-image (SVG data URI or PNG) on an
+// element that has no background-color. A 46px box with the art inside; after
+// masking, the glyph is drawn at the M3 icon size (24px) and centred, and the
+// box itself paints with currentColor.
+const ART_MAP = {
+  backButtonIcon: "arrow_back",
+  plusButtonIcon: "add",
+  fingerButtonIcon: "touch_app",
+  fingerToggleButton: "highlight",
+  penToolIcon: "stylus_note",
+  textButtonIconJa: "text_fields",
+  recordingButtonIcon: "mic",
+  othersButtonIcon: "more_horiz",
+  playButtonIcon: "play_arrow",
+  rewindButtonIcon: "replay",
+  trashBoxImg: "delete",
 };
 
 // Free-standing icons that our own DOM injects (src/note.js). LoiLo paints
@@ -204,6 +226,28 @@ for (const [cls, symbol] of Object.entries(PERSON_MAP)) {
   mask-image: url("${uri}") !important;
   -webkit-mask-size: 100% 100% !important;
   mask-size: 100% 100% !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}`,
+  );
+}
+
+for (const [cls, symbol] of Object.entries(ART_MAP)) {
+  const uri = loadSymbol(symbol);
+  if (!uri) {
+    missing.push(`${cls} -> ${symbol}`);
+    continue;
+  }
+  rules.push(
+    `html .${cls} {
+  background-image: none !important;
+  background-color: currentColor !important;
+  -webkit-mask-image: url("${uri}") !important;
+  mask-image: url("${uri}") !important;
+  -webkit-mask-size: 24px 24px !important;
+  mask-size: 24px 24px !important;
   -webkit-mask-repeat: no-repeat !important;
   mask-repeat: no-repeat !important;
   -webkit-mask-position: center !important;

@@ -1829,3 +1829,39 @@ html .noteSaveIndicator {
   bottom: 27px !important;
   box-shadow: none !important;
 }
+
+/* ============================================================
+   20. editor chrome — the tool icons
+   ------------------------------------------------------------
+   LoiLo paints the editor header/footer icons as background-image
+   art (SVG data URIs, a couple of base64 PNGs) on 46px boxes. The
+   art carries its own colours, so it can never be restyled. Those
+   classes are masked to Material Symbols Rounded 500 (see
+   scripts/gen-icons.mjs ART_MAP); here we only set the ink.
+
+   The ink is fixed to the light-theme values on purpose: the tool
+   containers are LoiLo's translucent white pills (they stay light
+   in both of our themes), so a theme-driven `on-surface` would put
+   a near-white glyph on a white pill.
+   ============================================================ */
+
+html .focusScope.editor .editorDrawTools,
+html .focusScope.editor .editorTextTool,
+html .focusScope.editor .editorRecordingTool,
+html .focusScope.editor .editorSquareButton {
+  color: #2b2f36 !important;
+}
+
+/* the pen is the primary tool: keep LoiLo's blue language */
+html .focusScope.editor .penToolIcon {
+  background-color: #315da9 !important;
+}
+
+html .focusScope.editor .plusButtonIcon {
+  background-color: #4a4f57 !important;
+}
+
+/* footer transport sits on the canvas, so it takes the canvas ink */
+html .focusScope.editor .editorFooterItem {
+  color: var(--loilo-rail-ink, #e3e5f0) !important;
+}
