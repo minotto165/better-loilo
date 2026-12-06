@@ -1256,3 +1256,22 @@ html[data-m3e-accent] body .uiPopoverTriInner {
   border-left-color: transparent !important;
   border-right-color: transparent !important;
 }
+
+/* ---------- 17. Rail ellipsis popover repositioning (src/rail.js) ----------
+   LoiLo anchors ⋯ popovers to CACHED anchor bounds from its own scroll
+   store; with the original rail display:none those bounds are zero and
+   the popover spawns at the portal corner. rail.js publishes the mirror
+   clone's anchor point as data-m3e-pop-x/y on <html> while a popover is
+   open; these rules reposition it. The vars are cleared when it closes. */
+html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position: fixed"],
+html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position:fixed"] {
+  /* The wrapper is position:fixed with LoiLo's inline pos; center the
+     popover horizontally on the anchor and drop it below. Width comes
+     from the popover content (272px). */
+  left: calc(var(--pop-x, 0px) - 136px) !important;
+  top: calc(var(--pop-y, 0px) + 6px) !important;
+}
+html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position: fixed"] .uiPopoverTriInner,
+html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position:fixed"] .uiPopoverTriInner {
+  left: calc(50% - 4px) !important;
+}

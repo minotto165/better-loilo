@@ -94,34 +94,45 @@ function forward(original, event) {
  */
 function forwardEllipsis(hitArea, anchor, event) {
   const original = hitArea.querySelector(".uiButton") || hitArea;
-  // The popover must land next to the MIRROR row, so the pin rect comes
-  // from the mirror's clone, not from the (rail-hidden) original.
+  // LoiLo anchors its popover to CACHED bounds of the anchor (a store
+  // updated by its own scroll observers) — moving or pinning the original
+  // button does nothing: with the originals display:none those cached
+  // bounds are zero and the popover spawns at the portal corner. So after
+  // forwarding we reposition the open popover ourselves: the expected
+  // anchor rect (the mirror clone's) is published as CSS vars and section
+  // 17 of loilo.css drives .uiPopoverWrapper/.uiPopoverTriInner from them
+  // until the popover closes.
   const rect = (anchor || hitArea).getBoundingClientRect();
-  const prev = original.getAttribute("style");
-  original.style.cssText =
-    "position:fixed;left:" + rect.left + "px;top:" + rect.top +
-    "px;width:" + Math.max(rect.width, 1) + "px;height:" +
-    Math.max(rect.height, 1) + "px;margin:0;z-index:-1;pointer-events:none;";
-  const unpin = () => {
-    original.style.cssText = prev || "";
+  const ds = document.documentElement.dataset;
+  const px = String(Math.round(rect.left + rect.width / 2)) + "px";
+  const py = String(Math.round(rect.top + rect.height)) + "px";
+  ds.m3ePopX = px;
+  ds.m3ePopY = py;
+  document.documentElement.style.setProperty("--pop-x", px);
+  document.documentElement.style.setProperty("--pop-y", py);
+  const clear = () => {
+    delete ds.m3ePopX;
+    delete ds.m3ePopY;
+    document.documentElement.style.removeProperty("--pop-x");
+    document.documentElement.style.removeProperty("--pop-y");
     document.removeEventListener("click", onDocClick, true);
   };
-  const onDocClick = (e) => {
-    // First click outside the popover (or on a menu item) closes it.
+  const onDocClick = () => {
+    // The click that opened (or closed) the popover; check after it settles.
     setTimeout(() => {
       const w = [...document.querySelectorAll(".uiPopoverWrapper")].find(
         (w) => w.getBoundingClientRect().width > 0,
       );
-      if (!w) unpin();
+      if (!w) clear();
     }, 300);
   };
   document.addEventListener("click", onDocClick, true);
-  // Fallback: if no popover ever shows, unpin quickly.
+  // Fallback: if no popover ever shows, clear the vars quickly.
   setTimeout(() => {
     const w = [...document.querySelectorAll(".uiPopoverWrapper")].find(
       (w) => w.getBoundingClientRect().width > 0,
     );
-    if (!w) unpin();
+    if (!w) clear();
   }, 900);
   forward(original, event);
 }
