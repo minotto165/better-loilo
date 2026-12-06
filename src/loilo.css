@@ -1257,21 +1257,61 @@ html[data-m3e-accent] body .uiPopoverTriInner {
   border-right-color: transparent !important;
 }
 
-/* ---------- 17. Rail ellipsis popover repositioning (src/rail.js) ----------
-   LoiLo anchors ⋯ popovers to CACHED anchor bounds from its own scroll
-   store; with the original rail display:none those bounds are zero and
-   the popover spawns at the portal corner. rail.js publishes the mirror
-   clone's anchor point as data-m3e-pop-x/y on <html> while a popover is
-   open; these rules reposition it. The vars are cleared when it closes. */
+/* ---------- 17. Rail ellipsis popover → m3e-menu mirror (src/rail.js) ----------
+   LoiLo anchors its ⋯ popovers to CACHED anchor bounds from its own scroll
+   store; with the original rail display:none those bounds are zero and the
+   popover spawns at the portal corner. While the mirror menu is open the
+   LoiLo surface is hidden (attr below); a FOLLOW-UP popover opened by a
+   forwarded item click (e.g. 開講期間 → the dates popover) is repositioned
+   from the anchor vars published in forwardEllipsis (--pop-x/--pop-y on
+   <html>, cleared when the chain settles). The popover is 272px wide, so
+   left centers it on the anchor. */
+html[data-m3e-pop-mirror] body .uiPopoverWrapper,
+html[data-m3e-pop-mirror] body .uiPopoverWrapper * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position: fixed"],
 html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position:fixed"] {
-  /* The wrapper is position:fixed with LoiLo's inline pos; center the
-     popover horizontally on the anchor and drop it below. Width comes
-     from the popover content (272px). */
   left: calc(var(--pop-x, 0px) - 136px) !important;
   top: calc(var(--pop-y, 0px) + 6px) !important;
 }
 html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position: fixed"] .uiPopoverTriInner,
 html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position:fixed"] .uiPopoverTriInner {
   left: calc(50% - 4px) !important;
+}
+/* The mirror pill for a row's ⋯ (Material Symbols, 24px in a 32px hit
+   area — m3e-menu-item badge slot, colored on-surface-variant like the
+   label). Hover state layer follows .ellipsesButtonHitArea conventions. */
+html body #loilo-m3e-rail .loilo-m3e-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--md-sys-shape-corner-full, 9999px);
+  color: var(--md-sys-color-on-surface-variant, #a8abb5);
+  transition: background-color var(--md-sys-motion-duration-medium1, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+html body #loilo-m3e-rail .loilo-m3e-ellipsis:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+html body #loilo-m3e-rail .loilo-m3e-ellipsis m3e-icon {
+  width: 24px;
+  height: 24px;
+}
+/* Menu item text can run long (course dates) — two lines instead of the
+   default single clipped line. The label lives in the item's shadow DOM
+   (.content: overflow hidden + nowrap), so the overrides need to pierce
+   it via the inherited custom properties and a ::part hook. */
+html body #loilo-m3e-popover m3e-menu-item {
+  white-space: normal !important;
+  height: auto !important;
+  min-height: 44px;
+  /* .content (shadow DOM) is a plain <span>; inherit the wrap mode in. */
+  --m3e-menu-item-label-text-font-size: 14px;
+}
+html body #loilo-m3e-popover {
+  --m3e-menu-container-max-width: 300px;
 }

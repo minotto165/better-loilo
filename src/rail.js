@@ -92,50 +92,184 @@ function forward(original, event) {
  * rect so the popover lands next to the row the user clicked; clear the pin
  * when the popover goes away.
  */
+/**
+ * Mirror LoiLo's ⋯ popover as an m3e-menu. LoiLo anchors its popover to
+ * CACHED anchor bounds from its own scroll store — zero when the originals
+ * are display:none — so instead of repositioning LoiLo's surface we let its
+ * popover open (hidden by CSS while data-m3e-pop-mirror is set), read its
+ * items, and render an m3e-menu at the mirror anchor. Clicks forward to the
+ * corresponding original item; when LoiLo's popover closes, ours follows.
+ */
+const MENU_MIRROR_ID = "loilo-m3e-popover";
+
 function forwardEllipsis(hitArea, anchor, event) {
   const original = hitArea.querySelector(".uiButton") || hitArea;
-  // LoiLo anchors its popover to CACHED bounds of the anchor (a store
-  // updated by its own scroll observers) — moving or pinning the original
-  // button does nothing: with the originals display:none those cached
-  // bounds are zero and the popover spawns at the portal corner. So after
-  // forwarding we reposition the open popover ourselves: the expected
-  // anchor rect (the mirror clone's) is published as CSS vars and section
-  // 17 of loilo.css drives .uiPopoverWrapper/.uiPopoverTriInner from them
-  // until the popover closes.
-  const rect = (anchor || hitArea).getBoundingClientRect();
   const ds = document.documentElement.dataset;
-  const px = String(Math.round(rect.left + rect.width / 2)) + "px";
-  const py = String(Math.round(rect.top + rect.height)) + "px";
-  ds.m3ePopX = px;
-  ds.m3ePopY = py;
-  document.documentElement.style.setProperty("--pop-x", px);
-  document.documentElement.style.setProperty("--pop-y", py);
-  const clear = () => {
-    delete ds.m3ePopX;
-    delete ds.m3ePopY;
-    document.documentElement.style.removeProperty("--pop-x");
-    document.documentElement.style.removeProperty("--pop-y");
-    document.removeEventListener("click", onDocClick, true);
-  };
-  const onDocClick = () => {
-    // The click that opened (or closed) the popover; check after it settles.
-    setTimeout(() => {
-      const w = [...document.querySelectorAll(".uiPopoverWrapper")].find(
-        (w) => w.getBoundingClientRect().width > 0,
-      );
-      if (!w) clear();
-    }, 300);
-  };
-  document.addEventListener("click", onDocClick, true);
-  // Fallback: if no popover ever shows, clear the vars quickly.
+  ds.m3ePopMirror = "";
+  // Publish the mirror anchor (the pill) for §17: any LoiLo popover that
+  // escapes the hide gate — including follow-ups opened by forwarded item
+  // clicks — repositions under the pill instead of the portal corner.
+  const rect = anchor.getBoundingClientRect();
+  ds.m3ePopX = String(Math.round(rect.left + rect.width / 2)) + "px";
+  ds.m3ePopY = String(Math.round(rect.top + rect.height)) + "px";
+  document.documentElement.style.setProperty("--pop-x", ds.m3ePopX);
+  document.documentElement.style.setProperty("--pop-y", ds.m3ePopY);
+  document.addEventListener("keydown", closeOnEscape, true);
+  forward(original, event);
+  // Register the outside-click closer AFTER the forwarded click finishes —
+  // the forwarded click bubbles through document and must not dismiss the
+  // mirror it just opened.
   setTimeout(() => {
-    const w = [...document.querySelectorAll(".uiPopoverWrapper")].find(
+    document.addEventListener("click", closeOnOutsideClick, true);
+    // LoiLo renders the popover in its click handler, but React commits it
+    // asynchronously — poll briefly until the surface shows up.
+    let tries = 0;
+    const poll = () => {
+      tries += 1;
+      if (tries > 20) {
+        closeMenuMirror();
+        return;
+      }
+      if (mirrorOpenPopover(anchor)) return;
+      setTimeout(poll, 50);
+    };
+    poll();
+  }, 0);
+}
+
+function closeOnOutsideClick(e) {
+  const menu = document.getElementById(MENU_MIRROR_ID);
+  if (menu && e.composedPath().some((n) => n === menu || n.classList?.contains("loilo-m3e-ellipsis"))) {
+    return;
+  }
+  closeMenuMirror();
+}
+
+function closeOnEscape(e) {
+  if (e.key === "Escape") closeMenuMirror();
+}
+
+function closeMenuMirror() {
+  document.removeEventListener("click", closeOnOutsideClick, true);
+  document.removeEventListener("keydown", closeOnEscape, true);
+  const menu = document.getElementById(MENU_MIRROR_ID);
+  if (menu && menu.hide) menu.hide();
+  // Re-clicking the same pill must reopen a fresh menu, not toggle ours.
+  setTimeout(() => menu?.remove(), 0);
+  // LoiLo's surfaces are visible again from here on; the follow-up popover
+  // (opened by a forwarded item click) is repositioned by §17 via the vars
+  // published in forwardEllipsis.
+  document.documentElement.removeAttribute("data-m3e-pop-mirror");
+  // A forwarded item click can open a FOLLOW-UP LoiLo popover (e.g.
+  // 開講期間 → the dates popover). Keep the anchor vars until the whole
+  // popover chain settles, then drop them so LoiLo's own positioning
+  // takes over again.
+  let quiet = 0;
+  const ds = document.documentElement.dataset;
+  const settle = () => {
+    const anyOpen = [...document.querySelectorAll(".uiPopoverWrapper")].some(
       (w) => w.getBoundingClientRect().width > 0,
     );
-    if (!w) clear();
-  }, 900);
-  forward(original, event);
+    if (anyOpen) {
+      quiet = 0;
+      setTimeout(settle, 200);
+    } else if (++quiet < 3) {
+      setTimeout(settle, 200);
+    } else {
+      // Chain settled: restore LoiLo's own popover positioning.
+      delete ds.m3ePopX;
+      delete ds.m3ePopY;
+      document.documentElement.style.removeProperty("--pop-x");
+      document.documentElement.style.removeProperty("--pop-y");
+    }
+  };
+  settle();
 }
+
+function mirrorOpenPopover(anchor) {
+  // LoiLo's popover for this click — the visible one (may be one of many
+  // stale wrappers in .portalLayer).
+  const wrapper = [...document.querySelectorAll(".uiPopoverWrapper")].find(
+    (w) => w.getBoundingClientRect().width > 0,
+  );
+  if (!wrapper) return false;
+  const items = [...wrapper.querySelectorAll(".uiPopoverItem")];
+  if (!items.length) return false;
+  let menu = document.getElementById(MENU_MIRROR_ID);
+  if (!menu) {
+    menu = document.createElement("m3e-menu");
+    menu.id = MENU_MIRROR_ID;
+    document.body.append(menu);
+  }
+  for (const child of [...menu.children]) child.remove();
+  items.forEach((item, i) => {
+    const mi = document.createElement("m3e-menu-item");
+    // Raw textContent glues "開講期間" and "開始:…" together; the popover
+    // renders them as separate lines/blocks.
+    mi.textContent = item.textContent.trim().replace(/\s*開始:/, " 開始:").replace(/\s*終了:/, " 終了:");
+    mi.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const original = items[i];
+      original.click();
+      closeMenuMirror();
+    });
+    menu.append(mi);
+    // Course-date items run long; the default label clips to one line
+    // (.content: overflow hidden + nowrap in the item's shadow DOM). Loosen
+    // it in place — ::part isn't exposed, and a <style> tag loses to the
+    // component's adoptedStyleSheets in cascade order, so push an adopted
+    // sheet to the END of the list instead.
+    if (mi.shadowRoot) {
+      // Height lives on :host (container-height var); the label wraps to a
+      // second line for long course dates.
+      const wrap = new CSSStyleSheet();
+      wrap.replaceSync(
+        ':host{height:auto;min-height:44px}' +
+          '.content{white-space:normal;overflow:visible;text-overflow:clip}',
+      );
+      mi.shadowRoot.adoptedStyleSheets = [
+        ...mi.shadowRoot.adoptedStyleSheets,
+        wrap,
+      ];
+    }
+  });
+  // An invisible 1x1 anchor keeps m3e-menu's own positioning logic in
+  // charge; show() anchors bottom-start with a 4px gap.
+  const anchorEl = document.createElement("span");
+  anchorEl.style.cssText = "position:fixed;pointer-events:none;";
+  try {
+    const rect = anchor.getBoundingClientRect();
+    anchorEl.style.left = rect.left + rect.width / 2 + "px";
+    anchorEl.style.top = rect.top + rect.height + "px";
+  } catch (err) {
+    return false;
+  }
+  document.body.append(anchorEl);
+  anchorEl.dataset.m3eMenuAnchor = "";
+  menu.show(anchorEl);
+  // positionAnchor keeps tracking the trigger — the anchor must stay
+  // connected until the menu closes; removing it early can leave show()'s
+  // promise pending forever.
+  menu.addEventListener("toggle", (e) => {
+    if (e.newState === "closed") {
+      document
+        .querySelectorAll("[data-m3e-menu-anchor]")
+        .forEach((a) => a.remove());
+    }
+  });
+  // Keep LoiLo's own popover invisible while the mirror is up (loilo.css
+  // section 17); its state still drives dismissal.
+  const sync = () => {
+    const stillOpen = [...document.querySelectorAll(".uiPopoverWrapper")].some(
+      (w) => w.getBoundingClientRect().width > 0,
+    );
+    if (!stillOpen) closeMenuMirror();
+  };
+  setTimeout(sync, 400);
+  return true;
+}
+
+
 
 /**
  * Hold `scroller` at its current position for ~1.6 s after a forwarded
@@ -347,19 +481,20 @@ function build() {
       });
       if (item.hasAttribute("selected")) anySelected = true;
 
-      // The "…" button of the row mirrors into the badge slot too, so it stays
-      // reachable. LoiLo's click handler lives on the inner .uiButton, not the
-      // hit area, so the forward targets that inner button.
+      // The row's ellipsis mirrors as a Material Symbols icon in a 32px pill
+      // (m3e-menu-item badge slot). LoiLo's click handler lives on the inner
+      // .uiButton, so the forward targets that button.
       const more = note.querySelector(".ellipsesButtonHitArea");
       if (more) {
-        const clone = more.cloneNode(true);
-        clone.setAttribute("slot", "badge");
-        clone.addEventListener(
-          "click",
-          (e) => forwardEllipsis(more, clone, e),
-          true,
-        );
-        item.append(clone);
+        const pill = document.createElement("span");
+        pill.className = "loilo-m3e-ellipsis";
+        pill.setAttribute("slot", "badge");
+        const ic = document.createElement("m3e-icon");
+        ic.setAttribute("name", "more_horiz");
+        ic.setAttribute("variant", "rounded");
+        pill.append(ic);
+        pill.addEventListener("click", (e) => forwardEllipsis(more, pill, e), true);
+        item.append(pill);
       }
     }
   }
@@ -383,7 +518,16 @@ function build() {
       // without this guard the menu-level handler would run first (capture
       // order: menu → item → clone) and forward the ROW click, navigating
       // instead of opening the row's menu.
-      if (e.composedPath().some((n) => n.classList?.contains("ellipsesButtonHitArea"))) return;
+      if (
+    e
+      .composedPath()
+      .some(
+        (n) =>
+          n.classList?.contains("ellipsesButtonHitArea") ||
+          n.classList?.contains("loilo-m3e-ellipsis"),
+      )
+  )
+    return;
       const item = e.composedPath().find((n) => n.tagName === "M3E-NAV-MENU-ITEM");
       if (!item) return;
       if (item.querySelector(":scope > m3e-nav-menu-item")) return; // parent: m3e toggles
