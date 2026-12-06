@@ -41,7 +41,8 @@
         "src/rail.js",
         "src/account.js",
         "src/tabs.js",
-        "src/panels.js"
+        "src/panels.js",
+        "src/editor.js"
       ],
       "run_at": "document_start",
       "world": "MAIN",

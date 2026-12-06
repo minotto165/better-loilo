@@ -1878,3 +1878,117 @@ html .focusScope.editor .plusButtonIcon {
 html .focusScope.editor .editorFooterItem {
   color: var(--loilo-rail-ink, #e3e5f0) !important;
 }
+
+/* ==========================================================================
+   §21 editor chrome — the M3E toolbar (src/editor.js)
+   ==========================================================================
+
+   LoiLo's editor header is three groups of translucent white pills: 46–50px,
+   2px white borders, 25px radii. M3E's equivalent is a `m3e-toolbar` (64px,
+   vibrant container, rounded, elevated) holding icon buttons, with the create
+   action filled and the submit action an `m3e-button`.
+
+   The original header stays in the DOM (React owns its handlers) and is made
+   invisible; every click on the mirror is forwarded to it.
+   -------------------------------------------------------------------------- */
+
+html[data-m3e-editor] .editorHeaderInner {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#loilo-m3e-editor-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 78px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+#loilo-m3e-editor-bar > * {
+  pointer-events: auto;
+}
+
+.loilo-m3e-editor-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#loilo-m3e-editor-bar m3e-toolbar {
+  --m3e-toolbar-size: 64px;
+  flex: 0 0 auto;
+}
+
+/* LoiLo's icon buttons carry the pen/eraser selection colour on a span, and
+   the mirror reads `aria-pressed` — but 手書き also opens a palette, so the
+   mirror needs a pressed look that survives the 200ms React tick. */
+#loilo-m3e-editor-bar m3e-icon-button[toggle][selected] {
+  --m3e-icon-button-selected-container-color: var(--md-sys-color-secondary-container);
+  --m3e-icon-button-selected-color: var(--md-sys-color-on-secondary-container);
+}
+
+/* The draw row expands in place to 510px and owns the width/colour popovers.
+   LoiLo fades the rest of the header out with its own rules, so we let its row
+   show through unchanged and only hide the parts of the header that clash.
+   Our bar stays: 戻る / カードを追加 / 送る remain reachable, the duplicated
+   tool cluster gives way to the pen row, and a lone 指 button appears where
+   LoiLo's finger pair used to sit (pointer-events are off it while drawing, so
+   we forward the click ourselves). */
+html[data-m3e-editor-tools] .editorHeaderInner {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html[data-m3e-editor-tools] .editorHeaderButtonGroupGrid > .editorHeaderButtonGroup > *:not(.editorDrawTools) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-m3e-editor-tools] #loilo-m3e-editor-bar m3e-toolbar {
+  display: none !important;
+}
+
+#loilo-m3e-editor-finger {
+  display: none !important;
+}
+
+html[data-m3e-editor-tools] #loilo-m3e-editor-finger {
+  display: inline-flex !important;
+  position: absolute;
+  top: 15px;
+  left: var(--loilo-finger-left, 459px);
+}
+
+/* The expanded pen row is LoiLo's own 50px pill (light blue, 2px cyan border)
+   that appears in place of the tool cluster and owns the width/colour
+   popovers. Re-skin the container only: every child keeps its exact rect, so
+   the popovers stay anchored where LoiLo expects them. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools {
+  background-color: var(--md-sys-color-surface-container) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  box-shadow: var(--md-sys-elevation-level2, 0 1px 3px rgba(0, 0, 0, 0.3)) !important;
+}
+
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton {
+  color: var(--md-sys-color-on-surface) !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+}
+
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton) {
+  background-color: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+}
+
+/* The armed pen uses LoiLo's cyan; on an M3E surface it reads as a second
+   accent. Selection is already carried by aria-pressed above, so drop it. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .drawButton {
+  background-color: transparent !important;
+}

@@ -343,7 +343,44 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
   チップと保存ピルは自前の面を持つのでテーマ色のまま。
 
-### アイコンは全部 Material Symbols Rounded 500
+### ノートエディタのクローム（`src/editor.js`）
+
+カードを開いた編集画面。カードそのものは canvas だが、ヘッダーとフッターは
+DOM なので M3E コンポーネントに置き換えられる。
+
+| ロイロ | M3E | 根拠 |
+| --- | --- | --- |
+| 中央のツール列（46–50px の白いピル） | `m3e-toolbar variant="vibrant" shape="rounded" elevated` | ツール列は M3E の toolbar そのもの（64px、`--m3e-toolbar-size`） |
+| 指 / レーザー / 手書き | `m3e-icon-button toggle` + `selected` | 押下状態を持つので toggle が適切 |
+| 戻る / カードを追加 | `m3e-icon-button`（tonal / filled） | ナビゲーションと主要操作 |
+| 送る | `m3e-button variant="filled"` | 画面の主アクション |
+| 手書きのペン列 | ロイロの行をそのまま M3E の面に re-skin | 幅・色のポップオーバーがこの行に anchor するため、ミラーすると位置が壊れる |
+
+`aria-pressed` を MutationObserver で読み、ミラーの `selected` に反映する。
+クリックはすべて `forward()` で元のボタンに渡すので、React の状態はロイロが
+持ち続ける。
+
+潰した点:
+
+- ペン列を開くと、ロイロは**他のツールを opacity 0 / pointer-events none に
+  する**（自前の CSS で）。指ツールも消えるので、そのままでは描画モードから
+  抜けられない。ミラー側に `#loilo-m3e-editor-finger`（指ツール、`tonal`）を
+  出し、ペン列の左（ロイロの指ピルがあった位置）に置いて戻れるようにした。
+  位置は `--loilo-finger-left` を実測から入れる。
+- ペン列のアイコン（`.pencilIcon` / `.highlighterIcon` / `.objectEraserIcon` /
+  `.rulerIcon` / `.cantUndoIcon` / `.cantRedoIcon` / `.lassoIcon`）は
+  data URI の SVG で、選択中のペンは**水色の円を絵に焼き込んで**いた。
+  `ART_MAP` で mask に置き換え、選択は `aria-pressed` → `secondary-container`
+  で表す。
+- ペン列のコンテナは 50px の水色ピル（`rgb(172,224,241)` + 2px の水色罫線）。
+  子の矩形を 1px も動かさずに容器だけ `surface-container` に塗り替える
+  （動かすとポップオーバーの anchor がずれる）。
+- ロイロのヘッダーは `opacity: 0` で隠すが DOM には残す。ペン列が開いたとき
+  （`data-m3e-editor-tools`）だけ中の `.editorDrawTools` を可視に戻す。
+- ペン列の折りたたみは**属性が変わらない**（幅だけ）ので、
+  MutationObserver では拾えない。編集中は 300ms のポーリングを併用する。
+
+### アイコンは全部 Material Symbols Rounded 700
 
 例外なしの一本化。生成元は `node_modules/@material-symbols/svg-700/rounded`
 （weight 700 の Rounded。500 と 400 の差はほぼ見えず、24px では細く
@@ -416,12 +453,16 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
 - リップル（`<m3e-ripple>`）は当てていない。ロイロの要素は React の
   イベントで動いているので、押下位置を取るにはポインタを横取りする必要があり、
   現状は状態レイヤー（hover / focus / pressed）で表現している。
-- アイコンの線の太さは weight 500 で統一。`m3e-icon` は
+- アイコンの線の太さは weight 700 で統一。`m3e-icon` は
   `src/vendor/icons-register.js`（`npm run vendor` で再ビルド）、マスクは
   `npm run icons` で再生成する。太さを変えるには `svg-500` を別 weight の
-  パッケージに差し替えて両方を再生成する。
+  パッケージに差し替えて両方を再生成する（`svg-600` / `svg-700` を
+  devDependencies に足してあるので、`svg-500` に戻すなら参照先を戻すだけ）。
 - ダークモードは、ロイロが `#fff` を直書きしている箇所を
   `src/loilo.css` のセクション 7 で個別に潰している。漏れがあればそこに追加する。
+- ノートエディタでペン列を開いている間は、ロイロ自身が他のツールを
+  `opacity: 0` / `pointer-events: none` にする。ミラーは 戻る / カードを追加 /
+  送る / 指ツール だけを残し、ツール列はペン列に譲る。
 - ノート内のカードは **canvas 描画**なので対象外。UI クロームのみ。
   調査結果: canvas は 1 枚で、`CanvasRenderingContext2D` のメソッドを
   `document_start` で包めば描画命令はすべて見える（`fillText` / `drawImage` /

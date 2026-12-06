@@ -66,3 +66,14 @@ import "@m3e/web/nav-bar";
 import "@m3e/web/badge";
 import "@m3e/web/button";
 // @m3e/icons/rounded/arrow_drop_down
+// Editor chrome (src/editor.js): the tool cluster is an m3e-toolbar filled with
+// toggle icon buttons, and 送る is an m3e-button.
+import "@m3e/web/toolbar";
+// @m3e/icons/rounded/arrow_back
+// @m3e/icons/rounded/touch_app
+// @m3e/icons/rounded/highlight
+// @m3e/icons/rounded/stylus_note
+// @m3e/icons/rounded/text_fields
+// @m3e/icons/rounded/mic
+// @m3e/icons/rounded/palette
+// @m3e/icons/rounded/send

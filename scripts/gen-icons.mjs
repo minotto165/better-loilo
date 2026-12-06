@@ -129,6 +129,15 @@ const ART_MAP = {
   playButtonIcon: "play_arrow",
   rewindButtonIcon: "replay",
   trashBoxImg: "delete",
+  // The pen row that expands from 手書き (LoiLo paints these as data-URI SVGs
+  // that carry their own backgrounds, so the selected pen shows a cyan disc).
+  pencilIcon: "stylus_note",
+  highlighterIcon: "ink_highlighter",
+  objectEraserIcon: "ink_eraser",
+  rulerIcon: "straighten",
+  cantUndoIcon: "undo",
+  cantRedoIcon: "redo",
+  lassoIcon: "lasso_select",
 };
 
 // The 12px status badge on a submission row in the course list. The class is
