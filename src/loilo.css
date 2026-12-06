@@ -1012,15 +1012,19 @@ html body #loilo-m3e-notes > m3e-card m3e-card-actions m3e-icon-button {
   min-width: 32px !important;
 }
 
-/* List: m3e-list rows (56px one-line min-height, 16px/400 body.large,
-   hover morph to 12px per ListItemElement.ts). */
+/* List: m3e-action-list rows. The row height, the inline padding (16px) and
+   the hover morph to 12px come from ListItemButtonElement / ListItemElement;
+   we only size the leading thumbnail. */
 html body #loilo-m3e-notes {
   padding: 24px !important;
 }
-html[data-m3e-panels~="notes"] body m3e-list#loilo-m3e-notes {
+html[data-m3e-panels~="notes"] body m3e-action-list#loilo-m3e-notes {
   display: block !important;
+  background-color: transparent !important;
+  /* M3eListElement clips on the host; keep the hover shape visible. */
+  overflow: visible !important;
 }
-html body #loilo-m3e-notes > m3e-list-item [slot="leading"] {
+html body #loilo-m3e-notes > m3e-list-action [slot="leading"] {
   width: 72px !important;
   height: 48px !important;
   border-radius: var(--md-sys-shape-corner-small, 8px) !important;
@@ -1028,7 +1032,7 @@ html body #loilo-m3e-notes > m3e-list-item [slot="leading"] {
   display: block !important;
   flex: none !important;
 }
-html body #loilo-m3e-notes > m3e-list-item [slot="leading"] img {
+html body #loilo-m3e-notes > m3e-list-action [slot="leading"] img {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
@@ -1310,9 +1314,22 @@ html[data-m3e-accent] body .uiPopover .uiPopoverItems {
 html[data-m3e-accent] body .uiPopover .uiPopoverItem {
   background-color: transparent !important;
   color: var(--md-sys-color-on-surface) !important;
+  /* m3e-menu-item label = label.large. */
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  /* M3E menu items are left-aligned labels; LoiLo centres them because its
+     own items carry an optional leading icon column. */
+  justify-content: flex-start !important;
+  text-align: start !important;
+  /* LoiLo draws a 0.5px separator between items; an M3E menu has none. */
+  border: 0 !important;
   border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
   corner-shape: superellipse(1);
-  padding: 10px 12px !important;
+  /* 44px tall like m3e-menu-item (20px label + 2 x 12px). */
+  min-height: 44px !important;
+  padding: 12px !important;
   transition: background-color var(--md-sys-motion-duration-short4, 200ms)
     var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
 }
@@ -1354,6 +1371,12 @@ html[data-m3e-accent] body .uiPopoverTriInner {
   border-left-color: transparent !important;
   border-right-color: transparent !important;
 }
+/* LoiLo's tail is drawn at the wrapper's own left edge, so once we pin the
+   popover under a mirror button it no longer points at the trigger. An M3E
+   menu has no tail at all — drop it for the anchored popovers. */
+html[data-m3e-pop-anchor] body .uiPopoverWrapper .uiPopoverTri {
+  display: none !important;
+}
 
 /* ---------- 17. Rail ellipsis → m3e rich tooltip (src/rail.js) ----------
    The course period only exists inside LoiLo's own ⋯ popover, so readPeriod()
@@ -1365,6 +1388,18 @@ html[data-m3e-accent] body .uiPopoverTriInner {
 html[data-m3e-pop-mirror] body .uiPopoverWrapper {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* ---------- 18. Popover anchor for the panel mirrors (src/panels.js) ----------
+   The ⋯ buttons in the note grid / list forward to LoiLo's original button,
+   which is display:none, so LoiLo's cached trigger bounds are 0 and the
+   popover lands at 10,10. anchorPopover() parks the mirror button's
+   bottom-right corner in these vars; pin the popover there. Right-aligning
+   means we do not need to know the menu width. */
+html[data-m3e-pop-anchor] body .uiPopoverWrapper[style*="position: fixed"] {
+  left: auto !important;
+  right: var(--pop-right, 16px) !important;
+  top: var(--pop-top, 16px) !important;
 }
 
 /* The mirror pill for a row's ⋯ (Material Symbols, 24px in a 32px hit

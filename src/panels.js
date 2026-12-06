@@ -45,6 +45,39 @@ function setMirrorAttr(key, on) {
   else root.removeAttribute("data-m3e-panels");
 }
 
+/**
+ * Anchor LoiLo's fixed popover to a mirror button.
+ *
+ * LoiLo positions the popover from the trigger's cached bounds. The trigger we
+ * forward to is the original button, and that button is display:none (the
+ * mirror replaces it), so the bounds are 0 and the popover lands at 10,10.
+ * We park the mirror's bottom-right corner in CSS vars and loilo.css pins the
+ * popover there (right-aligned, so the menu width does not matter).
+ */
+let popSettle = 0;
+function anchorPopover(el) {
+  const rect = el.getBoundingClientRect();
+  if (!rect.width) return;
+  const root = document.documentElement;
+  root.setAttribute("data-m3e-pop-anchor", "");
+  root.style.setProperty("--pop-right", `${Math.round(window.innerWidth - rect.right)}px`);
+  root.style.setProperty("--pop-top", `${Math.round(rect.bottom + 6)}px`);
+  clearTimeout(popSettle);
+  const settle = () => {
+    const open = [...document.querySelectorAll(".uiPopoverWrapper")].some(
+      (w) => w.getBoundingClientRect().width > 0,
+    );
+    if (open) {
+      popSettle = setTimeout(settle, 250);
+      return;
+    }
+    root.removeAttribute("data-m3e-pop-anchor");
+    root.style.removeProperty("--pop-right");
+    root.style.removeProperty("--pop-top");
+  };
+  popSettle = setTimeout(settle, 400);
+}
+
 /** ---------- notes: grid / list note cards ---------- */
 
 const GRID_ICON = "more_horiz";
@@ -103,6 +136,7 @@ function buildNoteCard(o) {
   more.__fwd = origMore;
   more.addEventListener("click", (e) => {
     e.stopPropagation();
+    anchorPopover(more);
     if (more.__fwd) forward(more.__fwd, e);
   });
   actions.append(more);
@@ -116,9 +150,10 @@ function buildNoteCard(o) {
 }
 
 function buildNoteRow(o) {
-  const item = document.createElement("m3e-list-item");
+  // m3e-list-action wraps m3e-list-item-button, so the row gets the ripple,
+  // the state layer and the hover shape morph (ListItemElement.ts:231).
+  const item = document.createElement("m3e-list-action");
   item.__fwd = o.querySelector(".uiButton");
-  item.setAttribute("interactive", "");
 
   const thumb = o.querySelector(".noteThumbnail");
   if (thumb) {
@@ -145,6 +180,7 @@ function buildNoteRow(o) {
   more.__fwd = o.querySelector(".ellipsesButtonHitArea .uiButton") || o.querySelector(".ellipsesButtonHitArea");
   more.addEventListener("click", (e) => {
     e.stopPropagation();
+    anchorPopover(more);
     if (more.__fwd) forward(more.__fwd, e);
   });
   item.append(more);
@@ -169,7 +205,7 @@ function buildNotes() {
     return false;
   }
   const grid = view.className.includes("noteListGridView");
-  const mirror = document.createElement(grid ? "div" : "m3e-list");
+  const mirror = document.createElement(grid ? "div" : "m3e-action-list");
   mirror.id = NOTES_ID;
   for (const o of cards) mirror.append(grid ? buildNoteCard(o) : buildNoteRow(o));
   // Empty course: mirror LoiLo's guidance text as M3 typescale.

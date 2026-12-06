@@ -39,10 +39,18 @@
       const el = document.querySelector(sel);
       return el ? el.closest('[role="button"], [role="switch"], button') : null;
     };
+    // The view toggle's icon changes with the current mode:
+    // uiIcon_list_view while the grid is shown, uiIcon_grid_3x3 / uiIcon_grid_view
+    // while the list is shown. Match any of them.
+    const viewIcon = document.querySelector(
+      '.uiIcon_list_view, .uiIcon_grid_3x3, .uiIcon_grid_view',
+    );
     return {
-      create: button(".navCreateButton"),
+      // Scope the create button to the note-list strip: the rail carries its own
+      // .navCreateButton (クラス参加コード入力).
+      create: button(".navHeaderNote .navCreateButton") || button(".navCreateButton"),
       sort: button(".uiIcon_sort"),
-      grid: button(".uiIcon_grid_3x3"),
+      grid: viewIcon ? viewIcon.closest('[role="button"], [role="switch"], button') : null,
       reload: button(".uiIcon_reload"),
       more: button(".uiIcon_more_circle"),
     };
@@ -79,13 +87,18 @@
       ["more", "more_horiz", labelOf(btns.more, "その他の操作"), btns.more],
     ];
 
+    // The view toggle only exists on the note-list screen; keep its slot in the
+    // menu even when it is missing so the order never shifts.
     for (const [key, iconName, label, target] of actions) {
-      if (!target) continue;
+      if (!target && key !== "grid") continue;
       const item = document.createElement("m3e-fab-menu-item");
       item.dataset.action = key;
+      item.__fwd = target || null;
       item.append(icon(iconName));
-      item.append(document.createTextNode(label));
-      item.addEventListener("click", () => forward(target));
+      item.__label = document.createTextNode(label);
+      item.append(item.__label);
+      item.addEventListener("click", () => forward(item.__fwd));
+      if (!target) item.setAttribute("disabled", "");
       menu.append(item);
     }
 
@@ -167,6 +180,8 @@
     for (const item of host.querySelectorAll("m3e-fab-menu-item[data-action]")) {
       const key = item.dataset.action;
       const target = btns[key];
+      item.__fwd = target || null;
+      if (item.__label && target) item.__label.nodeValue = labelOf(target, item.__label.nodeValue);
       if (!target) {
         item.setAttribute("disabled", "");
       } else {
