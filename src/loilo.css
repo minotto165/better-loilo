@@ -1146,9 +1146,12 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDisplayName {
   color: var(--md-sys-color-on-surface, inherit) !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineDate {
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  line-height: 16px !important;
+  /* body.medium, same as the members line it shares a row with: the date is
+     content, not a caption, so it shouldn't shrink to a label size. */
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.25px !important;
   color: var(--md-sys-color-on-surface-variant, inherit) !important;
   white-space: nowrap !important;
 }
@@ -1193,8 +1196,10 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineEntryDesc {
 /* The person bust is a background-image in LoiLo's bundle; icons.generated.css
    turns it into a Material Symbols mask that paints with currentColor. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineEntryDescIcon {
-  width: 20px !important;
-  height: 20px !important;
+  /* 18px with 14px body text — the M3 chip ratio, so the glyph sits on the
+     same optical size as the words beside it. */
+  width: 18px !important;
+  height: 18px !important;
   flex: none !important;
 }
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineSharedDelimiter {
