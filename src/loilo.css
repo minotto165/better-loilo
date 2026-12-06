@@ -730,20 +730,16 @@ html body .materialBoxNavigationIconWrap {
 
 /* Hide the original rail content only while the mirror exists. Keyed on
    data-m3e-rail so a failed build falls back to LoiLo's own rail.
-   display:none would zero the original ellipsis buttons' rects, and
-   LoiLo anchors its ⋯ popover to the clicked (original) button — the
-   popover would spawn at the viewport corner. visibility:hidden keeps
-   the layout box (and thus the anchor position) while painting nothing. */
+   NOTE: display:none zeroes the original ellipsis buttons' rects — LoiLo
+   anchors its ⋯ popover to the clicked button — but rail.js's
+   forwardEllipsis() pins the button (position:fixed) over the mirror
+   clone's rect before forwarding, so the popover still lands beside the
+   row. visibility:hidden here would instead keep the original's 7900px
+   layout box and push the mirror out of view. */
 html[data-m3e-rail="mirror"] body .roundListSectionGroup,
 html[data-m3e-rail="mirror"] body .courseListNavigationButtonGroup,
 html[data-m3e-rail="mirror"] body .newsButtonContainer {
-  visibility: hidden !important;
-}
-/* pointer-events off so the invisible originals can't be hit. */
-html[data-m3e-rail="mirror"] body .roundListSectionGroup *,
-html[data-m3e-rail="mirror"] body .courseListNavigationButtonGroup *,
-html[data-m3e-rail="mirror"] body .newsButtonContainer * {
-  pointer-events: none !important;
+  display: none !important;
 }
 
 /* Mirror geometry: keep the menu inside LoiLo's scroll container. */
