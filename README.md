@@ -289,6 +289,35 @@ content script の isolated world では `window.customElements` が **null** �
 フェーズで `stopPropagation()` を掛けて m3e-menu の外側クリック検知
 （document まで届くと mirror メニューが閉じる）を無効化している。
 
+### ノート画面のクローム（`src/note.js`）
+
+ノート（キャンバス）画面の外周は DOM なので M3E 化できる。対象は左レール
+（戻る / 6 ツール / 資料箱・提出・送る / ゴミ箱）、ヘッダーの締切チップと
+コース名、右下の保存インジケータ。カードそのものは canvas 描画なので触らない。
+
+ロイロはレールのアイコンを `<img src="…/7.13.0/svg/camera_margin_less.svg">`
+で描く。`<img>` は色を持てないので、`src/note.js` が Material Symbol の
+mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
+（クリック対象の `<button>` はそのまま。差し替えるのは中身だけ）。
+ファイル名 → 記号の対応は `ICON_BY_FILE`。
+
+幾何は `src/loilo.css` のセクション 19。ロイロの実装に合わせて潰したのは:
+
+- `.menu` / `.mstMenu` は白い板（`rgb(248,248,248)`）で、ラベルは
+  `rgb(89,87,87)` の固定色。そのままだと白アイコンが白地に乗って消えるので、
+  `surface-container` のトレイ + `corner-large` に塗り替えた。
+- `.desktopBackButton` も白地（`rgb(248,248,248)`）に淡い青の文字で、
+  同じく白地に白。`surface-container-high` + `on-surface` + 1px outline の
+  filled tonal ボタンにした。
+- `.submissionBoardTitle` は白い「紙」ラベルに赤文字。チップの中では
+  白地に白になるので、背景を透明にして on-surface に落とした。
+- `シンキングツール` は 8 文字で 70px のトレイに収まらない。ラベルを
+  折り返す（`word-break: break-all` + `line-height 13px`）代わりに、
+  その項目だけ縦に伸びる。
+
+アイコンは `npm run icons` で生成する（`scripts/gen-icons.mjs` の
+`SYMBOL_MAP` が `[data-icon]` 用のルールを吐く）。
+
 ## インストール
 
 ```
@@ -344,7 +373,15 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
   パッケージに差し替えて両方を再生成する。
 - ダークモードは、ロイロが `#fff` を直書きしている箇所を
   `src/loilo.css` のセクション 7 で個別に潰している。漏れがあればそこに追加する。
-- ノート内のカード（手書き・図形）は canvas/SVG 描画なので対象外。UI クロームのみ。
+- ノート内のカードは **canvas 描画**なので対象外。UI クロームのみ。
+  調査結果: canvas は 1 枚で、`CanvasRenderingContext2D` のメソッドを
+  `document_start` で包めば描画命令はすべて見える（`fillText` / `drawImage` /
+  `fill` など）。ただしカードの角丸は `roundRect` ではなく `arc` + `clip` の
+  パスで描かれており、形は差し替えられない。位置と種類は
+  `/api/notes/{id}` の ZIP（`body` の `data.frames[]`）から取れるので、
+  DOM オーバーレイで本物の M3E カードを置くことは可能だが、編集中の
+  キャレットとインクが canvas 側に描かれるため隠れてしまう。
+  調査用の `src/probe-canvas.js` は manifest からは外してある。
 - アイコンは未設定（Chrome の既定アイコン）。
 - FAB のサイズは `src/fab.css` でホストを明示的に 96×96 にしている。
   `@m3e/web` の FAB は高さだけ size クラス、幅はホスト依存なので、
@@ -366,6 +403,7 @@ src/
   tabs.js               上部タブバーの m3e-nav-bar mirror（MAIN world）
   account.js            右上アカウント mirror（MAIN world）
   panels.js             タブ中身（カード/リスト/提出物/タイムライン）の mirror（MAIN world）
+  note.js               ノート画面のレール/ヘッダー（isolated world）
   content.js            属性の切り替えと設定同期
   vendor/               m3e のバンドル（自動生成）
   popup.html/.css/.js   設定パネル

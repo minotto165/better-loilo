@@ -22,6 +22,7 @@ const MAP = {
   uiIcon_chevron_top: "keyboard_arrow_up",
   uiIcon_chevron_right: "chevron_right",
   uiIcon_chevron_left: "chevron_left",
+  uiIcon_chevron_left_nospace: "arrow_back",
   uiIcon_grid_3x3: "grid_view",
   uiIcon_list: "view_list",
   uiIcon_sort: "sort",
@@ -108,6 +109,22 @@ const PERSON_MAP = {
   timelineEntryDescIcon: "person",
 };
 
+// Free-standing icons that our own DOM injects (src/note.js). LoiLo paints
+// its rail with <img src="...svg">, which cannot take a colour, so the icon
+// is replaced by a span carrying currentColor + a mask.
+const SYMBOL_MAP = {
+  photo_camera: "photo_camera",
+  text_fields: "text_fields",
+  language: "language",
+  upload_file: "upload_file",
+  account_tree: "account_tree",
+  quiz: "quiz",
+  inventory_2: "inventory_2",
+  assignment_turned_in: "assignment_turned_in",
+  send: "send",
+  delete: "delete",
+};
+
 const svgCache = new Map();
 function loadSymbol(name) {
   if (svgCache.has(name)) return svgCache.get(name);
@@ -191,6 +208,20 @@ for (const [cls, symbol] of Object.entries(PERSON_MAP)) {
   mask-repeat: no-repeat !important;
   -webkit-mask-position: center !important;
   mask-position: center !important;
+}`,
+  );
+}
+
+for (const [name, symbol] of Object.entries(SYMBOL_MAP)) {
+  const uri = loadSymbol(symbol);
+  if (!uri) {
+    missing.push(`.loilo-m3e-ico[data-icon=${name}] -> ${symbol}`);
+    continue;
+  }
+  rules.push(
+    `html .loilo-m3e-ico[data-icon="${name}"] {
+  -webkit-mask-image: url("${uri}") !important;
+  mask-image: url("${uri}") !important;
 }`,
   );
 }

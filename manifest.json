@@ -24,7 +24,8 @@
         "src/fab.css"
       ],
       "js": [
-        "src/content.js"
+        "src/content.js",
+        "src/note.js"
       ],
       "run_at": "document_start",
       "all_frames": false
