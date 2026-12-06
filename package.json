@@ -13,6 +13,8 @@
   },
   "devDependencies": {
     "@material-symbols/svg-400": "^0.50.0",
+    "@material-symbols/svg-600": "^0.50.0",
+    "@material-symbols/svg-700": "^0.50.0",
     "@material/material-color-utilities": "^0.4.0",
     "esbuild": "^0.28.2"
   },

@@ -52,7 +52,7 @@
      `border-bottom: 0.5px`。消すのはこちら。
    - アイコンの白い丸は `.noteSearchIconWrap` の `background-color: #fff`。
      マスク化するときは一緒に消す。
-   - アイコンは Material Symbols Rounded **weight 500**
+   - アイコンは Material Symbols Rounded **weight 700**
      （`node_modules/@material-symbols/svg-500`、`npm run icons` で再生成）。
 
 4. **アイコン置換** — ロイロのアイコンは `<svg>` ではなく
@@ -345,8 +345,10 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 
 ### アイコンは全部 Material Symbols Rounded 500
 
-例外なしの一本化。生成元は `node_modules/@material-symbols/svg-500/rounded`
-（weight 500 の Rounded。400 は細すぎるので使わない）。
+例外なしの一本化。生成元は `node_modules/@material-symbols/svg-700/rounded`
+（weight 700 の Rounded。500 と 400 の差はほぼ見えず、24px では細く
+見えるので 700 を使う。`icons.generated.css` のマスクは SVG のパスを
+そのまま焼いているので、太さはこのフォルダを替えるだけで変わる）。
 
 - `scripts/gen-icons.mjs` の 4 つの表がすべてを決める:
   - `MAP` — ロイロの `.uiIcon_*`（マスク）→ 記号
