@@ -1992,3 +1992,76 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton[aria-p
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .drawButton {
   background-color: transparent !important;
 }
+
+/* ---------------------------------------------------------------------------
+   22. editor footer — page thumbnails as M3E tiles
+   LoiLo draws a 99x65 cell per page: a grey drop marker, a 79x60 canvas
+   snapshot and a blue progress sliver for the play position. The tiles become
+   64x48 M3E surfaces (radius 8, surface-container-highest, outline-variant
+   hairline) and the current page is marked with a 2px primary outline instead
+   of the little grey triangle.
+   --------------------------------------------------------------------------- */
+html[data-m3e-editor] .editorFooterInner,
+html[data-m3e-editor] .editorFooterLowerButtons {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-m3e-editor] .editorFooterThumbnailCell {
+  border: 0 !important;
+  background-color: transparent !important;
+}
+
+html[data-m3e-editor] .editorFooterThumbnailMarker {
+  display: none !important;
+}
+
+html[data-m3e-editor] .editorFooterThumbnailButton {
+  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+  corner-shape: superellipse(1) !important;
+  overflow: hidden !important;
+  background-color: var(--md-sys-color-surface-container-highest) !important;
+  outline: 1px solid var(--md-sys-color-outline-variant) !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  transition:
+    outline-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    background-color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+
+html[data-m3e-editor] .editorFooterThumbnailButton:hover {
+  outline-color: var(--md-sys-color-outline) !important;
+  background-color: var(--md-sys-color-surface-container-high) !important;
+}
+
+html[data-m3e-editor] .editorFooterThumbnailButton[aria-selected="true"] {
+  outline: 2px solid var(--md-sys-color-primary) !important;
+  outline-offset: 1px !important;
+}
+
+html[data-m3e-editor] .editorFooterThumbnailCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  background-color: transparent !important;
+}
+
+html[data-m3e-editor] .editorFooterThumbnailProgress {
+  left: 3px !important;
+  bottom: 3px !important;
+  height: 2px !important;
+  border-radius: 1px !important;
+  background-color: var(--md-sys-color-primary) !important;
+}
+
+html[data-m3e-editor] .editorFooterItem .uiButton {
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: transparent !important;
+  color: var(--md-sys-color-on-surface) !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+
+html[data-m3e-editor] .editorFooterItem .uiButton:hover {
+  background-color: color-mix(in oklab, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
