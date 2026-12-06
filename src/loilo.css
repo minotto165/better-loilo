@@ -1486,6 +1486,19 @@ html [data-m3e-note-rail] img.trashBoxImg,
 html [data-m3e-note-rail] .uploadStatusButtonArrow {
   display: none !important;
 }
+/* Every <img> we replaced (src/note.js sets data-m3e-icon on it). Scoped to
+   the attribute, not to the rail: the submission rows in the course list use
+   the same trick on a 40px illustration. */
+html img[data-m3e-icon] {
+  display: none !important;
+}
+/* ...and the glyph inherits the illustration's box. */
+html .submissionBoxIcon + .loilo-m3e-ico {
+  width: 32px;
+  height: 32px;
+  margin: 4px 0;
+}
+
 /* LoiLo wraps the upload glyph in a 50px box; the indicator needs a 32px
    zone so every rail item keeps the same 64px rhythm. */
 html [data-m3e-note-rail] .uploadStatusButtonIconWrapper {

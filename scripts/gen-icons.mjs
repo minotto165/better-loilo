@@ -156,6 +156,8 @@ const SYMBOL_MAP = {
   assignment_turned_in: "assignment_turned_in",
   send: "send",
   delete: "delete",
+  hourglass_top: "hourglass_top",
+  event_busy: "event_busy",
 };
 
 const svgCache = new Map();

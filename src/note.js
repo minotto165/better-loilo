@@ -34,6 +34,10 @@
     send_icon: "send",
     // trash (a 2x PNG, not an svg)
     Trash: "delete",
+    // submission rows in the course list (40px illustrations)
+    waiting_for_answers: "hourglass_top",
+    expired_task: "event_busy",
+    expired_task_legacy: "event_busy",
   };
 
   const BASE_ATTR = "m3eIcon";
@@ -93,10 +97,13 @@
   }
 
   function enhance() {
+    // The note screen's rail lives in `.menuWrapper`; the same file-name
+    // icons also appear on the submission rows of the course list, which is
+    // a different subtree. Sweep both (unknown files are ignored).
+    for (const img of document.querySelectorAll(".menuWrapper img, .courseListBody img")) swap(img);
+
     const scope = document.querySelector(".menuWrapper");
     if (!scope) return;
-
-    for (const img of scope.querySelectorAll("img")) swap(img);
 
     // Mark the rail once so CSS can target it without touching the editor,
     // which is a sibling scope that can be open at the same time.
