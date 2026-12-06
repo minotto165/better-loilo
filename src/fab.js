@@ -138,10 +138,10 @@
       ds.m3eMotion === "reduced" ? "standard" : "expressive",
     );
     theme.setAttribute("density", ds.m3eDensity === "compact" ? "-2" : "0");
-    // `variant="expressive"` per user request: the expressive seed rotates
-    // secondary toward a different hue and widens the palette contrast.
-    // (M3E's default variant is "tonal-spot", ThemeElement.ts:204.)
-    theme.setAttribute("variant", "expressive");
+    // No `variant`: M3E's default is "tonal-spot" (ThemeElement.ts:204),
+    // which matches the offline fallback in tokens.generated.css. The
+    // "expressive" variant rotates secondary to a green hue and would
+    // repaint the selected rail row away from LoiLo's blue brand.
   }
 
   function mount() {
