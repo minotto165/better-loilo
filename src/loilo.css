@@ -1516,8 +1516,18 @@ html:has([data-m3e-on-light="true"]) {
   --loilo-rail-ink: #1a1c1e;
 }
 html [data-m3e-note-rail] {
+  box-sizing: border-box;
+  top: 0 !important;
+  bottom: 0 !important;
   width: 96px !important;
-  color: var(--loilo-rail-ink, #e3e5f0) !important;
+  height: 100% !important;
+  /* m3e paints the rail on the app surface. Here the content behind it is
+     LoiLo's canvas, which keeps its own navy in every theme, so the rail
+     carries a surface of its own: chrome stays readable and separated. */
+  background-color: var(--md-sys-color-surface-container, #171a1f) !important;
+  /* one hairline so the panel reads as chrome over the canvas */
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant, #44474f);
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
 }
 html [data-m3e-note-rail] .menu,
 html [data-m3e-note-rail] .mstMenu {
@@ -1543,7 +1553,7 @@ html [data-m3e-note-rail] .menu::before {
   width: 64px;
   height: 1px;
   margin: 8px 0;
-  background-color: color-mix(in oklab, var(--loilo-rail-ink) 24%, transparent);
+  background-color: var(--md-sys-color-outline-variant, #44474f);
 }
 html [data-m3e-note-rail] .mstMenu::before {
   content: "";
@@ -1552,7 +1562,7 @@ html [data-m3e-note-rail] .mstMenu::before {
   width: 64px;
   height: 1px;
   margin: 8px 0;
-  background-color: color-mix(in oklab, var(--loilo-rail-ink) 24%, transparent);
+  background-color: var(--md-sys-color-outline-variant, #44474f);
 }
 
 /* --- rail items: 96×64, 56×32 indicator -------------------------------- */
@@ -1573,7 +1583,7 @@ html [data-m3e-note-rail] .uploadStatusButton {
   border-radius: 0 !important;
   background: none !important;
   background-color: transparent !important;
-  color: var(--loilo-rail-ink) !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
   box-shadow: none !important;
   overflow: visible !important;
   -webkit-tap-highlight-color: transparent;
@@ -1680,7 +1690,7 @@ html [data-m3e-note-rail] .desktopBackButton {
   border-radius: 0 !important;
   background: none !important;
   background-color: transparent !important;
-  color: var(--loilo-rail-ink) !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
   box-shadow: none !important;
   font-size: 12px !important;
   font-weight: 500 !important;
@@ -1722,7 +1732,7 @@ html [data-m3e-note-rail] .desktopTrashBox {
   justify-content: center;
   border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
   background-color: transparent !important;
-  color: var(--loilo-rail-ink) !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
   overflow: visible !important;
   transition: background-color var(--md-sys-motion-duration-short4, 200ms)
     var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
@@ -1790,6 +1800,7 @@ html .userProfileV2 .userProfileText {
   font-weight: 500 !important;
   line-height: 16px !important;
   letter-spacing: 0.5px !important;
+  /* the header sits on the canvas, not on the rail surface */
   color: var(--loilo-rail-ink) !important;
 }
 html .userProfileV2 .userProfileText + .userProfileText {
