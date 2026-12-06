@@ -1035,12 +1035,53 @@ html body #loilo-m3e-notes > m3e-list-item [slot="leading"] img {
   display: block !important;
 }
 
-/* --- submissions: panel section group → nav-menu mirror --- */
+/* --- submissions: panel section group → m3e-list mirror --- */
 html[data-m3e-panels~="subs"] body .coursePanel .navBody:not(.courseMenuBody) > .roundListSectionGroup {
   display: none !important;
 }
 html body #loilo-m3e-subs {
+  display: block !important;
+  box-sizing: border-box !important;
   max-width: 720px !important;
+  margin: 0 auto !important;
+  padding: 8px 12px 32px !important;
+}
+html body #loilo-m3e-subs > .loilo-m3e-subs-heading {
+  display: block !important;
+  /* Inset matches the list item's inline padding (16px), so the section label
+     sits on the same optical margin as the leading icons. */
+  padding: 16px 16px 4px !important;
+  color: var(--md-sys-color-on-surface-variant, inherit) !important;
+}
+html body #loilo-m3e-subs > .loilo-m3e-subs-heading:first-child {
+  padding-top: 8px !important;
+}
+html body #loilo-m3e-subs m3e-action-list {
+  display: block !important;
+  background-color: transparent !important;
+  overflow: visible !important;
+}
+/* The row's own base draws the hover/focus shape (ListItemElement.ts:231), so
+   the host must not clip it. */
+html body #loilo-m3e-subs m3e-list-action {
+  display: block !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+}
+html body #loilo-m3e-subs > .loilo-m3e-subs-heading[data-tone="alert"] {
+  color: var(--md-sys-color-error) !important;
+}
+/* State reads through the icon: the trailing chevron only says "opens". */
+html body #loilo-m3e-subs m3e-list-action .loilo-m3e-sub-icon[data-tone="ok"] {
+  color: var(--md-sys-color-primary) !important;
+}
+html body #loilo-m3e-subs m3e-list-action .loilo-m3e-sub-icon[data-tone="alert"] {
+  color: var(--md-sys-color-error) !important;
+}
+html body #loilo-m3e-subs m3e-list-action .loilo-m3e-sub-icon[data-tone="muted"] {
+  color: var(--md-sys-color-on-surface-variant) !important;
+}
+html body #loilo-m3e-subs m3e-list-action .loilo-m3e-sub-chevron {
+  color: var(--md-sys-color-on-surface-variant) !important;
 }
 /* --- timeline: CSS-only. The rows stay in the DOM and get the card look
    here; panels.js no longer builds a mirror for the timeline. Layout:

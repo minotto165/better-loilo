@@ -185,9 +185,14 @@ m3e コンポーネントで作り直す。rail と同じ「元は隠して新�
   日付 + more icon-button）、リスト → `<m3e-list-item>`
 - 共有ノート → 同上。空コースは `.createNoteGuidance` の代わりに
   `m3e-heading`（title.medium）+ `m3e-body`（medium）で案内文を出す
-- 提出物 → `<m3e-nav-menu>` + `m3e-nav-menu-item-group`（label slot に
-  `m3e-heading variant=label size=large`）。LoiLo 側が非表示のときは
-  mirror も display を同期
+- 提出物 → `<m3e-action-list>` + `<m3e-list-action>`（セクション見出しは
+  `m3e-heading variant=label size=large`）。leading に状態アイコン
+  （`task_alt` = primary / `assignment` = error / `assignment_late`
+  `assignment_return` `grading` = on-surface-variant）、supporting-text に期限、
+  trailing に `chevron_right`。mirror の表示判定は**自分のミラーではなく
+  親パネル**（`.navBody`）の可視性で行う — 元の `.roundListSectionGroup` は
+  この mirror があることを理由に隠しているので、自己参照にすると
+  常に非表示になってしまう
 - タイムライン → `<m3e-card>`（name + date ヘッダー、サムネ + 説明文、
   more ボタンは header に）
 
@@ -207,6 +212,19 @@ img は 1x1 の透過スタブのままになる。scroller は
    pump ループを防止
 3. それでも取れないエントリ（ロイロ側でサムネ未生成）は
    doc アイコンの 40px チップで代替表示する
+
+### リスト行は `m3e-list-action` を使う
+
+`m3e-list-item` に `interactive` のような属性は無い。行を押せるように
+する場合は `<m3e-action-list>` の中に `<m3e-list-action>` を置く。
+`ListActionElement.render()` が内部に `m3e-list-item-button` を作り、
+ripple / state layer / focus ring / 形状モーフ（非対話の
+`ListItemElement` は hover で `shape.corner.medium` 12px）を全部持つ。
+`m3e-action-list` の host は `overflow-y: auto` なので、行の hover 形状が
+切られないよう `overflow: visible` で上書きしている。
+
+見出しの inset は 16px（リスト項目の `padding-inline` と同じ）にしないと
+アイコンの光学マージンと揃わない。
 
 ### MAIN world が必要な理由
 

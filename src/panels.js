@@ -188,11 +188,23 @@ function buildNotes() {
   return true;
 }
 
-/** ---------- submissions: panel roundListSectionGroup → nav-menu ---------- */
+/** ---------- submissions: panel roundListSectionGroup → m3e-list ---------- */
 
 function subsRoot() {
   return document.querySelector(".coursePanel .navBody:not(.courseMenuBody) .roundListSectionGroup");
 }
+
+// LoiLo signals the state of a submission with a pictogram baked into an
+// <img> (waiting_for_answers.svg / expired_task.svg) plus a badge overlay.
+// Material Symbols says the same thing in one glyph, so the state drives both
+// the icon and its colour.
+const SUB_STATE = {
+  submitted: { icon: "task_alt", tone: "ok" },
+  notSubmitted: { icon: "assignment", tone: "alert" },
+  expired: { icon: "assignment_late", tone: "muted" },
+  returned: { icon: "assignment_return", tone: "muted" },
+  evaluated: { icon: "grading", tone: "ok" },
+};
 
 function subsSignature() {
   const root = subsRoot();
@@ -204,13 +216,58 @@ function subsSignature() {
       .map((r) => {
         const status = r.querySelector(".submissionStatusBadge");
         return (
-          (r.querySelector(".roundListItemBody, .ellipsesButtonText")?.textContent ?? r.textContent).trim().slice(0, 60) +
+          (r.querySelector(".roundListItemBody > .ellipsisText")?.textContent ?? r.textContent).trim().slice(0, 60) +
           "\u0002" +
-          (status ? status.textContent.trim() : "-")
+          (status ? status.getAttribute("data-status") || status.textContent.trim() : "-")
         );
       })
       .join("\u001f")
   );
+}
+
+function buildSubRow(row) {
+  // `m3e-list-action` (not `m3e-list-item`) is M3E's actionable row: it hosts
+  // m3e-list-item-button, so we inherit the ripple, the state layer, the focus
+  // ring, and the shape morph none → 12px on hover (ListItemElement.ts:231).
+  const item = document.createElement("m3e-list-action");
+  item.__fwd = row;
+
+  const badge = row.querySelector(".submissionStatusBadge");
+  const state = SUB_STATE[badge?.getAttribute("data-status")] || { icon: "assignment", tone: "muted" };
+  const icon = document.createElement("m3e-icon");
+  icon.setAttribute("slot", "leading");
+  icon.setAttribute("name", state.icon);
+  icon.setAttribute("variant", "rounded");
+  icon.className = "loilo-m3e-sub-icon";
+  icon.dataset.tone = state.tone;
+  item.append(icon);
+
+  // The row body holds the title and the due-date wrapper:
+  //   .roundListItemBody > .ellipsisText            ← title
+  //   .roundListItemBody > .submissionStatusText > .ellipsisText ← due
+  // Taking the body's textContent would fold both into the label.
+  const body = row.querySelector(".roundListItemBody");
+  const title = document.createElement("span");
+  title.textContent = (body?.querySelector(":scope > .ellipsisText")?.textContent ?? body?.textContent ?? row.textContent ?? "").trim();
+  item.append(title);
+
+  const due = (row.querySelector(".submissionStatusText")?.textContent ?? "").trim();
+  if (due) {
+    const sub = document.createElement("span");
+    sub.setAttribute("slot", "supporting-text");
+    sub.textContent = due;
+    item.append(sub);
+  }
+
+  const chevron = document.createElement("m3e-icon");
+  chevron.setAttribute("slot", "trailing");
+  chevron.setAttribute("name", "chevron_right");
+  chevron.setAttribute("variant", "rounded");
+  chevron.className = "loilo-m3e-sub-chevron";
+  item.append(chevron);
+
+  item.addEventListener("click", (e) => forward(row, e));
+  return item;
 }
 
 function buildSubs() {
@@ -220,37 +277,29 @@ function buildSubs() {
     setMirrorAttr("subs", false);
     return false;
   }
-  const menu = document.createElement("m3e-nav-menu");
-  menu.id = SUBS_ID;
+  const wrap = document.createElement("div");
+  wrap.id = SUBS_ID;
   for (const section of root.querySelectorAll(":scope > .roundListSection")) {
     const label = (section.querySelector(".roundListSectionHeader")?.textContent ?? "").trim();
-    const group = document.createElement("m3e-nav-menu-item-group");
-    const head = document.createElement("m3e-heading");
-    head.setAttribute("variant", "label");
-    head.setAttribute("size", "large");
-    head.setAttribute("slot", "label");
-    head.textContent = label;
-    group.append(head);
-    for (const row of section.querySelectorAll(".roundListItem")) {
-      const item = document.createElement("m3e-nav-menu-item");
-      item.__fwd = row.querySelector(".uiButton") || row;
-      item.dataset.fwd = "";
-      const span = document.createElement("span");
-      span.setAttribute("slot", "label");
-      span.textContent = (row.querySelector(".roundListItemBody, .ellipsesButtonText")?.textContent ?? row.textContent).trim();
-      item.append(span);
-      const status = row.querySelector(".submissionStatusBadge");
-      if (status) {
-        const clone = status.cloneNode(true);
-        clone.setAttribute("slot", "badge");
-        item.append(clone);
+    if (label) {
+      const head = document.createElement("m3e-heading");
+      head.setAttribute("variant", "label");
+      head.setAttribute("size", "large");
+      head.className = "loilo-m3e-subs-heading";
+      // LoiLo marks the live section with an inline red (`color: rgb(255,29,29)`).
+      // Carry that signal over as the theme's error role instead of dropping it.
+      if (section.querySelector(".roundListSectionHeader")?.getAttribute("style")?.includes("color")) {
+        head.dataset.tone = "alert";
       }
-      group.append(item);
-      item.addEventListener("click", (e) => forward(item.__fwd, e));
+      head.textContent = label;
+      wrap.append(head);
     }
-    menu.append(group);
+    const list = document.createElement("m3e-action-list");
+    list.className = "loilo-m3e-subs-list";
+    for (const row of section.querySelectorAll(".roundListItem")) list.append(buildSubRow(row));
+    wrap.append(list);
   }
-  root.parentElement.appendChild(menu);
+  root.parentElement.appendChild(wrap);
   setMirrorAttr("subs", true);
   return true;
 }
@@ -401,13 +450,15 @@ function reconcile() {
       }
     }
   } catch {}
-  // LoiLo controls panel visibility itself (React toggles the group's
-  // computed display for empty or inactive states); the mirror must follow
-  // whatever is actually shown, not just what exists in the DOM.
+  // LoiLo mounts the panel's whole .navBody only while the tab is selected,
+  // so read visibility off the panel container, never off the group: the
+  // group is display:none precisely because this mirror exists, and testing
+  // it made the mirror hide itself (empty submissions panel).
   const subs = document.getElementById(SUBS_ID);
   const root = subsRoot();
   if (subs && root) {
-    const shown = getComputedStyle(root).display !== "none" && root.getBoundingClientRect().height > 0;
+    const panel = root.parentElement;
+    const shown = getComputedStyle(panel).display !== "none" && panel.getBoundingClientRect().height > 0;
     subs.style.display = shown ? "" : "none";
   }
 }
