@@ -350,7 +350,7 @@ DOM なので M3E コンポーネントに置き換えられる。
 
 | ロイロ | M3E | 根拠 |
 | --- | --- | --- |
-| 中央のツール列（46–50px の白いピル） | `m3e-toolbar variant="vibrant" shape="rounded" elevated` | ツール列は M3E の toolbar そのもの（64px、`--m3e-toolbar-size`） |
+| 中央のツール列（46–50px の白いピル） | `m3e-button-group variant="connected" size="medium"` | ツールは「1つ選ぶ」兄弟なので、M3E の connected button group（2px の継ぎ目・内側 8px・両端はピル）が意味的に合う |
 | 指 / レーザー / 手書き | `m3e-icon-button toggle` + `selected` | 押下状態を持つので toggle が適切 |
 | 戻る / カードを追加 | `m3e-icon-button`（tonal / filled） | ナビゲーションと主要操作 |
 | 送る | `m3e-button variant="filled"` | 画面の主アクション |
@@ -379,6 +379,15 @@ DOM なので M3E コンポーネントに置き換えられる。
   （`data-m3e-editor-tools`）だけ中の `.editorDrawTools` を可視に戻す。
 - ペン列の折りたたみは**属性が変わらない**（幅だけ）ので、
   MutationObserver では拾えない。編集中は 300ms のポーリングを併用する。
+- `m3e-button-group` の `medium` 以上の標準バリアントには上流のセレクタ誤りが
+  ある（`:host(...).base` と書くべきところが `:host(...) .base` になっていて、
+  ボタン間の `column-gap` が一切効かない）。`connected` の gap ルールは正しく
+  書かれているので、こちらは 2px の継ぎ目がそのまま出る。
+- `connected` でも、**選択中**のボタンだけ内側の角が 8px にならず、ピルに
+  戻ってしまう（選択時の radius ルールが `var(--_button-shape, shapeRound)`
+  を読んでいて、グループが配る `--_button-rounded-*-shape` を見ていない）。
+  `--m3e-icon-button-{start,end}-{start,end}-shape` を自前で置いて 4 隅を
+  明示し、継ぎ目を保っている。
 
 フッターのページ帯はロイロの `cell` と `button` の寸法をそのまま使い（独自に
 縮めるとロイロが持つ帯の幅計算とずれて中央から外れる）、角丸 8px・

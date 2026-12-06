@@ -100,6 +100,7 @@
   function iconButton(name, label, opts = {}) {
     const btn = document.createElement("m3e-icon-button");
     btn.setAttribute("variant", opts.variant || "standard");
+    if (opts.size) btn.setAttribute("size", opts.size);
     btn.setAttribute("aria-label", label);
     if (opts.toggle) btn.setAttribute("toggle", "");
     const icon = document.createElement("m3e-icon");
@@ -128,16 +129,18 @@
     if (backBtn) backBtn.addEventListener("click", (e) => forward(back, e));
     if (addBtn) addBtn.addEventListener("click", (e) => forward(add, e));
 
-    /* centre: the tool cluster */
-    const toolbar = document.createElement("m3e-toolbar");
-    toolbar.setAttribute("variant", "vibrant");
-    toolbar.setAttribute("shape", "rounded");
-    toolbar.setAttribute("elevated", "");
+    /* centre: the tool cluster as a connected button group. The tools are
+       siblings that belong together (pick a tool), which is exactly what an
+       M3E connected button group expresses: 2px seams, 8px inner corners and
+       pill ends, so the row reads as one control rather than seven pills. */
+    const toolbar = document.createElement("m3e-button-group");
+    toolbar.setAttribute("variant", "connected");
+    toolbar.setAttribute("size", "medium");
     const wired = [];
     for (const tool of TOOLS) {
       const original = buttonFor(scope, tool);
       if (!original) continue;
-      const btn = iconButton(tool.icon, tool.label, { toggle: tool.toggle });
+      const btn = iconButton(tool.icon, tool.label, { toggle: tool.toggle, size: "medium", variant: "tonal" });
       btn.__fwd = original;
       btn.__tool = tool;
       btn.addEventListener("click", (e) => {
