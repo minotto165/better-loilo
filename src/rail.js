@@ -294,12 +294,17 @@ function build() {
       if (item.hasAttribute("selected")) anySelected = true;
 
       // The "…" button of the row mirrors into the badge slot too, so it stays
-      // reachable; clicks go back to the original hit area.
+      // reachable. LoiLo's click handler lives on the inner .uiButton, not the
+      // hit area, so the forward targets that inner button.
       const more = note.querySelector(".ellipsesButtonHitArea");
       if (more) {
         const clone = more.cloneNode(true);
         clone.setAttribute("slot", "badge");
-        clone.addEventListener("click", (e) => forward(more, e), true);
+        clone.addEventListener(
+          "click",
+          (e) => forward(more.querySelector(".uiButton") || more, e),
+          true,
+        );
         item.append(clone);
       }
     }
@@ -320,6 +325,11 @@ function build() {
   menu.addEventListener(
     "click",
     (e) => {
+      // The row's "…" button has its own listener on the clone (see below);
+      // without this guard the menu-level handler would run first (capture
+      // order: menu → item → clone) and forward the ROW click, navigating
+      // instead of opening the row's menu.
+      if (e.composedPath().some((n) => n.classList?.contains("ellipsesButtonHitArea"))) return;
       const item = e.composedPath().find((n) => n.tagName === "M3E-NAV-MENU-ITEM");
       if (!item) return;
       if (item.querySelector(":scope > m3e-nav-menu-item")) return; // parent: m3e toggles
