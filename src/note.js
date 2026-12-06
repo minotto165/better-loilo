@@ -61,6 +61,37 @@
     img.parentElement?.insertBefore(span, img.nextSibling);
   }
 
+  /**
+   * LoiLo paints the canvas with its own dark navy (`--desktopBackColor`)
+   * in every app theme, and the rail sits straight on top of it. Following
+   * the theme here would put light-theme ink on a dark canvas, so read the
+   * canvas colour and pick the neutral pair that stays legible.
+   * @param {HTMLElement} scope
+   */
+  function syncContrast(scope) {
+    const raw =
+      getComputedStyle(document.documentElement).getPropertyValue("--desktopBackColor").trim() ||
+      getComputedStyle(document.body).backgroundColor;
+
+    // --desktopBackColor is a color-mix(); paint it once to get real bytes.
+    const probe = document.createElement("canvas");
+    probe.width = probe.height = 1;
+    const ctx = probe.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = raw;
+    if (ctx.fillStyle === "#ffffff" && raw.toLowerCase() !== "#ffffff" && !/^white$/i.test(raw)) return;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+
+    const lin = (c) => {
+      const v = c / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    scope.dataset.m3eOnLight = lum > 0.45 ? "true" : "false";
+  }
+
   function enhance() {
     const scope = document.querySelector(".menuWrapper");
     if (!scope) return;
@@ -70,6 +101,7 @@
     // Mark the rail once so CSS can target it without touching the editor,
     // which is a sibling scope that can be open at the same time.
     scope.dataset.m3eNoteRail = "";
+    syncContrast(scope);
   }
 
   let scheduled = false;

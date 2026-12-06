@@ -301,19 +301,44 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 （クリック対象の `<button>` はそのまま。差し替えるのは中身だけ）。
 ファイル名 → 記号の対応は `ICON_BY_FILE`。
 
-幾何は `src/loilo.css` のセクション 19。ロイロの実装に合わせて潰したのは:
+寸法は m3e の nav-rail 実装（`NavRailElement` / `NavItemElement` の compact
+モード）から取っている。目分量は入れない。
+
+| 項目 | 値 | 出典 |
+| --- | --- | --- |
+| レール幅 / 項目幅 | 96px | `--m3e-nav-rail-compact-width` |
+| アクティブインジケータ | 56×32、`left: calc(50% - 28px)` | nav rail item |
+| アイコン | 24px（インジケータの中央） | `--m3e-nav-rail-item-icon-size` |
+| アイコン → ラベル | 4px | `space50` |
+| 項目の上下パディング | 6px | `space75` |
+| ラベル | label.medium 12px/500/16px/0.5px、2 行まで | typescale |
+| グループ区切り | 64×1px、上下 8px | `m3e-divider` |
+| 締切チップ | 高さ 32px / 角丸 8px / label.large | `m3e-chip` |
+| ゴミ箱・保存ピル | 48px のアイコンボタン / 24px のピル | `m3e-icon-button` / label |
+
+ロイロの実装に合わせて潰した点:
 
 - `.menu` / `.mstMenu` は白い板（`rgb(248,248,248)`）で、ラベルは
   `rgb(89,87,87)` の固定色。そのままだと白アイコンが白地に乗って消えるので、
-  `surface-container` のトレイ + `corner-large` に塗り替えた。
-- `.desktopBackButton` も白地（`rgb(248,248,248)`）に淡い青の文字で、
-  同じく白地に白。`surface-container-high` + `on-surface` + 1px outline の
-  filled tonal ボタンにした。
-- `.submissionBoardTitle` は白い「紙」ラベルに赤文字。チップの中では
-  白地に白になるので、背景を透明にして on-surface に落とした。
-- `シンキングツール` は 8 文字で 70px のトレイに収まらない。ラベルを
-  折り返す（`word-break: break-all` + `line-height 13px`）代わりに、
-  その項目だけ縦に伸びる。
+  板を消して（`background: transparent`）キャンバスの上に直接置いた。
+- `.menuTitle` には `transform: scale(0.9)` が入っていて、長いラベルだけ
+  10.8px に縮んでいた。M3E は label.medium を保つので `transform: none`。
+- `シンキングツール` は 12px × 8 文字 + tracking 0.5px = 99.6px で 96px の
+  レールに入らず、`シンキングツー / ル` と切れる。0.5px の tracking は
+  ラテン文字向けの値なので、`html:lang(ja)` のときだけ 0 にして 1 行に
+  収めた（95.6px）。
+- `.uploadStatusButtonIconWrapper` は 50px 角の箱で、アイコンを差し替えても
+  行の高さが 68px に膨らむ。32px に固定して 64px のリズムを揃えた。
+- `.desktopTrashBox` は 77px のイラスト + `position: fixed` の `left`/`top`
+  （ロイロが直接指定）。寸法だけ 48px のアイコンボタンにして、位置は
+  ロイロに任せる。保存ピルは `right: 68px / bottom: 27px` でゴミ箱の左に
+  並べた。
+- レールとヘッダーは**キャンバスの上に直接**描く。キャンバスは
+  `--desktopBackColor`（ロイロ固定の濃紺）で、ライトテーマでも暗いまま。
+  テーマ色をそのまま使うとライトテーマで濃紺に濃い文字が乗って読めないので、
+  `src/note.js` が `--desktopBackColor` を 1×1 canvas に塗って輝度を測り、
+  `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
+  チップと保存ピルは自前の面を持つのでテーマ色のまま。
 
 アイコンは `npm run icons` で生成する（`scripts/gen-icons.mjs` の
 `SYMBOL_MAP` が `[data-icon]` 用のルールを吐く）。
