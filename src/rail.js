@@ -84,62 +84,203 @@ function forward(original, event) {
 }
 
 /**
- * Forward a click on a row's "…" button. LoiLo anchors the popover to the
- * clicked (original, rail-hidden) button's rect — with the rail hidden the
- * rect is the ORIGINAL layout position, which can be far from where the
- * mirror row sits (different scroll, margins, nesting). Before forwarding,
- * pin the original button (position:fixed) exactly over the mirror clone's
- * rect so the popover lands next to the row the user clicked; clear the pin
- * when the popover goes away.
- */
-/**
- * Forward a click on a row's "…" button, and park the popover it opens under
- * the pill that was clicked.
+ * The course period, shown as an <m3e-rich-tooltip>.
  *
- * LoiLo anchors its ⋯ popovers to CACHED bounds from its own scroll store,
- * which are zero while the original rail is hidden — the surface would spawn
- * at the portal corner. Publishing the pill position as --pop-x/--pop-y lets
- * §17 pin the wrapper under the pill instead; the vars are dropped once the
- * popover chain (including follow-ups such as 開講期間 → the dates popover)
- * has closed again.
+ * LoiLo's ⋯ opens a popover whose only content is 開講期間 + the start and end
+ * dates. That is read-only information, which M3E models as a rich tooltip, not
+ * a menu — so the surface is replaced by one.
  *
- * The surface itself is NOT mirrored into an <m3e-menu>: hiding LoiLo's
- * element while a mirror stood in for it flashed the raw popover on close
- * (LoiLo's React state outlives the mirror, and it only dismisses on a real
- * outside pointer). §15 themes the real element as an M3E menu instead, so
- * open, close, Escape and toggle-after-Escape all stay LoiLo's own.
+ * The data only exists inside LoiLo's own popover, so the click is forwarded
+ * once, the surface is held unpainted (§15 `html[data-m3e-pop-mirror]`), its
+ * text is read, and the surface is dismissed again BEFORE the tooltip appears.
+ * Dismissing matters: LoiLo's React state outlives any mirror, so leaving the
+ * surface open behind a stand-in is what used to flash the raw popover on
+ * close. LoiLo only dismisses on a real outside pointer, but a composed pointer
+ * sequence on its focus-scope backdrop walks the same DOM path, which closes it
+ * for real — nothing stale is left behind.
+ *
+ * The result is cached per course, so only the first open pays the round trip.
  */
-function forwardEllipsis(hitArea, anchor, event) {
-  const original = hitArea.querySelector(".uiButton") || hitArea;
-  const ds = document.documentElement.dataset;
-  const rect = anchor.getBoundingClientRect();
-  ds.m3ePopX = String(Math.round(rect.left + rect.width / 2)) + "px";
-  ds.m3ePopY = String(Math.round(rect.top + rect.height)) + "px";
-  const root = document.documentElement.style;
-  root.setProperty("--pop-x", ds.m3ePopX);
-  root.setProperty("--pop-y", ds.m3ePopY);
-  forward(original, event);
-  // Keep the vars while any popover is on screen (React commits the first
-  // one a few frames late, so give it a grace period before watching).
-  let quiet = 0;
-  const settle = () => {
-    const anyOpen = [...document.querySelectorAll(".uiPopoverWrapper")].some(
-      (w) => w.getBoundingClientRect().width > 0,
-    );
-    if (anyOpen) {
-      quiet = 0;
-      setTimeout(settle, 200);
-    } else if (++quiet < 3) {
-      setTimeout(settle, 200);
-    } else {
-      delete ds.m3ePopX;
-      delete ds.m3ePopY;
-      root.removeProperty("--pop-x");
-      root.removeProperty("--pop-y");
-    }
-  };
-  setTimeout(settle, 400);
+const PERIOD_TIP_ID = "loilo-m3e-periodtip";
+const PERIOD_ANCHOR_ID = "loilo-m3e-tipanchor";
+const periodCache = new Map();
+
+/** Resolve after `ms`. */
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The LoiLo popover wrapper that is currently painted, if any. */
+function openPopover() {
+  return [...document.querySelectorAll(".uiPopoverWrapper")].find(
+    (w) => w.getBoundingClientRect().width > 0,
+  );
 }
+
+/** Resolve true once `test()` holds, false after `ms`. */
+async function waitFor(test, ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (test()) return true;
+    await delay(40);
+  }
+  return test();
+}
+
+/**
+ * Close LoiLo's open popover by replaying the outside-click sequence on its
+ * focus-scope backdrop. Synthetic clicks are ignored by the trigger itself, but
+ * the backdrop listens on the plain DOM path, so this is a real dismissal and
+ * LoiLo's state is released.
+ */
+async function dismissPopover() {
+  const wrapper = openPopover();
+  if (!wrapper) return;
+  const target =
+    wrapper.closest(".focusScope") ||
+    document.elementFromPoint(window.innerWidth - 8, window.innerHeight - 8) ||
+    document.body;
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    pointerId: 1,
+    isPrimary: true,
+    button: 0,
+    clientX: window.innerWidth - 8,
+    clientY: window.innerHeight - 8,
+  };
+  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
+    target.dispatchEvent(new PointerEvent(type, { ...init, buttons: type === "pointerdown" ? 1 : 0 }));
+    await delay(40);
+  }
+  await waitFor(() => !openPopover(), 600);
+}
+
+/** Create (or reuse) the tooltip and its anchor, then show `data`. */
+async function showPeriodTip(pill, data) {
+  let tip = document.getElementById(PERIOD_TIP_ID);
+  if (!tip) {
+    tip = document.createElement("m3e-rich-tooltip");
+    tip.id = PERIOD_TIP_ID;
+    tip.setAttribute("position", "below-before");
+    tip.setAttribute("for", PERIOD_ANCHOR_ID);
+  }
+
+  const subhead = document.createElement("span");
+  subhead.setAttribute("slot", "subhead");
+  subhead.textContent = data.title || "開講期間";
+  const support = document.createElement("div");
+  for (const line of data.lines) {
+    const row = document.createElement("div");
+    row.textContent = line;
+    support.append(row);
+  }
+  tip.replaceChildren(subhead, support);
+
+  // `for` needs a control in the document. A zero-interaction marker placed
+  // over the pill keeps the tooltip anchored there without attaching hover or
+  // click behaviour to the pill itself.
+  let anchor = document.getElementById(PERIOD_ANCHOR_ID);
+  if (!anchor) {
+    anchor = document.createElement("div");
+    anchor.id = PERIOD_ANCHOR_ID;
+    anchor.setAttribute("aria-hidden", "true");
+    anchor.style.cssText =
+      "position:fixed;pointer-events:none;opacity:0;width:1px;height:1px";
+  }
+  const r = pill.getBoundingClientRect();
+  anchor.style.left = `${Math.round(r.left)}px`;
+  anchor.style.top = `${Math.round(r.top + r.height)}px`;
+  document.body.append(anchor, tip);
+  // The popover lives in the element's shadow root: wait for Lit's first
+  // render before opening it, or `show()` dereferences an undefined base.
+  await tip.updateComplete;
+  tip.show();
+}
+
+/** Open LoiLo's popover out of sight, read it, close it again. */
+async function readPeriod(pill, hitArea, key) {
+  const ds = document.documentElement.dataset;
+  ds.m3ePopMirror = "";
+  const trigger = hitArea.querySelector(".uiButton") || hitArea;
+  let data = null;
+  // One retry: React occasionally commits the surface a couple of frames late.
+  for (let attempt = 0; attempt < 2 && !data; attempt++) {
+    trigger.click();
+    await waitFor(() => {
+      const item = document.querySelector(".coursePeriodPopoverItem");
+      return !!item && item.textContent.trim().length > 1;
+    }, 700);
+    const item = document.querySelector(".coursePeriodPopoverItem");
+    if (item) {
+      data = {
+        title: (item.querySelector(".coursePeriodPopoverItemTitle") || {}).textContent?.trim() || "",
+        lines: [...item.querySelectorAll(".coursePeriodPopoverItemContent")]
+          .map((n) => n.textContent.trim())
+          .filter(Boolean),
+      };
+      if (!data.lines.length) data = null;
+    }
+    await dismissPopover();
+    if (!data) await delay(120);
+  }
+  delete ds.m3ePopMirror;
+  if (!data) return;
+  if (key) periodCache.set(key, data);
+  await showPeriodTip(pill, data);
+}
+
+/** Handle a click on a row's "…" pill: toggle, or read then present. */
+function onEllipsis(pill, hitArea, event) {
+  event.preventDefault();
+  event.stopPropagation();
+  const tip = periodTipOpen();
+  if (tip) {
+    tip.hide();
+    return;
+  }
+  const key = pill.dataset.m3ePeriodKey || "";
+  const cached = key && periodCache.get(key);
+  if (cached) {
+    void showPeriodTip(pill, cached);
+    return;
+  }
+  void readPeriod(pill, hitArea, key);
+}
+
+// Dismissal. The tooltip is our only owner here — LoiLo's popover was already
+// closed for real before the tooltip appeared — so these are the whole story.
+// A click on the pill is left alone so onEllipsis() can toggle; Escape closes,
+// which LoiLo's own popover never did.
+const periodTipOpen = () => {
+  const tip = document.getElementById(PERIOD_TIP_ID);
+  return tip && tip.isOpen ? tip : null;
+};
+
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    const tip = periodTipOpen();
+    if (!tip) return;
+    const path = event.composedPath();
+    if (path.includes(tip)) return;
+    if (path.some((n) => n && n.classList && n.classList.contains("loilo-m3e-ellipsis"))) return;
+    tip.hide();
+  },
+  true,
+);
+
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key !== "Escape" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+    const tip = periodTipOpen();
+    if (!tip) return;
+    event.preventDefault();
+    event.stopPropagation();
+    tip.hide();
+  },
+  true,
+);
 
 /**
  * Hold `scroller` at its current position for ~1.6 s after a forwarded
@@ -353,17 +494,19 @@ function build() {
 
       // The row's ellipsis mirrors as a Material Symbols icon in a 32px pill
       // (m3e-menu-item badge slot). LoiLo's click handler lives on the inner
-      // .uiButton, so the forward targets that button.
+      // .uiButton; the click is only forwarded to read the course period, which
+      // is then presented as an <m3e-rich-tooltip> (see onEllipsis).
       const more = note.querySelector(".ellipsesButtonHitArea");
       if (more) {
         const pill = document.createElement("span");
         pill.className = "loilo-m3e-ellipsis";
         pill.setAttribute("slot", "badge");
+        pill.dataset.m3ePeriodKey = note.getAttribute("aria-label") || "";
         const ic = document.createElement("m3e-icon");
         ic.setAttribute("name", "more_horiz");
         ic.setAttribute("variant", "rounded");
         pill.append(ic);
-        pill.addEventListener("click", (e) => forwardEllipsis(more, pill, e), true);
+        pill.addEventListener("click", (e) => onEllipsis(pill, more, e), true);
         item.append(pill);
       }
     }

@@ -110,21 +110,28 @@
    失敗時は `data-m3e-rail` に原因を記録し、ロイロ本来のレールに
    フォールバックする。
 
-   ### 「…」のポップオーバーは mirror しない
+   ### 「…」は rich tooltip で開講期間を出す
 
-   レールの「…」が開くのは `coursePeriodPopoverItem`（開講期間）で、
-   これはロイロの `/.uiPopover` そのもの。かつてはこれを隠して
-   `<m3e-menu>` に差し替えていたが、閉じた瞬間に素の吹き出しが
-   1 フレーム見えた。原因はロイロの React state が mirror より長生きし、
-   実ポインタの外側クリックでしか閉じないこと。
-   いまは実体を隠さず、`§15` の CSS で m3e-menu の実測値
-   （container = surface-container / 16px 角丸 / 4px padding /
-   elevation level3 / 最大 280px、item = 44px・12px padding・
-   label.large・角丸 4px＋端だけ 12px）に合わせて塗る。
-   開閉・Escape・再オープンの状態はすべてロイロ自身が持つので、
-   flash も state のずれも構造的に起きない。
-   `forwardEllipsis()` は転送前に `--pop-x` / `--pop-y` を出して
-   実測アンカー位置に置くだけで、ポップオーバーが閉じたら vars を捨てる。
+   レールの「…」が開く `coursePeriodPopoverItem` は「開講期間」と開始・終了
+   日だけで、読み取り専用の情報。M3E ではこれは rich tooltip であって
+   メニューではないので、`<m3e-rich-tooltip>` で出す。
+
+   データはロイロのポップオーバーの中にしか無い。そこでクリックを一度だけ
+   転送し、実体は `html[data-m3e-pop-mirror]` で**一度も描画させずに**中身を
+   読み、読み終えたら本物の外側クリックと同じ合成ポインタ列を focusScope の
+   背景に送って**本当に閉じる**。閉じ切ってから可視の tooltip を出すので、
+   素の吹き出しが 1 フレームも見えない（75 フレーム走査で opacity 0）。
+   LoiLo の React state も残らないため、次のクリックが幽霊をトグルする罠も
+   無い。合成クリックでトリガーを叩いてもトグルしないのはロイロ側の仕様で、
+   外側クリックの経路だけが dismiss を通る。
+
+   読み取った内容はコース単位でキャッシュするので、2 回目以降は往復しない。
+   開閉は tooltip 側が持つ: ピルの再クリックでトグル、外側クリックで閉じる、
+   Escape でも閉じる（ロイロ本来のポップオーバーは Escape を拾わない）。
+
+   アンカーにはピルの矩形に重ねた不可視のマーカー（`#loilo-m3e-tipanchor`）を
+   使い、`for` でそこに繋ぐ。ピル自身を `for` にすると、ホバーで空の tooltip が
+   開いてしまうため。
 
    `<m3e-theme>` には `variant` を設定しない。m3e の既定は `tonal-spot`
    （`ThemeElement.ts:204`）で、これがフォールバック CSS とも一致する。

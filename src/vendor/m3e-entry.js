@@ -47,6 +47,8 @@ import "./icons-register.js";
 // @m3e/icons/rounded/notifications
 // Account mirror (src/account.js): user button + profile menu.
 import "@m3e/web/menu";
+// Rail row "…": the course period popover renders as an m3e rich tooltip.
+import "@m3e/web/tooltip";
 // Top bar mirror (src/tabs.js): nav bar (compact mode) + submission badge.
 import "@m3e/web/nav-bar";
 import "@m3e/web/badge";

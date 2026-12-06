@@ -1309,22 +1309,18 @@ html[data-m3e-accent] body .uiPopoverTriInner {
   border-right-color: transparent !important;
 }
 
-/* ---------- 17. Rail ellipsis popover anchoring (src/rail.js) ----------
-   LoiLo anchors its ⋯ popovers to CACHED bounds from its own scroll store;
-   with the original rail hidden those bounds are zero and the surface spawns
-   at the portal corner. forwardEllipsis publishes the clicked pill's position
-   as --pop-x/--pop-y, and every fixed-position wrapper is pulled under the
-   pill while the vars are set (they are dropped once the chain closes).
-   The popover is 272px wide, so left centers it on the anchor. */
-html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position: fixed"],
-html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position:fixed"] {
-  left: calc(var(--pop-x, 0px) - 136px) !important;
-  top: calc(var(--pop-y, 0px) + 6px) !important;
+/* ---------- 17. Rail ellipsis → m3e rich tooltip (src/rail.js) ----------
+   The course period only exists inside LoiLo's own ⋯ popover, so readPeriod()
+   forwards the click, holds the surface unpainted while it reads the text, and
+   dismisses it again before the <m3e-rich-tooltip> appears. Keeping the surface
+   invisible for that read is what prevents a one-frame flash of the raw
+   popover; dismissing it for real means no React state is left open behind a
+   stand-in (which is what used to make a later click toggle a ghost). */
+html[data-m3e-pop-mirror] body .uiPopoverWrapper {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
-html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position: fixed"] .uiPopoverTriInner,
-html[data-m3e-pop-x] body .uiPopoverWrapper[style*="position:fixed"] .uiPopoverTriInner {
-  left: calc(50% - 4px) !important;
-}
+
 /* The mirror pill for a row's ⋯ (Material Symbols, 24px in a 32px hit
    area — m3e-menu-item badge slot, colored on-surface-variant like the
    label). Hover state layer follows .ellipsesButtonHitArea conventions. */
