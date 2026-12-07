@@ -145,6 +145,7 @@
        M3E connected button group expresses: 2px seams, 8px inner corners and
        pill ends, so the row reads as one control rather than seven pills. */
     const toolbar = document.createElement("m3e-button-group");
+    toolbar.id = "loilo-m3e-editor-toolgroup";
     toolbar.setAttribute("variant", "connected");
     toolbar.setAttribute("size", "medium");
     const wired = [];
@@ -182,7 +183,14 @@
       sendBtn.addEventListener("click", (e) => forward(send, e));
     }
 
-    root.append(group([backBtn, addBtn]), toolbar, group([sendBtn]));
+    /* The navigation pair is adjacent, so it gets a group of its own — the
+       same connected shape as the tool cluster, which is what makes them read
+       as one control instead of two loose circles. */
+    const nav = document.createElement("m3e-button-group");
+    nav.setAttribute("variant", "connected");
+    nav.setAttribute("size", "medium");
+    for (const btn of [backBtn, addBtn]) if (btn) nav.append(btn);
+    root.append(nav, toolbar, group([sendBtn]));
 
     /* While the pen row is open LoiLo turns the finger pair off (opacity 0,
        pointer-events none), so the mirror offers its own way back to 指. It

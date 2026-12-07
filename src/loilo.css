@@ -2025,7 +2025,9 @@ html[data-m3e-editor-tools] .editorHeaderButtonGroupGrid > .editorHeaderButtonGr
   pointer-events: none !important;
 }
 
-html[data-m3e-editor-tools] #loilo-m3e-editor-bar m3e-button-group {
+/* Only the tool cluster gives way to the pen row — the navigation pair stays
+   reachable, which is the whole point of keeping our bar mounted. */
+html[data-m3e-editor-tools] #loilo-m3e-editor-toolgroup {
   display: none !important;
 }
 
