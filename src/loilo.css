@@ -2148,6 +2148,54 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton {
   color: var(--md-sys-color-on-secondary-container) !important;
 }
 
+/* Pen colours. LoiLo marks the armed swatch with a white disc behind it, which
+   on a dark surface reads as a hole punched in the tile. M3E marks a choice
+   with the state instead: the tile takes the same `secondary` fill as the other
+   armed tools, and the swatch grows a two-tone ring (a gap in the tile colour,
+   then the ink) so it stays legible whatever colour the pen is. */
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  .editorDrawToolColorButton {
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  .editorDrawToolColorButtonOuter {
+  background-color: transparent !important;
+  border: 0 !important;
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  .editorDrawToolColorButtonInner {
+  border: 1px solid var(--md-sys-color-outline) !important;
+  box-shadow: none !important;
+  transition: box-shadow var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:has(.editorDrawToolColorButton[aria-pressed="true"]) {
+  background-color: var(--md-sys-color-secondary) !important;
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:has(.editorDrawToolColorButton[aria-pressed="true"])
+  .editorDrawToolColorButtonInner {
+  border-color: var(--md-sys-color-secondary) !important;
+  box-shadow:
+    0 0 0 2px var(--md-sys-color-secondary),
+    0 0 0 4px var(--md-sys-color-on-secondary) !important;
+}
+
 /* Match the header cluster's 24px glyphs. The row's art is a mix of inline
    <svg> and masks painted onto the button, so both need clamping; the colour
    swatches keep their own size. */
