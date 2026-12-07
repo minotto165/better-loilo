@@ -1082,12 +1082,10 @@ html body #loilo-m3e-subs m3e-action-list {
   overflow: visible !important;
 }
 /* The row's own base draws the hover/focus shape (ListItemElement.ts:231), so
-   the host must not clip it. In the segmented variant the shape belongs to the
-   item too (4px inside a section, 16px at its ends), so the host carries no
-   radius of its own. */
+   the host must not clip it. */
 html body #loilo-m3e-subs m3e-list-action {
   display: block !important;
-  border-radius: 0 !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
 }
 html body #loilo-m3e-subs > .loilo-m3e-subs-heading[data-tone="alert"] {
   color: var(--md-sys-color-error) !important;

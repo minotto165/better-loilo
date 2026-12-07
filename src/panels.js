@@ -344,9 +344,6 @@ function buildSubs() {
     }
     const list = document.createElement("m3e-action-list");
     list.className = "loilo-m3e-subs-list";
-    // Each deadline section is one group, so the list takes the segmented
-    // variant: one surface per section, 2px seams, 16px at the ends.
-    list.setAttribute("variant", "segmented");
     for (const row of section.querySelectorAll(".roundListItem")) list.append(buildSubRow(row));
     wrap.append(list);
   }
