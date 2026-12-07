@@ -2991,6 +2991,20 @@ html[data-m3e-accent] body .materialBoxDialogHeaderCategory {
   color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
 }
 
+/* The sheet headers are labels, not controls. LoiLo marks both the course line
+   and the title data-enable-popover and opens a popover on click: for the
+   course that is a course list (the sheet shows one course, so there is
+   nothing to pick), for the title an unstyled black box with the title in it.
+   Neither belongs here, and neither div is focusable, so pointer-events none
+   removes the whole path. */
+html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter [data-enable-popover],
+html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter [data-enable-popover],
+html[data-m3e-accent] body .sideDrawer .navHeaderGridCellCenter [data-enable-popover],
+html[data-m3e-accent] body .materialBoxDialog .navHeaderGridCellCenter [data-enable-popover] {
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
 html[data-m3e-accent] body .materialBoxDialogHeaderTitleIcon {
   width: 24px !important;
   height: 24px !important;
