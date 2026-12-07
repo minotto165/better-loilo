@@ -1365,6 +1365,55 @@ html[data-m3e-accent] body .uiPopover .coursePeriodPopoverItemContent {
   letter-spacing: 0.4px !important;
   color: var(--md-sys-color-on-surface-variant) !important;
 }
+/* LoiLo paints every popover dialog body with a hardcoded #fff
+   (`.popoverDialog{background-color:#fff}` in bundle-app.css), which in dark
+   mode produced a white card sitting inside our surface-container menu with
+   white text on it. The dialog is a child of .uiPopover, so give it the same
+   surface and let the menu own the shape. Confirm dialogs that use this class
+   outside a menu get the surface too. */
+html[data-m3e-accent] .popoverDialog {
+  background-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+/* The same hardcoded #fff shows up on every other LoiLo popover body
+   (.addCardDialog, .changeBackgroundColorDialog, the text tool's colour and
+   alignment grids, …). Theme the family at once instead of chasing each one:
+   the menu already owns the shape, these are only the inner surfaces. */
+html[data-m3e-accent] .addCardDialog,
+html[data-m3e-accent] .changeBackgroundColorDialog,
+html[data-m3e-accent] .editorTextToolListDialog,
+html[data-m3e-accent] .editorVolumePopup,
+html[data-m3e-accent] .textColorDialog,
+html[data-m3e-accent] .textAlignmentDialog,
+html[data-m3e-accent] .popoverMenu,
+html[data-m3e-accent] .uiDialogContent {
+  background-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+/* The add-card menu separates the two rows with a 2px #dce5ec bar, which
+   reads as a bright white line on a dark surface. */
+html[data-m3e-accent] .addCardDialogBr {
+  background-color: var(--md-sys-color-outline-variant, rgb(69, 72, 80)) !important;
+}
+
+/* The text-card template grid paints itself with LoiLo's --primaryBgColor;
+   keep it on the same surface as the menu that carries it. */
+html[data-m3e-accent] .textCardDialog {
+  background-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
+}
+
+html[data-m3e-accent] .popoverDialogOkButton {
+  background-color: var(--md-sys-color-primary, #b6c6ee) !important;
+  color: var(--md-sys-color-on-primary, #1d3056) !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+}
+
+html[data-m3e-accent] .popoverDialogCancelButton {
+  color: var(--md-sys-color-primary, #b6c6ee) !important;
+}
+
 html[data-m3e-accent] body .uiPopoverTriInner {
   border-bottom-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
   border-top-color: var(--md-sys-color-surface-container, rgb(23, 26, 31)) !important;
@@ -2082,6 +2131,13 @@ html[data-m3e-editor-tools]
   .editorDrawTools
   .uiButton.editorSvgButtonIcon {
   background-color: currentColor !important;
+}
+
+/* The line-width picker paints its samples straight into a canvas with hard
+   black strokes, which disappear on a dark surface. Invert the canvas (and put
+   the hue back so LoiLo's blue selection ring stays blue) in dark mode only. */
+html[data-m3e-dark="true"] .editorDrawToolWidthButtonCanvas {
+  filter: invert(1) hue-rotate(180deg) !important;
 }
 
 /* The armed pen uses LoiLo's cyan; on an M3E surface it reads as a second

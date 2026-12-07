@@ -472,6 +472,23 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
   `npm run icons`（マスク用）。
   拡張の読み込みにビルドを挟まないため。
 
+### ポップオーバーの中身（`#fff` の掃除）
+
+ロイロはポップオーバーやダイアログの**内側**を `#fff` で直に塗っている
+（`bundle-app.css` の `.popoverDialog` / `.addCardDialog` /
+`.changeBackgroundColorDialog` / `.textColorDialog` / `.uiDialogContent` …）。
+外側の `.uiPopover` だけを M3E にしても、中に白いカードが残り、暗いテーマでは
+白地に白文字になって読めなくなる。`src/loilo.css` ではこの一族をまとめて
+`surface-container` + `on-surface` に寄せている。
+
+- 線の太さのポップオーバーはサンプルを **canvas に黒で直接描く**ので、
+  暗い面では見えない。`html[data-m3e-dark="true"]` のときだけ
+  `filter: invert(1) hue-rotate(180deg)` を当てて線を白くする（hue-rotate を
+  戻さないと選択枠の青が橙になる）。
+- `.addCardDialogBr`（2px の区切り線）は `#dce5ec` なので
+  `outline-variant` に。`.textCardDialog` は `--primaryBgColor` を使って
+  いるので、キャリアであるポップオーバーと同じ面に揃える。
+
 ## 既知の制約
 
 - **非公式**。ロイロのアップデートでクラス名や変数が変わると崩れうる。
