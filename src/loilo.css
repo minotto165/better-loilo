@@ -1892,8 +1892,13 @@ html .desktopHeader .userProfileV2 {
   height: var(--loilo-chrome-band) !important;
   padding: 0 !important;
   display: inline-flex !important;
-  align-items: center;
-  justify-content: flex-end;
+  /* LoiLo's container is a column flex box, so justify-content is the vertical
+     axis: `flex-end` was bottom-anchoring the course block 18px below the
+     band's top edge no matter how much padding it carried. Pin the direction
+     and use justify=flex-start (top) + align=flex-end (right) instead. */
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
   gap: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -1910,8 +1915,10 @@ html .desktopHeader .userProfileCourse {
      does and the 20 + 2 + 16 stack still ends on the band's bottom edge. */
   justify-content: flex-start;
   box-sizing: border-box;
-  height: 100%;
-  padding-block-start: calc((var(--loilo-chrome-band) - 20px) / 2);
+  /* Flush with the band's own top edge. The 18px lead-in that used to live
+     here lined the first line up with the chip's text instead, which left the
+     block looking detached from the top of .userProfileV2. */
+  padding-block-start: 0;
   gap: 2px !important;
   min-width: 0;
 }
