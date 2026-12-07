@@ -2058,6 +2058,12 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools {
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  /* The tiles are 56 high to match the header cluster, which makes this row
+     content-height 56 where LoiLo had 48. Lift it 3px so the tiles line up with
+     the header's (header 11..67, this row 11..67) instead of hanging below.
+     The inner 46px buttons keep their 16..62 box, so popover anchors hold. */
+  position: relative !important;
+  top: -3px !important;
 }
 
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
@@ -2066,6 +2072,9 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
   justify-content: center !important;
   box-sizing: border-box !important;
   border: 1px solid transparent !important;
+  /* Same height as the header's tiles (56), so the pill ends both come out at
+     28px and the two clusters read as one control family. */
+  height: 56px !important;
   /* Same tonal surface as the header's tool cluster, so the expanded row and
      the collapsed group read as one control family. */
   background-color: var(--md-sys-color-secondary-container) !important;
