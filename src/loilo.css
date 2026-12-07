@@ -3478,3 +3478,24 @@ html[data-m3e-accent] body .submissionBox .submissionStatusBadge {
 html[data-m3e-accent] body .submissionBox .submissionStatusBadge .maskedImage {
   background-color: var(--md-sys-color-on-error, #690005) !important;
 }
+
+/* LoiLo's search field is a grid; the trailing button lands at the cell's
+   block-start and its glyph at the button's inline-start, so the magnifier
+   hangs in the top-left corner instead of sitting on the 56px centreline. */
+html[data-m3e-accent] body .materialBox .searchBoxContainer {
+  align-items: center !important;
+  justify-items: stretch !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  align-self: center !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchButton .uiIcon {
+  display: block !important;
+  margin: 0 !important;
+}
