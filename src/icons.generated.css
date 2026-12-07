@@ -61,6 +61,28 @@ html .uiIcon_chevron_right {
   mask-position: center !important;
 }
 
+html .uiIcon_search_icon {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M372-312q-115.16%200-195.08-80Q97-472%2097-585t80-193q80-80%20193.5-80t193%2080Q643-698%20643-584.85q0%2044.85-12.5%2083.35Q618-463%20593-429l236%20234q14%2014.56%2014%2034.28T829-127q-15%2015-34.72%2015T761-127L526-361q-29%2023-68.46%2036-39.46%2013-85.54%2013Zm-1-94q75.25%200%20126.63-52Q549-510%20549-585t-51.37-127Q446.25-764%20371-764q-75.08%200-127.54%2052Q191-660%20191-585t52.46%20127q52.46%2052%20127.54%2052Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M372-312q-115.16%200-195.08-80Q97-472%2097-585t80-193q80-80%20193.5-80t193%2080Q643-698%20643-584.85q0%2044.85-12.5%2083.35Q618-463%20593-429l236%20234q14%2014.56%2014%2034.28T829-127q-15%2015-34.72%2015T761-127L526-361q-29%2023-68.46%2036-39.46%2013-85.54%2013Zm-1-94q75.25%200%20126.63-52Q549-510%20549-585t-51.37-127Q446.25-764%20371-764q-75.08%200-127.54%2052Q191-660%20191-585t52.46%20127q52.46%2052%20127.54%2052Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 100% 100% !important;
+  mask-size: 100% 100% !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}
+
+html .uiIcon_close_28 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M480-414%20282-216q-14%2014-33%2014t-33-14q-14-14-14-33t14-33l198-198-198-198q-14-14-14-33t14-33q14-14%2033-14t33%2014l198%20198%20198-198q14-14%2033-14t33%2014q14%2014%2014%2033t-14%2033L546-480l198%20198q14%2014%2014%2033t-14%2033q-14%2014-33%2014t-33-14L480-414Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M480-414%20282-216q-14%2014-33%2014t-33-14q-14-14-14-33t14-33l198-198-198-198q-14-14-14-33t14-33q14-14%2033-14t33%2014l198%20198%20198-198q14-14%2033-14t33%2014q14%2014%2014%2033t-14%2033L546-480l198%20198q14%2014%2014%2033t-14%2033q-14%2014-33%2014t-33-14L480-414Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 100% 100% !important;
+  mask-size: 100% 100% !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}
+
 html .uiIcon_chevron_left {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22m430-481%20165%20165q14%2014%2013.5%2033T594-250q-14%2014-33.5%2014T527-250L330-447q-7-7-11-16t-4-18q0-9%204-18t11-16l198-198q14-14%2033.5-14t33.5%2014q14%2014%2014%2033.5T595-646L430-481Z%22%2F%3E%3C%2Fsvg%3E") !important;
   mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22m430-481%20165%20165q14%2014%2013.5%2033T594-250q-14%2014-33.5%2014T527-250L330-447q-7-7-11-16t-4-18q0-9%204-18t11-16l198-198q14-14%2033.5-14t33.5%2014q14%2014%2014%2033.5T595-646L430-481Z%22%2F%3E%3C%2Fsvg%3E") !important;

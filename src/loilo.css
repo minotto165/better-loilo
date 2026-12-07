@@ -3001,15 +3001,121 @@ html[data-m3e-accent] body .materialBoxDialogHeaderTitleIcon {
 }
 
 /* --- material box list ------------------------------------------------ */
+/* the material box page opens as its own route (/material-box), so it needs a
+   header, a search field and section labels of its own. */
+html[data-m3e-accent] body .materialBox {
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+}
+
+html[data-m3e-accent] body .materialBox .navTranslucentHeaderGroup {
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #45464f) !important;
+}
+
+html[data-m3e-accent] body .materialBox .navHeader {
+  height: 56px !important;
+  padding-inline: 8px !important;
+}
+
+html[data-m3e-accent] body .materialBox .navHeader .navButton {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+}
+
+html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter .ellipsisText:first-child {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.03125rem !important;
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter .ellipsisText:last-child {
+  font-size: 22px !important;
+  font-weight: 400 !important;
+  line-height: 28px !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .materialBox .navBar.searchBoxBar {
+  height: auto !important;
+  padding: 8px 16px 16px !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchBoxContainer {
+  height: 56px !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: var(--md-sys-color-surface-container-high, #1d2026) !important;
+  padding-inline: 4px 8px !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchBox,
+html[data-m3e-accent] body .materialBox .searchBox input {
+  height: 100% !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
+  letter-spacing: 0.03125rem !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchBox input::placeholder {
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchButton {
+  width: 40px !important;
+  height: 40px !important;
+  background-color: transparent !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchButton .uiIcon {
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+html[data-m3e-accent] body .materialBox .searchButtonIcon {
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  background-size: 24px 24px !important;
+}
+
+html[data-m3e-accent] body .materialBoxContents {
+  padding-block: 8px !important;
+}
+
+html[data-m3e-accent] body .materialBoxContents .listViewSection {
+  padding-block: 4px !important;
+}
+
 html[data-m3e-accent] body .materialBoxContents .listViewCell,
 html[data-m3e-accent] body .materialBoxContentsRoot .listViewCell {
   box-sizing: border-box;
-  min-height: 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 64px !important;
+  margin-inline: 12px !important;
+  border: 0 !important;
   border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
   padding-inline: 12px !important;
   color: var(--md-sys-color-on-surface, #e3e5f0) !important;
   transition: background-color var(--md-sys-motion-duration-short4, 200ms)
     var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+html[data-m3e-accent] body .materialBoxContents .listViewCellInner,
+html[data-m3e-accent] body .materialBoxContentsRoot .listViewCellInner {
+  border: 0 !important;
+  background-color: transparent !important;
+  padding: 0 !important;
 }
 
 html[data-m3e-accent] body .materialBoxContents .listViewCell:hover {
@@ -3027,6 +3133,7 @@ html[data-m3e-accent] body .materialBoxContentsRoot .listViewCell[aria-selected=
 }
 
 html[data-m3e-accent] body .materialBoxContents .listViewSectionTitle {
+  padding: 8px 24px 4px !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 16px !important;
@@ -3182,4 +3289,117 @@ html[data-m3e-accent] body .sendDialogCellTitle {
   line-height: 16px !important;
   letter-spacing: 0.5px !important;
   color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * §25 submission box page (/_/<course>/submissions)
+ *
+ * Same 380px drawer shape as the material box, but the rows are LoiLo's
+ * `.roundListItem`s and each deadline is a section of its own.
+ * ------------------------------------------------------------------------- */
+html[data-m3e-accent] body .submissionBox {
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .navTranslucentHeaderGroup {
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #45464f) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .navHeader {
+  height: 56px !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  box-shadow: none !important;
+}
+
+html[data-m3e-accent] body .submissionBox .navHeader .navButton {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .navHeaderDualTitleMain {
+  font-size: 22px !important;
+  font-weight: 400 !important;
+  line-height: 28px !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .navHeaderDualTitle:not(.navHeaderDualTitleMain) {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListSection {
+  padding-block: 4px !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListSectionHeader {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 12px 24px 4px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.03125rem !important;
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundList {
+  margin-inline: 12px !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListItem {
+  box-sizing: border-box !important;
+  min-height: 56px !important;
+  padding-inline: 16px !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: transparent !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListItem:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListItemInner {
+  min-height: 56px !important;
+  border: 0 !important;
+}
+
+html[data-m3e-accent] body .submissionBox .submissionBoxIcon {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListItemBody .ellipsisText:first-child {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.00625rem !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListItemBody .grayText {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+/* LoiLo paints a translucent white strip behind the drawer headers via
+   `.navHeader::after`; it stays light in any scheme and swallows the title. */
+html[data-m3e-accent] body .materialBox .navHeader::after,
+html[data-m3e-accent] body .submissionBox .navHeader::after,
+html[data-m3e-accent] body .materialBox .navTranslucentHeaderGroup::after,
+html[data-m3e-accent] body .submissionBox .navTranslucentHeaderGroup::after {
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  background-image: none !important;
 }

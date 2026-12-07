@@ -686,17 +686,27 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 
 色スウォッチの色は LoiLo がインラインで書くので触らない（形だけ ours）。
 
-### 資料箱 / 提出箱 / 送る（`src/loilo.css` §23）
+### 資料箱 / 提出箱（`src/loilo.css` §23–§25）
 
-この 3 つは `bundle-app.css` が `#fff` 面・8px 角丸・11px ラベルで描いているので、
-役割ごと差し替えている。
+レールの **資料箱 / 提出 / 送る** は、ノート画面の上にダイアログを出すのではなく
+`/_/<course>/material-box` `/_/<course>/submissions` `/_/<course>/timeline` へ
+**遷移する**。押しても何も起きないように見えるのは、クリック対象が
+`.uploadStatusButton`（`pointer-events: none`）ではなく内側の `div.uiButton` だから。
+
+そのため実装は 2 系統ある。
 
 | 面 | 変更 |
 | --- | --- |
-| 資料箱 | ダイアログは `surface-container-high`、ヘッダー 56px、`.listViewCell` は 56px / 角丸 12 / hover 8% / 選択 `secondary-container`、サムネは角丸 8 + `outline-variant` の 1px |
-| 提出箱 | ドロワーは `surface-container` + 右 1px、ヘッダー 56px、通知ダイアログは角丸 16、課題名 20/500、締切は `error` 14/500、主要ボタンは 40px の filled |
-| 送る | 角丸 16、セルは `surface-container-highest` の角丸 12 タイル、アイコン 48px、ラベル 12/500 |
-| 作成ダイアログ | タイトル欄を 56px のフィールドに、ボタンを filled 40px に |
+| §23 ダイアログ | 通知ダイアログは角丸 16、課題名 20/500、締切は `error` 14/500、主要ボタンは 40px の filled、種別の選択は 56px のリスト行、送るダイアログのセルは角丸 12 のタイル |
+| §24 資料箱ページ | ドロワー面を `surface`、ヘッダー 56px（✕ は 40px の丸）、検索は **56px の filled フィールド**（`surface-container-high` / `corner-full`）、セクション見出しは 12/500、`.listViewCell` は左右 12px インセットの 64px 行・角丸 12・hover 8% |
+| §25 提出箱ページ | 同じヘッダー/面。`roundListSectionHeader` は 12/500、`.roundListItem` は 56px のカプセル、アイコン 32px、課題名 14/500、締切は 12/400 |
+
+`materialBox` 系のアイコンは `uiIcon_search_icon` → `search`、`uiIcon_close_28` → `close` で
+Material Symbols に置換済み（`scripts/gen-icons.mjs` の `MAP`）。
+
+**潰した罠**: LoiLo は `.navHeader::after` に `rgba(245, 245, 247, 0.9)` の半透明白を敷いて
+いる。ヘッダー本体を `surface` にしても、この擬似要素が**ライト用の白**のまま残るので、
+タイトルが白地に白で消える。`::after` も `surface` に塗り替えること。
 
 ## 既知の制約
 

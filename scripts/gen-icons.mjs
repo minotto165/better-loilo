@@ -21,6 +21,8 @@ const MAP = {
   uiIcon_chevron_bottom: "keyboard_arrow_down",
   uiIcon_chevron_top: "keyboard_arrow_up",
   uiIcon_chevron_right: "chevron_right",
+  uiIcon_search_icon: "search",
+  uiIcon_close_28: "close",
   uiIcon_chevron_left: "chevron_left",
   uiIcon_chevron_left_nospace: "arrow_back",
   uiIcon_grid_3x3: "grid_view",
