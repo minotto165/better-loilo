@@ -1058,6 +1058,32 @@ html .cantRedoIcon {
   mask-position: center !important;
 }
 
+html .undoIcon {
+  background-image: none !important;
+  background-color: currentColor !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M315-175q-20%200-33.5-13.5T268-222q0-20%2013.5-33.5T315-269h270q61%200%20103.5-43.5t42.5-105q0-61.5-42.5-105.5T585-567H315l65%2065q14%2015%2014%2033.5T380-436q-14%2015-33%2015t-33-15L168-580q-7-7-11-16t-4-18q0-9%204-18t11-16l146-145q14-14%2033-14t33%2014q14%2015%2014%2033.5T380-727l-65%2066h269q100%200%20171%2071t71%20171.5q0%20100.5-71%20172T584-175H315Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M315-175q-20%200-33.5-13.5T268-222q0-20%2013.5-33.5T315-269h270q61%200%20103.5-43.5t42.5-105q0-61.5-42.5-105.5T585-567H315l65%2065q14%2015%2014%2033.5T380-436q-14%2015-33%2015t-33-15L168-580q-7-7-11-16t-4-18q0-9%204-18t11-16l146-145q14-14%2033-14t33%2014q14%2015%2014%2033.5T380-727l-65%2066h269q100%200%20171%2071t71%20171.5q0%20100.5-71%20172T584-175H315Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 24px 24px !important;
+  mask-size: 24px 24px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}
+
+html .redoIcon {
+  background-image: none !important;
+  background-color: currentColor !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M646-567H375q-61%200-103.5%2043.5T229-418q0%2062%2042.5%20105.5T375-269h270q20%200%2033.5%2013.5T692-222q0%2020-13.5%2033.5T645-175H376q-100%200-170.5-71T135-417.5q0-100.5%2070.5-172T376-661h270l-66-66q-14-14-14-32.5t14-33.5q14-14%2033-14t33%2014l146%20145q7%207%2011%2016t4%2018q0%209-4%2018t-11%2016L646-436q-14%2015-33%2015t-33-15q-14-14-14-32.5t14-33.5l66-65Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22xMidYMid%20meet%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M646-567H375q-61%200-103.5%2043.5T229-418q0%2062%2042.5%20105.5T375-269h270q20%200%2033.5%2013.5T692-222q0%2020-13.5%2033.5T645-175H376q-100%200-170.5-71T135-417.5q0-100.5%2070.5-172T376-661h270l-66-66q-14-14-14-32.5t14-33.5q14-14%2033-14t33%2014l146%20145q7%207%2011%2016t4%2018q0%209-4%2018t-11%2016L646-436q-14%2015-33%2015t-33-15q-14-14-14-32.5t14-33.5l66-65Z%22%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 24px 24px !important;
+  mask-size: 24px 24px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}
+
 html .lassoIcon {
   background-image: none !important;
   background-color: currentColor !important;

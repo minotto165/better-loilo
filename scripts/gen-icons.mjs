@@ -135,8 +135,13 @@ const ART_MAP = {
   highlighterIcon: "ink_highlighter",
   objectEraserIcon: "ink_eraser",
   rulerIcon: "straighten",
+  // LoiLo swaps the class when the history stack fills: `cantUndoIcon` while
+  // there is nothing to undo, plain `undoIcon` once there is. Both spellings
+  // have to be mapped or the glyph snaps back to LoiLo's own art.
   cantUndoIcon: "undo",
   cantRedoIcon: "redo",
+  undoIcon: "undo",
+  redoIcon: "redo",
   lassoIcon: "lasso_select",
 };
 
