@@ -2948,3 +2948,238 @@ html[data-m3e-accent] body .addTextCardButtonBox {
   border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
   box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant, #44474f);
 }
+
+/* ======================================================================
+   §23  material box / submission box / send dialog
+
+   These three are LoiLo's own drawers and dialogs. They are painted from
+   bundle-app.css with #fff surfaces, 8px radii and 11px labels, so the
+   roles below replace each of those rather than adding a tint on top.
+   ====================================================================== */
+
+/* --- shared surfaces -------------------------------------------------- */
+html[data-m3e-accent] body .materialBoxDialog,
+html[data-m3e-accent] body .submissionBoxCreateDialog,
+html[data-m3e-accent] body .submissionBoxNotificationDialog,
+html[data-m3e-accent] body .sendDialog {
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+  box-shadow: var(--md-sys-elevation-level2) !important;
+  overflow: hidden !important;
+}
+
+/* Drawers sit against the window edge: square on that side, 16px inside. */
+html[data-m3e-accent] body .sideDrawer,
+html[data-m3e-accent] body .submissionBox {
+  background-color: var(--md-sys-color-surface-container, #171a1f) !important;
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant, #44474f) !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .sideDrawer .navHeader,
+html[data-m3e-accent] body .submissionBoxHeader,
+html[data-m3e-accent] body .materialBoxDialogHeader {
+  box-sizing: border-box;
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 8px !important;
+  background-color: transparent !important;
+  border-bottom: 0 !important;
+}
+
+html[data-m3e-accent] body .materialBoxDialogHeaderCategory {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  letter-spacing: 0.5px !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+}
+
+html[data-m3e-accent] body .materialBoxDialogHeaderTitleIcon {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* --- material box list ------------------------------------------------ */
+html[data-m3e-accent] body .materialBoxContents .listViewCell,
+html[data-m3e-accent] body .materialBoxContentsRoot .listViewCell {
+  box-sizing: border-box;
+  min-height: 56px !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  padding-inline: 12px !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+html[data-m3e-accent] body .materialBoxContents .listViewCell:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+html[data-m3e-accent] body .materialBoxContents .listViewCell[aria-selected="true"],
+html[data-m3e-accent] body .materialBoxContentsRoot .listViewCell[aria-selected="true"] {
+  background-color: var(--md-sys-color-secondary-container, #343b4d) !important;
+  color: var(--md-sys-color-on-secondary-container, #b7bfd5) !important;
+}
+
+html[data-m3e-accent] body .materialBoxContents .listViewSectionTitle {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.5px !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+  padding-block: 12px 4px !important;
+}
+
+html[data-m3e-accent] body .materialBoxDialogDocumentCell:not([aria-disabled="true"]):hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+html[data-m3e-accent] body .materialBoxDialogDocumentCell[aria-selected="true"] {
+  background-color: var(--md-sys-color-secondary-container, #343b4d) !important;
+}
+
+html[data-m3e-accent] body .materialBoxDialogThumbnail img,
+html[data-m3e-accent] body .materialBoxDialogThumbnailLoaded img {
+  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+  border: 1px solid var(--md-sys-color-outline-variant, #44474f) !important;
+}
+
+/* --- submission box --------------------------------------------------- */
+html[data-m3e-accent] body .submissionBoxCallForAnswers,
+html[data-m3e-accent] body .submissionBoxInPreparation,
+html[data-m3e-accent] body .submissionBoxCreateDialogButton,
+html[data-m3e-accent] body .submissionBoxNotificationDialogWorkButton {
+  box-sizing: border-box;
+  height: 40px !important;
+  padding: 0 24px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  corner-shape: superellipse(1);
+  background-color: var(--md-sys-color-primary, #b6c6ee) !important;
+  color: var(--md-sys-color-on-primary, #1a3059) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.1px !important;
+  border: 0 !important;
+}
+
+html[data-m3e-accent] body .submissionBoxCallForAnswers:active,
+html[data-m3e-accent] body .submissionBoxInPreparation:active,
+html[data-m3e-accent] body .submissionBoxNotificationDialogWorkButton:active {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-primary, #b6c6ee) 88%,
+    var(--md-sys-color-on-primary, #1a3059)
+  ) !important;
+}
+
+html[data-m3e-accent] body .submissionBoxNotificationDialogSubmissionName {
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  line-height: 28px !important;
+  letter-spacing: 0 !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .submissionBoxNotificationDialogDeadline {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  color: var(--md-sys-color-error, #ffb4ab) !important;
+}
+
+html[data-m3e-accent] body .submissionBoxNotificationDialogGroupName,
+html[data-m3e-accent] body .submissionBoxNotificationDialogSubjectName {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+}
+
+html[data-m3e-accent] body .submissionBoxNotificationDialogBody {
+  border-radius: 0 0 var(--md-sys-shape-corner-large, 16px)
+    var(--md-sys-shape-corner-large, 16px) !important;
+  padding: 16px !important;
+}
+
+/* quick-pick rows behave like list items */
+html[data-m3e-accent] body .submissionBoxQuickPickItem {
+  box-sizing: border-box;
+  min-height: 56px !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  padding-inline: 12px !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .submissionBoxQuickPickItem:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+html[data-m3e-accent] body .submissionBoxQuickPickItem[aria-checked="true"] {
+  background-color: var(--md-sys-color-secondary-container, #343b4d) !important;
+  color: var(--md-sys-color-on-secondary-container, #b7bfd5) !important;
+}
+
+html[data-m3e-accent] body .submissionBoxCreateDialogTitleInput {
+  box-sizing: border-box;
+  height: 56px !important;
+  padding: 0 16px !important;
+  border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+  background-color: var(--md-sys-color-surface-container-highest, #33353b) !important;
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline, #8e9099);
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+  font-size: 16px !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* --- send dialog ------------------------------------------------------ */
+html[data-m3e-accent] body .sendDialogBody {
+  padding: 16px !important;
+  gap: 8px !important;
+}
+
+html[data-m3e-accent] body .sendDialogCell {
+  box-sizing: border-box;
+  padding: 16px 8px !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: var(--md-sys-color-surface-container-highest, #33353b) !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+html[data-m3e-accent] body .sendDialogCell:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 12%,
+    var(--md-sys-color-surface-container-highest, #33353b)
+  ) !important;
+}
+
+html[data-m3e-accent] body .sendDialogCellIcon {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+html[data-m3e-accent] body .sendDialogCellTitle {
+  padding-top: 8px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.5px !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+}

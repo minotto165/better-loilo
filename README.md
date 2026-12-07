@@ -686,6 +686,18 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 
 色スウォッチの色は LoiLo がインラインで書くので触らない（形だけ ours）。
 
+### 資料箱 / 提出箱 / 送る（`src/loilo.css` §23）
+
+この 3 つは `bundle-app.css` が `#fff` 面・8px 角丸・11px ラベルで描いているので、
+役割ごと差し替えている。
+
+| 面 | 変更 |
+| --- | --- |
+| 資料箱 | ダイアログは `surface-container-high`、ヘッダー 56px、`.listViewCell` は 56px / 角丸 12 / hover 8% / 選択 `secondary-container`、サムネは角丸 8 + `outline-variant` の 1px |
+| 提出箱 | ドロワーは `surface-container` + 右 1px、ヘッダー 56px、通知ダイアログは角丸 16、課題名 20/500、締切は `error` 14/500、主要ボタンは 40px の filled |
+| 送る | 角丸 16、セルは `surface-container-highest` の角丸 12 タイル、アイコン 48px、ラベル 12/500 |
+| 作成ダイアログ | タイトル欄を 56px のフィールドに、ボタンを filled 40px に |
+
 ## 既知の制約
 
 - **非公式**。ロイロのアップデートでクラス名や変数が変わると崩れうる。
