@@ -1764,6 +1764,18 @@ html [data-m3e-note-rail] .desktopBackButton .uiIcon {
 /* --- trash: a 48px icon button, not a 77px illustration ---------------- */
 html [data-m3e-note-rail] .desktopTrashBox {
   box-sizing: border-box;
+  /* LoiLo pins the bin to the bottom-right corner, which is where the FAB now
+     lives. Park it under the course line instead: same column as the header
+     text, 8px below its 56px band, still inside the canvas's top-right. LoiLo
+     writes `left`/`top` inline, so `left` has to be released or the box wins on
+     `right` and stays put. */
+  top: 76px !important;
+  right: 16px !important;
+  left: auto !important;
+  bottom: auto !important;
+  /* LoiLo's own 12px right / 27px bottom margins otherwise pull it off the
+     header's right edge. */
+  margin: 0 !important;
   width: 48px !important;
   height: 48px !important;
   display: flex !important;
@@ -1900,25 +1912,13 @@ html .userProfileV2 .userProfileText + .userProfileText {
   color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
 }
 
-/* --- save indicator: a small label pill -------------------------------- */
+/* --- save indicator ---------------------------------------------------- */
+/* Removed from the screen. The canvas commits continuously, so the pill was
+   reporting a state the student never acts on, and it crowded the trash can.
+   LoiLo keeps writing the element, so it is hidden rather than dropped — its
+   live-region announcements still reach screen readers. */
 html .noteSaveIndicator {
-  box-sizing: border-box;
-  height: 24px !important;
-  padding: 0 10px !important;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
-  background-color: var(--md-sys-color-surface-container, #1d2024) !important;
-  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  line-height: 16px !important;
-  letter-spacing: 0.5px !important;
-  /* LoiLo pins the bin to the bottom-right; the save pill sits beside it. */
-  right: 68px !important;
-  bottom: 27px !important;
-  box-shadow: none !important;
+  display: none !important;
 }
 
 /* ============================================================

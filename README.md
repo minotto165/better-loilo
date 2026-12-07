@@ -293,7 +293,7 @@ content script の isolated world では `window.customElements` が **null** �
 
 ノート（キャンバス）画面の外周は DOM なので M3E 化できる。対象は左レール
 （戻る / 6 ツール / 資料箱・提出・送る / ゴミ箱）、ヘッダーの締切チップと
-コース名、右下の保存インジケータ。カードそのものは canvas 描画なので触らない。
+コース名。カードそのものは canvas 描画なので触らない。
 
 ロイロはレールのアイコンを `<img src="…/7.13.0/svg/camera_margin_less.svg">`
 で描く。`<img>` は色を持てないので、`src/note.js` が Material Symbol の
@@ -313,7 +313,7 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 | ラベル | 非表示（DOM には残す） | — |
 | グループ区切り | 64×1px、上下 8px | `m3e-divider` |
 | 締切チップ | 高さ 56px / ピル / 左右 24px / 間隔 20px | 本文参照 |
-| ゴミ箱・保存ピル | 48px のアイコンボタン / 24px のピル | `m3e-icon-button` / label |
+| ゴミ箱 | 48px のアイコンボタン（右上、コース名の下） | `m3e-icon-button` |
 
 ロイロの実装に合わせて潰した点:
 
@@ -330,9 +330,13 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 - `.uploadStatusButtonIconWrapper` は 50px 角の箱で、アイコンを差し替えても
   行の高さが 68px に膨らむ。32px に固定して 64px のリズムを揃えた。
 - `.desktopTrashBox` は 77px のイラスト + `position: fixed` の `left`/`top`
-  （ロイロが直接指定）。寸法だけ 48px のアイコンボタンにして、位置は
-  ロイロに任せる。保存ピルは `right: 68px / bottom: 27px` でゴミ箱の左に
-  並べた。
+  （ロイロが直接指定）。右下は FAB の場所になったので、`top: 76px / right:
+  16px` でコース名の下（ヘッダーの 56px 帯の 8px 下）へ移した。ロイロの
+  `left` と 12px/27px の margin が残ると `right` が無視されるので、
+  `left: auto` と `margin: 0` も一緒に上書きしている。
+- 保存状態のピルは画面から外した（`display: none`）。キャンバスは常時保存で
+  生徒が操作する状態ではないうえ、ゴミ箱と場所を取り合っていた。DOM には
+  残るのでライブリージョンの読み上げは生きている。
 - レールは自前の面（`surface-container` + 1px `outline-variant` の右罫線）を
   持つ。m3e のレール自体は透明でアプリの surface の上に載る前提だが、ここは
   背後がキャンバスなので、面を与えてコンテンツとクロームを分けた。
@@ -341,7 +345,7 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   テーマ色をそのまま使うとライトテーマで濃紺に濃い文字が乗って読めないので、
   `src/note.js` が `--desktopBackColor` を 1×1 canvas に塗って輝度を測り、
   `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
-  チップと保存ピルは自前の面を持つのでテーマ色のまま。
+  チップは自前の面を持つのでテーマ色のまま。
 - 締切チップは Expressive 側に振った: 高さ 56px の**ピル**（`corner-full`）、
   枠線なし、左右 24px、要素間 20px、`surface-container-highest`、影なしで
   hover すると `surface-container-high` に沈む。先頭に `event` のグリフ
@@ -377,8 +381,8 @@ FAB は2画面にあるが、組み立ては `src/fab-kit.js` の `create()` 1�
 - キャンバスの FAB は項目がレールの 6 ツール（カメラ / テキスト / Web /
   ファイル / シンキングツール / テスト）。各項目はレールのボタンへクリックを
   転送するだけで、ポップオーバーもロイロの状態機械もそのまま動く。
-  位置は `right: 24px / bottom: 96px`（保存ピルとゴミ箱の上）、
-  カード編集画面（`.focusScope.editor`）では `hidden`。
+  位置は `right: 24px / bottom: 24px`、カード編集画面
+  （`.focusScope.editor`）では `hidden`。
 
 
 #### 展開時のモーフ
