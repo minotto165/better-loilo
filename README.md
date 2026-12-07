@@ -347,10 +347,11 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   hover すると `surface-container-high` に沈む。先頭に `event` のグリフ
   （`error` 色）を挿し、時刻は `error` 14/500、課題名は 15/500。ロイロが
   置いている 10×5 の空スペーサは、ピルでは間隔が役割を兼ねるので消した。
-- 右上のコース名 + ノート名も同じ 56px ピル（`surface-container`）に入れた。
-  以前は面を持たない 12px の 2 行が隅に浮いていて、チップと高さも揃って
-  いなかった。中身は label.large（14/500）と body.small（12/400、
-  `on-surface-variant`）で階層を付け、`top: 12px` でチップと帯を揃えている。
+- 右上のコース名 + ノート名は**面を持たせない**（ピルにもしない）。以前の
+  12px 2 行が浮いて見えていたのは、サイズが本文と同じで階層が無く、チップと
+  高さも揃っていなかったため。label.large（14/500）と body.small（12/400、
+  `on-surface-variant`）で階層を付け、`top: 12px` / 高さ 56px でチップと同じ
+  帯に載せ、右端で揃えている。
 
 ### FAB（`src/fab-kit.js` / `src/fab.js` / `src/note-fab.js`）
 

@@ -1857,38 +1857,32 @@ html .desktopHeader .submissionBoardTitle .ellipsisText {
 }
 
 /* --- header: course + note name --------------------------------------- */
-/* LoiLo floats two 12px lines in the corner: no surface, 12px from the edge,
-   sitting 9px above the deadline chip's baseline. Give them the same tonal pill
-   as the chip so the header reads as one row of surfaces instead of loose text
-   on the canvas. */
+/* LoiLo floats two 12px lines in the corner. Keep them as plain text — no
+   surface — but give them the header's type scale and align the block with the
+   deadline chip's 56px band so the two read as one row. */
 html .desktopHeader .userProfileV2 {
   box-sizing: border-box;
   top: 12px !important;
   right: 16px !important;
   height: 56px !important;
-  padding: 0 16px !important;
+  padding: 0 !important;
   display: inline-flex !important;
   align-items: center;
-  gap: 8px !important;
+  justify-content: flex-end;
+  gap: 0 !important;
   border: 0 !important;
-  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
-  background-color: var(--md-sys-color-surface-container-high, #2b2d31) !important;
-  transition:
-    background-color var(--md-sys-motion-duration-short4, 200ms)
-      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
-}
-html .desktopHeader .userProfileV2:hover {
-  background-color: var(--md-sys-color-surface-container-highest, #36393e) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
 }
 html .desktopHeader .userProfileCourse {
   display: flex !important;
   flex-direction: column;
+  align-items: flex-end;
   justify-content: center;
   gap: 2px !important;
   min-width: 0;
 }
-/* label.large for the course, body.small for the note line: a real hierarchy
-   instead of two equal 12px rows. */
+/* label.large for the course, body.small for the note line. */
 html .userProfileV2 .userProfileText {
   font-size: 14px !important;
   font-weight: 500 !important;
@@ -1896,7 +1890,7 @@ html .userProfileV2 .userProfileText {
   letter-spacing: 0.1px !important;
   color: var(--md-sys-color-on-surface, #e6e1e5) !important;
   white-space: nowrap;
-  text-align: start;
+  text-align: end;
 }
 html .userProfileV2 .userProfileText + .userProfileText {
   font-size: 12px !important;
