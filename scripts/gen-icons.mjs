@@ -210,6 +210,8 @@ for (const [cls, symbol] of Object.entries(MAP)) {
   }
   rules.push(
     `html .${cls} {
+  background-image: none !important;
+  background-color: currentColor !important;
   -webkit-mask-image: url("${uri}") !important;
   mask-image: url("${uri}") !important;
   -webkit-mask-size: 100% 100% !important;
