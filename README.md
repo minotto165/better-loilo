@@ -686,27 +686,33 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 
 色スウォッチの色は LoiLo がインラインで書くので触らない（形だけ ours）。
 
-### 資料箱 / 提出箱（`src/loilo.css` §23–§25）
+### 資料箱 / 提出箱（`src/loilo.css` §24）
 
-レールの **資料箱 / 提出 / 送る** は、ノート画面の上にダイアログを出すのではなく
-`/_/<course>/material-box` `/_/<course>/submissions` `/_/<course>/timeline` へ
-**遷移する**。押しても何も起きないように見えるのは、クリック対象が
-`.uploadStatusButton`（`pointer-events: none`）ではなく内側の `div.uiButton` だから。
+レールの **資料箱 / 提出 / 送る** はポップオーバーではなく、キャンバスの左に出る
+**サイドペイン**（`/_/<course>/material-box` / `/_/<course>/submissions`）だ。
+中身は LoiLo の DOM をそのまま使い、m3e の実測値どおりに面と寸法を作り直す。
 
-そのため実装は 2 系統ある。
-
-| 面 | 変更 |
+| 部位 | 値（m3e の実測から） |
 | --- | --- |
-| §23 ダイアログ | 通知ダイアログは角丸 16、課題名 20/500、締切は `error` 14/500、主要ボタンは 40px の filled、種別の選択は 56px のリスト行、送るダイアログのセルは角丸 12 のタイル |
-| §24 資料箱ページ | ドロワー面を `surface`、ヘッダー 56px（✕ は 40px の丸）、検索は **56px の filled フィールド**（`surface-container-high` / `corner-full`）、セクション見出しは 12/500、`.listViewCell` は左右 12px インセットの 64px 行・角丸 12・hover 8% |
-| §25 提出箱ページ | 同じヘッダー/面。`roundListSectionHeader` は 12/500、`.roundListItem` は 56px のカプセル、アイコン 32px、課題名 14/500、締切は 12/400 |
+| app bar | 高さ **64px**、✕ は 40×40 の丸（`corner-full`）、副題 12/500/16（`on-surface-variant`）、題 22/400/28（`on-surface`） |
+| search bar | **56px** / `corner-full` / `surface-container-high` / 入力 16/400/24/0.5、末尾の虫眼鏡は 40×40 |
+| section 見出し | 14/500/20/0.1（`label.large`）、余白は左右 12px インセット + `padding: 12px 24px 4px` |
+| list 行 | **56px**（supporting-text 付きは 72px）/ 左右 12px インセット / 角丸 0 → hover で **12px** + `on-surface` 8% / leading 24px / 本文 16/400/24/0.5 |
+| ペイン面 | `surface`、`.navBody` の上端は **132px**（app bar 64 + 検索 68 のぶん空ける。0 にすると行がヘッダーの下へ潜る） |
+
+実装で踏んだ点:
+
+- LoiLo は `.navHeader::after` に**白い帯**（`rgba(245,245,247,0.9)`）を敷く。ここを
+  `surface` に塗らないと、暗い面に白文字が乗って読めなくなる。
+- フォルダ / 課題のアイコンは `<img src="…svg">` の**絵そのもの**なので、
+  `mask` しても色は残る（マスクは `<img>` の内容を塗り替えない）。`filter:
+  brightness(0) saturate(100%)` でシルエットに落とし、暗い面では `invert(1)` で
+  明るくする。24px に縮めて leading icon として揃える。
+- 提出の状況アイコン（提出済み / 未提出 / 期限切れ）は**意味を持つ色**なので
+  シルエット化しない。
 
 `materialBox` 系のアイコンは `uiIcon_search_icon` → `search`、`uiIcon_close_28` → `close` で
 Material Symbols に置換済み（`scripts/gen-icons.mjs` の `MAP`）。
-
-**潰した罠**: LoiLo は `.navHeader::after` に `rgba(245, 245, 247, 0.9)` の半透明白を敷いて
-いる。ヘッダー本体を `surface` にしても、この擬似要素が**ライト用の白**のまま残るので、
-タイトルが白地に白で消える。`::after` も `surface` に塗り替えること。
 
 ## 既知の制約
 

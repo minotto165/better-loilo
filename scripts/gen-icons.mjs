@@ -21,6 +21,7 @@ const MAP = {
   uiIcon_chevron_bottom: "keyboard_arrow_down",
   uiIcon_chevron_top: "keyboard_arrow_up",
   uiIcon_chevron_right: "chevron_right",
+  materialBoxDialogFolderIcon: "folder",
   uiIcon_search_icon: "search",
   uiIcon_close_28: "close",
   uiIcon_chevron_left: "chevron_left",
