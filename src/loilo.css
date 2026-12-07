@@ -3078,12 +3078,17 @@ html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter .ellipsisText
   color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
 }
 
+/* title.medium, not title.large. A 380px side sheet is not an app bar: at
+   22px the two-line stack (12px course over a 28px title) reads as a banner
+   the size of the window and the eye lands on the wrong thing first. 16px
+   keeps the title above the 16px body text by weight, with the 12px course
+   line doing the hierarchy above it. */
 html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter .ellipsisText:last-child,
 html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter .ellipsisText:last-child {
-  font-size: 22px !important;
-  font-weight: 400 !important;
-  line-height: 28px !important;
-  letter-spacing: 0 !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 24px !important;
+  letter-spacing: 0.009375rem !important;
   color: var(--md-sys-color-on-surface, #e3e5f0) !important;
 }
 
