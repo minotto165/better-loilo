@@ -2036,8 +2036,8 @@ html[data-m3e-editor-tools] #loilo-m3e-editor-bar m3e-button-group {
 html[data-m3e-editor-tools] #loilo-m3e-editor-finger {
   display: inline-flex !important;
   position: absolute;
-  top: 15px;
-  left: var(--loilo-finger-left, 459px);
+  top: 11px;
+  left: var(--loilo-finger-left, 396px);
 }
 
 /* The expanded pen row is LoiLo's own 50px pill that appears in place of the

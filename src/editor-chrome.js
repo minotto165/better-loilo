@@ -135,8 +135,8 @@
     /* left: navigation + create */
     const back = buttonFor(scope, { sel: "[aria-label='戻る'], .desktopBackButton" });
     const add = buttonFor(scope, { sel: "[aria-label='カードを追加'], .editorSquareButton" });
-    const backBtn = back ? iconButton("arrow_back", "戻る", { variant: "tonal" }) : null;
-    const addBtn = add ? iconButton("add", "カードを追加", { variant: "filled" }) : null;
+    const backBtn = back ? iconButton("arrow_back", "戻る", { variant: "tonal", size: "medium" }) : null;
+    const addBtn = add ? iconButton("add", "カードを追加", { variant: "filled", size: "medium" }) : null;
     if (backBtn) backBtn.addEventListener("click", (e) => forward(back, e));
     if (addBtn) addBtn.addEventListener("click", (e) => forward(add, e));
 
@@ -177,6 +177,7 @@
     const sendBtn = send ? document.createElement("m3e-button") : null;
     if (sendBtn) {
       sendBtn.setAttribute("variant", "filled");
+      sendBtn.setAttribute("size", "medium");
       sendBtn.textContent = (send.textContent || "送る").trim() || "送る";
       sendBtn.addEventListener("click", (e) => forward(send, e));
     }
@@ -187,7 +188,7 @@
        pointer-events none), so the mirror offers its own way back to 指. It
        sits where LoiLo's pair used to be, just left of the pen row. */
     const finger = buttonFor(scope, { sel: ".fingerButton" });
-    const fingerEl = finger ? iconButton("touch_app", "指ツール", { variant: "tonal" }) : null;
+    const fingerEl = finger ? iconButton("touch_app", "指ツール", { variant: "tonal", size: "medium" }) : null;
     if (fingerEl) {
       fingerEl.id = "loilo-m3e-editor-finger";
       fingerEl.addEventListener("click", (e) => {
@@ -351,7 +352,7 @@
     }
     if (bar && expanded) {
       const rect = draw.getBoundingClientRect();
-      bar.style.setProperty("--loilo-finger-left", `${Math.round(rect.left - 62)}px`);
+      bar.style.setProperty("--loilo-finger-left", `${Math.round(rect.left - 72)}px`);
     }
   }
 
@@ -396,7 +397,7 @@
    * restarting the browser can keep the old build running (CSS is not cached,
    * JS is). Renaming the file busts it — this is `editor-chrome.js`, not
    * `editor.js` — and this stamp proves which build is live. */
-  document.documentElement.dataset.m3eEditorBuild = "build-1336";
+  document.documentElement.dataset.m3eEditorBuild = "build-1348";
 
   /* React re-renders the header on every tool change; one observer on the
    * body would fire constantly, so watch the editor scope only. */
