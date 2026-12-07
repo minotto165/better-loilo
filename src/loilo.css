@@ -1355,6 +1355,13 @@ html[data-m3e-accent] body .uiPopover .uiPopoverItem:hover {
 html[data-m3e-accent] body .uiPopover .uiPopoverItem:active {
   background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent) !important;
 }
+/* m3e-menu-item renders a disabled entry at 38% of on-surface. LoiLo dims it
+   with `inert`/`aria-disabled` only in its own light scheme, which the skin
+   overrides, so the label stayed at full strength. */
+html[data-m3e-accent] body .uiPopover .uiPopoverItem[aria-disabled="true"],
+html[data-m3e-accent] body .uiPopover .uiPopoverItem[data-inert="true"] {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent) !important;
+}
 /* The popover's corners are rounded by the container, so the first and last
    item take the inner radius (16 - 4). */
 html[data-m3e-accent] body .uiPopover .uiPopoverItem:first-child {
@@ -1436,10 +1443,11 @@ html[data-m3e-accent] body .uiPopoverTriInner {
   border-left-color: transparent !important;
   border-right-color: transparent !important;
 }
-/* LoiLo's tail is drawn at the wrapper's own left edge, so once we pin the
-   popover under a mirror button it no longer points at the trigger. An M3E
-   menu has no tail at all — drop it for the anchored popovers. */
-html[data-m3e-pop-anchor] body .uiPopoverWrapper .uiPopoverTri {
+/* An M3E menu has no tail. LoiLo draws one into every popover (a 10px CSS
+   triangle whose inline colour has to be repainted as well), and it sits at
+   the wrapper's own left edge, so it stops pointing at the trigger as soon as
+   the surface is anchored anywhere else. */
+html[data-m3e-accent] body .uiPopoverWrapper .uiPopoverTri {
   display: none !important;
 }
 
@@ -3082,6 +3090,15 @@ html[data-m3e-accent] body .submissionBox .navHeader .navButton {
   background-color: transparent !important;
   border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
   color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+/* LoiLo draws these glyphs for a 28px box and the generated mask fills
+   whatever box it is given (`mask-size: 100% 100%`), so the icons came out
+   17% larger than the Material app bar's 24px optical size. */
+html[data-m3e-accent] body .materialBox .navHeader .uiIcon,
+html[data-m3e-accent] body .submissionBox .navHeader .uiIcon {
+  width: 24px !important;
+  height: 24px !important;
 }
 
 html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter,
