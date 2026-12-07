@@ -3499,3 +3499,50 @@ html[data-m3e-accent] body .materialBox .searchButton .uiIcon {
   display: block !important;
   margin: 0 !important;
 }
+
+/* ---------------------------------------------------------------------------
+ * 24e. Segmented list
+ *
+ * `m3e-list variant="segmented"` (list/ListElement.ts:248-282) does not share
+ * a border: it separates the rows into blocks.
+ *   row gap          2px   (space25)
+ *   row container    surface
+ *   row shape        4px   (corner.extraSmall)
+ *   hover shape      12px  (corner.medium)
+ *   focus/selected   16px  (corner.large)
+ *   first/last edge  16px  (corner.large, the container shape)
+ * ------------------------------------------------------------------------- */
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell {
+  border: 0 !important;
+  margin: 0 !important;
+  border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+  padding: 8px 16px !important;
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  transition: border-radius var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)),
+    background-color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell + .listViewCell {
+  margin-top: 2px !important;
+}
+
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell:not(.listViewCell + .listViewCell) {
+  border-start-start-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border-start-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
+}
+
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell:not(:has(+ .listViewCell)) {
+  border-end-start-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border-end-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
+}
+
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell:hover {
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+}
+
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell[data-highlight="true"],
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell[aria-selected="true"] {
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  background-color: var(--md-sys-color-secondary-container, #343b4d) !important;
+}
