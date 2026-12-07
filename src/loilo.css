@@ -1587,8 +1587,9 @@ html [data-m3e-note-rail] {
      LoiLo's canvas, which keeps its own navy in every theme, so the rail
      carries a surface of its own: chrome stays readable and separated. */
   background-color: var(--md-sys-color-surface-container, #171a1f) !important;
-  /* one hairline so the panel reads as chrome over the canvas */
-  border-inline-end: 1px solid var(--md-sys-color-outline-variant, #44474f);
+  /* m3e separates a surface from its neighbour by colour, not by a rule. The
+     canvas keeps its navy in every theme, so the surface alone has to do it. */
+  border-inline-end: 0 !important;
   color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
   /* Align the *pill*, not the 56px hit box: the indicator is 32px tall and
      sits (56 - 32) / 2 = 12px below the item's top. Starting the first item at
@@ -1615,15 +1616,10 @@ html [data-m3e-note-rail] .mstMenu {
   overflow: visible !important;
 }
 /* Group divider, inset like m3e-divider inside a rail. */
-html [data-m3e-note-rail] .menu::before {
-  content: "";
-  display: block;
-  flex: 0 0 auto;
-  width: 64px;
-  height: 1px;
-  margin: 8px 0;
-  background-color: var(--md-sys-color-outline-variant, #44474f);
-}
+/* One rule between the two groups, the way m3e's rail blueprint draws it.
+   There is no rule under the back button: it belongs to the same top group as
+   the tools, and m3e separates groups by a divider only where the blueprint
+   has one. */
 html [data-m3e-note-rail] .mstMenu::before {
   content: "";
   display: block;
@@ -2755,7 +2751,7 @@ html[data-m3e-accent] body .testCardPopover .menuTitle {
 html[data-m3e-accent] body .thinkingToolModal {
   border-radius: 0 var(--md-sys-shape-corner-large, 16px)
     var(--md-sys-shape-corner-large, 16px) 0 !important;
-  border-inline-end: 1px solid var(--md-sys-color-outline-variant, #44474f) !important;
+  border-inline-end: 0 !important;
   background-color: var(--md-sys-color-surface-container, #171a1f) !important;
 }
 
@@ -2973,7 +2969,7 @@ html[data-m3e-accent] body .sendDialog {
 html[data-m3e-accent] body .sideDrawer,
 html[data-m3e-accent] body .submissionBox {
   background-color: var(--md-sys-color-surface-container, #171a1f) !important;
-  border-inline-end: 1px solid var(--md-sys-color-outline-variant, #44474f) !important;
+  border-inline-end: 0 !important;
   color: var(--md-sys-color-on-surface, #e3e5f0) !important;
 }
 
