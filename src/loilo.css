@@ -3253,8 +3253,12 @@ html[data-m3e-accent] body .submissionBox .roundListSection {
   margin: 0 !important;
 }
 
+html[data-m3e-accent] body .submissionBox .roundListSectionGroup {
+  gap: 8px !important;
+}
+
 html[data-m3e-accent] body .submissionBox .roundListSection + .roundListSection {
-  margin-top: 8px !important;
+  margin-top: 0 !important;
 }
 
 html[data-m3e-accent] body .submissionBox .roundListItem {
@@ -3381,4 +3385,96 @@ html[data-m3e-accent] body .timelineBody {
   box-sizing: border-box !important;
   padding: 132px 12px 24px !important;
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
+}
+
+/* Normalise the pane rhythm: m3e stacks a 36px section label on 72px rows
+   with no gaps and no separators, so any margin LoiLo leaves reads as a hole. */
+html[data-m3e-accent] body .materialBox .navBody > .materialBoxContents,
+html[data-m3e-accent] body .submissionBox .navBody > .roundListSectionGroup {
+  margin: 0 !important;
+  padding-top: 0 !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundList {
+  margin: 0 !important;
+  padding: 0 12px !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListSection {
+  padding: 0 !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListSectionHeader {
+  box-sizing: border-box !important;
+  height: 36px !important;
+  padding: 12px 12px 4px !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundListItem {
+  box-sizing: border-box !important;
+}
+
+/* LoiLo leaves `line-height: normal` on the row body, which drifts the first
+   line off the 24px baseline the list item uses. */
+html[data-m3e-accent] body .materialBox .listViewCellBody {
+  line-height: 24px !important;
+}
+
+/* Status badges are <img> artwork, so masking cannot recolor them. Flatten to
+   a silhouette the way the list's leading icons are drawn; the deadline text
+   already carries the semantic red. */
+html[data-m3e-accent] body .submissionBox .submissionBoxIcon {
+  width: 24px !important;
+  height: 24px !important;
+  filter: brightness(0) saturate(100%) !important;
+  opacity: 0.72 !important;
+}
+
+html[data-m3e-dark="true"] body .submissionBox .submissionBoxIcon {
+  filter: brightness(0) invert(1) !important;
+  opacity: 0.78 !important;
+}
+
+/* The row chevron is a navigation affordance, not part of the list item; keep
+   it at the icon size and let the state layer do the work. */
+html[data-m3e-accent] body .submissionBox .roundListItem .uiIcon_chevron_right,
+html[data-m3e-accent] body .materialBox .listViewCell .uiIcon_chevron_right {
+  width: 24px !important;
+  height: 24px !important;
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
+}
+
+/* m3e's drawer separates itself by surface, not by a hairline. */
+html[data-m3e-accent] body .materialBox .navBody,
+html[data-m3e-accent] body .submissionBox .navBody,
+html[data-m3e-accent] body .timelineBody {
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Section stacks in the panes read as one list: LoiLo's 22px flex gap opens a
+   hole between groups that m3e does not have. */
+html[data-m3e-accent] body .materialBox .materialBoxContents {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+html[data-m3e-accent] body .materialBox .listViewSection {
+  margin: 0 !important;
+}
+
+/* Status badge: m3e draws it as a filled token circle, not LoiLo's red disc
+   with a masked glyph. Keep the 16px size, take the colour from the role. */
+html[data-m3e-accent] body .submissionBox .submissionStatusBadge {
+  width: 16px !important;
+  height: 16px !important;
+  background-color: var(--md-sys-color-error, #ffb4ab) !important;
+  color: var(--md-sys-color-on-error, #690005) !important;
+  border: 2px solid var(--md-sys-color-surface, #0d0e12) !important;
+  box-sizing: content-box !important;
+}
+
+html[data-m3e-accent] body .submissionBox .submissionStatusBadge .maskedImage {
+  background-color: var(--md-sys-color-on-error, #690005) !important;
 }
