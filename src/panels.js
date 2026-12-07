@@ -227,6 +227,18 @@ function buildNotes() {
 /** ---------- submissions: panel roundListSectionGroup → m3e-list ---------- */
 
 function subsRoot() {
+  // The same list appears twice: inside the 提出箱 side sheet (its own route,
+  // /submissions) and inside the course panel (a top tab). Whichever is on
+  // screen owns the mirror, so the sheet wins while it is open.
+  // Read visibility off the sheet, never off the group: the group is
+  // display:none precisely because this mirror exists, so testing the group
+  // made the sheet fall back to the panel root and the mirror stopped
+  // tracking the rows that arrive after the first paint.
+  const sheet = document.querySelector(".submissionBox");
+  if (sheet && sheet.getClientRects().length) {
+    const group = sheet.querySelector(".navBody > .roundListSectionGroup");
+    if (group) return group;
+  }
   return document.querySelector(".coursePanel .navBody:not(.courseMenuBody) .roundListSectionGroup");
 }
 

@@ -1040,6 +1040,22 @@ html body #loilo-m3e-notes > m3e-list-action [slot="leading"] img {
 }
 
 /* --- submissions: panel section group → m3e-list mirror --- */
+/* The 提出箱 side sheet renders the same list, so the mirror mounts there
+   too. The sheet body is already inset by 12px per side, so the mirror only
+   has to carry that inset itself. */
+html[data-m3e-panels~="subs"] body .submissionBox .navBody > .roundListSectionGroup {
+  display: none !important;
+}
+html[data-m3e-panels~="subs"] body .submissionBox #loilo-m3e-subs {
+  padding: 0 12px 12px !important;
+}
+html[data-m3e-panels~="subs"] body .submissionBox #loilo-m3e-subs > .loilo-m3e-subs-heading {
+  padding: 16px 12px 4px !important;
+}
+html[data-m3e-panels~="subs"] body .submissionBox #loilo-m3e-subs > .loilo-m3e-subs-heading:first-child {
+  padding-top: 16px !important;
+}
+
 html[data-m3e-panels~="subs"] body .coursePanel .navBody:not(.courseMenuBody) > .roundListSectionGroup {
   display: none !important;
 }
@@ -3332,14 +3348,14 @@ html[data-m3e-accent] body .submissionBox .roundListItemInner {
 }
 
 html[data-m3e-accent] body .submissionBox .roundListItemColumn {
-  width: 24px !important;
-  height: 24px !important;
+  width: 40px !important;
+  height: 40px !important;
   margin: 0 !important;
 }
 
 html[data-m3e-accent] body .submissionBox .submissionBoxIcon {
-  width: 24px !important;
-  height: 24px !important;
+  width: 40px !important;
+  height: 40px !important;
 }
 
 html[data-m3e-accent] body .submissionBox .roundListItemBody {
@@ -3461,8 +3477,8 @@ html[data-m3e-accent] body .materialBox .listViewCellBody {
    a silhouette the way the list's leading icons are drawn; the deadline text
    already carries the semantic red. */
 html[data-m3e-accent] body .submissionBox .submissionBoxIcon {
-  width: 24px !important;
-  height: 24px !important;
+  width: 40px !important;
+  height: 40px !important;
   filter: brightness(0) saturate(100%) !important;
   opacity: 0.72 !important;
 }
