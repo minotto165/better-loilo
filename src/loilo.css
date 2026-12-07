@@ -3332,6 +3332,17 @@ html[data-m3e-accent] body .submissionBox .roundListItem:hover {
   ) !important;
 }
 
+/* Same rule as the material box: the pinned ends survive hover. */
+html[data-m3e-accent] body .submissionBox .roundList .roundListItem:not(.roundListItem + .roundListItem):hover {
+  border-start-start-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border-start-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
+}
+
+html[data-m3e-accent] body .submissionBox .roundList .roundListItem:not(:has(+ .roundListItem)):hover {
+  border-end-start-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border-end-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
+}
+
 html[data-m3e-accent] body .submissionBox .roundListItem[data-highlight="true"],
 html[data-m3e-accent] body .submissionBox .roundListItem[aria-selected="true"] {
   border-radius: var(--md-sys-shape-corner-large, 16px) !important;
@@ -3607,6 +3618,21 @@ html[data-m3e-accent] body .materialBox .listViewSection .listViewCell:not(:has(
 html[data-m3e-accent] body .materialBox .listViewSection .listViewCell:hover {
   border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
+}
+
+/* The pinned ends are listed again for the hover state. m3e reads the hover
+   shape through `var(--_list-item-{top,bottom}-container-shape, 12px)`, so a
+   first or last row keeps its 16px ends while it is hovered; our shorthand
+   `border-radius` above would otherwise flatten them to 12px and the corner
+   would visibly snap on hover (the isolated row and the last row of a group). */
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell:not(.listViewCell + .listViewCell):hover {
+  border-start-start-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border-start-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
+}
+
+html[data-m3e-accent] body .materialBox .listViewSection .listViewCell:not(:has(+ .listViewCell)):hover {
+  border-end-start-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border-end-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
 }
 
 html[data-m3e-accent] body .materialBox .listViewSection .listViewCell[data-highlight="true"],
