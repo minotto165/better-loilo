@@ -248,12 +248,37 @@
    * The draw row expands in place to 510px. While it is open LoiLo's own row
    * owns the popovers, so we step aside (the CSS swap is instant).
    */
+  /* LoiLo's buttons paint nothing on press — no ripple, no state layer — while
+   * the header cluster gets both from m3e-icon-button. Put the real thing in:
+   * each tile hosts an <m3e-ripple> aimed at its button, so a press runs the
+   * same blurred spring ripple the rest of the M3E components use (enter =
+   * motion.duration.long1, exit = medium3, opacity = 0.10, filter blur 20px).
+   */
+  function wireRipples(draw) {
+    [...draw.children].forEach((tile, i) => {
+      const button = tile.querySelector(".uiButton");
+      if (!button) return;
+      const id = button.id || (button.id = `loilo-m3e-pen-${i}`);
+      const extra = [...tile.querySelectorAll(":scope > m3e-ripple")];
+      const ripple = extra.shift();
+      extra.forEach((node) => node.remove());
+      if (ripple) {
+        if (ripple.getAttribute("for") !== id) ripple.setAttribute("for", id);
+        return;
+      }
+      const host = document.createElement("m3e-ripple");
+      host.setAttribute("for", id);
+      tile.append(host);
+    });
+  }
+
   function syncDrawRow(scope) {
     const draw = scope.querySelector(".editorDrawTools");
     const expanded = !!draw && draw.getBoundingClientRect().width > 300;
     const root = document.documentElement;
     if (expanded) root.setAttribute("data-m3e-editor-tools", "");
     else root.removeAttribute("data-m3e-editor-tools");
+    if (expanded && draw) wireRipples(draw);
     if (bar && expanded) {
       const rect = draw.getBoundingClientRect();
       bar.style.setProperty("--loilo-finger-left", `${Math.round(rect.left - 62)}px`);

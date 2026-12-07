@@ -2103,16 +2103,6 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div::before {
       var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
-/* Press answers with the squeeze the header's icon buttons get from their
-   ripple: the material contracts, the glyph stays put. */
-html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:active::before {
-  transform: scale(0.9);
-  background-color: color-mix(
-    in oklab,
-    var(--md-sys-color-on-surface) 10%,
-    var(--md-sys-color-secondary-container)
-  );
-}
 
 /* Only the two ends get the group's pill ends. The first wrapper is 48px wide
    (LoiLo gives it the collapse icon's padding), so it needs a wider inset on
@@ -2161,19 +2151,6 @@ html[data-m3e-editor-tools]
   .editorDrawTools
   > div:has(.uiButton[data-active="true"]:not(.editorDrawToolColorButton))::before {
   background-color: var(--md-sys-color-secondary) !important;
-  animation: m3e-tile-grow var(--md-sys-motion-spring-fast-effects, 150ms)
-    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
-}
-
-/* The armed tile's material grows into place, the way the nav rail's selection
-   indicator does, instead of simply switching colour. */
-@keyframes m3e-tile-grow {
-  from {
-    transform: scale(0.86);
-  }
-  to {
-    transform: scale(1);
-  }
 }
 
 html[data-m3e-editor-tools]
@@ -2224,8 +2201,6 @@ html[data-m3e-editor-tools]
   .editorDrawTools
   > div:has(.editorDrawToolColorButton[aria-pressed="true"])::before {
   background-color: var(--md-sys-color-secondary) !important;
-  animation: m3e-tile-grow var(--md-sys-motion-spring-fast-effects, 150ms)
-    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
 html[data-m3e-editor-tools]

@@ -389,11 +389,13 @@ DOM なので M3E コンポーネントに置き換えられる。
   描いており、ボタンに背景を塗ると mask で全部削られてしまう。包みの `div`
   は mask されていないので、そちらに塗ればアイコンは生きたままタイルが残る。
   この 2 つだけは `background-color: currentColor` でアイコンを描く。
-- タイルの塗りは **`::before`** に載せる。押したときに伸び縮みさせるのは
-  この層だけで、46px のボタンは 1px も動かさない（ポップオーバーの anchor が
-  ずれない）。押下は `scale(0.9)` + 10% の state layer、選択時は
-  `scale(0.86) → 1` の `m3e-tile-grow`（`fastEffects` = 150ms）で
-  ナビレールのインジケータと同じように「伸びて入る」。
+- タイルの塗りは **`::before`** に載せる。46px のボタンは 1px も動かさない
+  （ポップオーバーの anchor がずれない）。
+- 押したときの反応は**本家の `m3e-ripple` をそのまま挿す**。`src/editor.js` の
+  `wireRipples()` が各タイルに `<m3e-ripple for="...">` を置き、ボタンに id を
+  振る。ripple は `filter: blur(20px)` の円を `scale(0) → scale(4)` に広げる
+  もので、`long1` で入り `medium3` で抜ける（`RippleElement.ts`）。自前の
+  `scale()` や疑似アニメーションで真似すると「押した感」が別物になる。
 - 継ぎ目は `border: 1px solid transparent` + `background-clip: padding-box`
   で出す。レイアウトは 1px も変えず、塗りだけ 2px 内側に縮む。
   最初の包みだけ 48px 幅（折りたたみアイコンの padding ぶん）なので、
