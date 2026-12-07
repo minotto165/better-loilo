@@ -149,14 +149,22 @@
     toolbar.setAttribute("size", "medium");
     const wired = [];
     for (const tool of TOOLS) {
+      // The finger pair is unmounted while the pen row is open, so a mirror
+      // has to exist before its original does.
       const original = buttonFor(scope, tool);
-      if (!original) continue;
       const btn = iconButton(tool.icon, tool.label, { toggle: tool.toggle, size: "medium", variant: "tonal" });
       btn.__fwd = original;
       btn.__tool = tool;
       btn.addEventListener("click", (e) => {
+        // LoiLo re-renders the header (leaving pen mode rebuilds the finger
+        // pair), so the bound node can be detached. Re-resolve before pressing
+        // or the press lands on a node that is no longer in the document.
+        let src = btn.__fwd && btn.__fwd.isConnected ? btn.__fwd : null;
+        if (!src) src = buttonFor(editorScope(), tool);
+        if (!src) src = document.querySelector(tool.sel);
+        btn.__fwd = src;
         if (tool.popover) anchorPopover(btn);
-        forward(original, e);
+        forward(src, e);
         // LoiLo toggles/expands on click; re-read the state on the next frame.
         requestAnimationFrame(schedule);
       });
@@ -182,7 +190,10 @@
     const fingerEl = finger ? iconButton("touch_app", "指ツール", { variant: "tonal" }) : null;
     if (fingerEl) {
       fingerEl.id = "loilo-m3e-editor-finger";
-      fingerEl.addEventListener("click", (e) => forward(finger, e));
+      fingerEl.addEventListener("click", (e) => {
+        const src = finger.isConnected ? finger : buttonFor(editorScope(), { sel: ".fingerButton" });
+        forward(src, e);
+      });
       root.append(fingerEl);
     }
 

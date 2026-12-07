@@ -486,6 +486,10 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
   `element.click()` だけでは反応しないため、`forward()` は
   pointerdown → mousedown → pointerup → mouseup → click を
   元ボタンの矩形中心に対して順に投げている。
+- `手書き` を押すと指ピル（`.fingerButton` と `.fingerToggleButton`）は
+  **DOM から消える**。ミラーを「元ボタンがある時だけ作る」と、一度ペンに
+  入った後はミラーが無いままになり、二度とレーザーを選べなくなる。
+  ミラーは常に作り、押された時に元ボタンを引き直す（`src/editor.js`）。
 
 ### ペン列（ツール行）の色と選択
 
