@@ -2101,26 +2101,22 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover {
   ) !important;
 }
 
-/* The armed tool owns the tile, the way a selected chip in the group does. */
+/* The armed tool owns the tile, the way a selected chip in the group does.
+   `data-active` is the only flag that tracks "the tool the stylus will use":
+   `aria-pressed` stays behind on the last pen variant and `aria-checked` stays
+   on 手書き even after you switch to the eraser. Two of the wrappers also nest
+   the button one level deeper, so match descendants rather than children. */
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
-  > div:has(
-    > .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton),
-    > .uiButton[aria-checked="true"]:not(.editorDrawToolColorButton),
-    > .uiButton[data-active="true"]:not(.editorDrawToolColorButton)
-  ) {
+  > div:has(.uiButton[data-active="true"]:not(.editorDrawToolColorButton)) {
   background-color: var(--md-sys-color-secondary) !important;
 }
 
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
-  > div:has(
-    > .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton),
-    > .uiButton[aria-checked="true"]:not(.editorDrawToolColorButton),
-    > .uiButton[data-active="true"]:not(.editorDrawToolColorButton)
-  )
+  > div:has(.uiButton[data-active="true"]:not(.editorDrawToolColorButton))
   .uiButton {
   color: var(--md-sys-color-on-secondary) !important;
 }

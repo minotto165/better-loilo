@@ -185,14 +185,17 @@
       // popover (手書き / 線の太さ / 背景色 / その他) are armed with
       // `data-active` instead. Read both or those never look selected.
       const src = btn.__fwd;
-      // LoiLo uses three different spellings for "this tool is armed":
-      // `aria-pressed` (指/レーザー/手書き in the row), `aria-checked`
-      // (手書き in the header) and `data-active` (popover owners). Read all.
+      // LoiLo spells "armed" three ways. `data-active` is the only one that
+      // really follows the tool the stylus will use: `aria-pressed` lingers on
+      // the last pen variant and `aria-checked` stays on 手書き even while the
+      // eraser is armed. Prefer `data-active` when the element has it, and fall
+      // back to the others for the tools that never got one (指 / レーザー).
       const on =
         !!src &&
-        (src.getAttribute("aria-pressed") === "true" ||
-          src.getAttribute("aria-checked") === "true" ||
-          src.getAttribute("data-active") === "true");
+        (src.hasAttribute("data-active")
+          ? src.getAttribute("data-active") === "true"
+          : src.getAttribute("aria-pressed") === "true" ||
+            src.getAttribute("aria-checked") === "true");
       if (on) btn.setAttribute("selected", "");
       else btn.removeAttribute("selected");
     }
