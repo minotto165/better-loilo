@@ -670,6 +670,22 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
   `outline-variant` に。`.textCardDialog` は `--primaryBgColor` を使って
   いるので、キャリアであるポップオーバーと同じ面に揃える。
 
+### キャンバスのダイアログ（`src/loilo.css` §22）
+
+レールの各ボタンが開く LoiLo 自身の面を、その場で塗り替えている（popover は
+レールのボタンにアンカーし、シンキングツールは全高のドロワーなので、ミラー
+すると配置がずれる）。
+
+| 面 | クラス | 与えた形 |
+| --- | --- | --- |
+| テキストカードの色 | `.textCardDialog` / `.textCardDialogCell` / `…CellBox` | 40px の丸スウォッチ、セル 12px、hover 8%、回転ボタンは 40px の丸アイコンボタン |
+| テスト / アンケート | `.testCardPopover` | 168px 幅のメニュー、行 56px、アイコン 24px、ラベル 14/500 |
+| シンキングツール | `.thinkingToolModal` | 左ドロワー、ヘッダー 56px、バナーは画像 88px + リンクの flex、セルは 3 列のカード（12px 角丸） |
+| Web カード | `.addWebCardDialog` | 角丸 16px、URL 欄は 56px のフィールド、作成ボタンは 40px の filled |
+| カードを追加 | `.addCardDialog` | 88px 角のタイル、アイコン 32px、ラベル 12/500 |
+
+色スウォッチの色は LoiLo がインラインで書くので触らない（形だけ ours）。
+
 ## 既知の制約
 
 - **非公式**。ロイロのアップデートでクラス名や変数が変わると崩れうる。

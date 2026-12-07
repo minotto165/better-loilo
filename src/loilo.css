@@ -2532,3 +2532,419 @@ html[data-m3e-editor] .editorFooterItem .uiButton:hover {
 #loilo-m3e-note-fab[hidden] {
   display: none !important;
 }
+
+/* ======================================================================
+   §22  canvas dialogues
+
+   The rail's buttons open LoiLo's own surfaces: a colour grid for text
+   cards, a tiny popover for tests, a left drawer for thinking tools and a
+   web-card dialog. They are re-skinned in place — the popovers anchor to
+   the rail button and the drawer is full-height, so mirroring them would
+   only desynchronise the layout. Roles, shape and type follow m3e.
+   ====================================================================== */
+
+/* --- shared dialog chrome -------------------------------------------- */
+html[data-m3e-accent] body .addWebCardDialog,
+html[data-m3e-accent] body .thinkingToolModal {
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
+  border: 0 !important;
+  box-shadow: var(--md-sys-elevation-level2) !important;
+  overflow: hidden !important;
+}
+
+html[data-m3e-accent] body .addWebCardDialog .navHeader,
+html[data-m3e-accent] body .thinkingToolModal .navHeader {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 8px 0 4px !important;
+  background-color: transparent !important;
+  border-bottom: 0 !important;
+}
+
+html[data-m3e-accent] body .addWebCardDialog .navHeaderGrid,
+html[data-m3e-accent] body .thinkingToolModal .navHeaderGrid {
+  align-items: center !important;
+}
+
+html[data-m3e-accent] body .addWebCardDialog .navButton,
+html[data-m3e-accent] body .thinkingToolModal .navButton {
+  box-sizing: border-box;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  corner-shape: superellipse(1);
+  background-color: transparent !important;
+  color: var(--md-sys-color-primary, #b6c6ee) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+html[data-m3e-accent] body .addWebCardDialog .navButton:hover,
+html[data-m3e-accent] body .thinkingToolModal .navButton:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-primary, #b6c6ee) 8%,
+    transparent
+  ) !important;
+}
+
+/* --- web card dialog -------------------------------------------------- */
+html[data-m3e-accent] body .addWebCardDialogMain {
+  padding: 8px 20px 24px !important;
+  gap: 16px !important;
+  background-color: transparent !important;
+}
+
+html[data-m3e-accent] body .addUrlInputWrap {
+  box-sizing: border-box;
+  height: 56px !important;
+  padding: 0 16px !important;
+  display: flex !important;
+  align-items: center;
+  border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+  background-color: var(--md-sys-color-surface-container-highest, #33353b) !important;
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline, #8e9099);
+}
+
+html[data-m3e-accent] body .addUrlInputWrap input,
+html[data-m3e-accent] body .addUrlInputWrap textarea {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  letter-spacing: 0.5px !important;
+  outline: none !important;
+}
+
+html[data-m3e-accent] body .urlPasteMessageBalloon {
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: var(--md-sys-color-surface-container-highest, #33353b) !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  padding: 16px !important;
+}
+
+html[data-m3e-accent] body .createWebCardButton {
+  box-sizing: border-box;
+  height: 40px !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  corner-shape: superellipse(1);
+  background-color: var(--md-sys-color-primary, #b6c6ee) !important;
+  color: var(--md-sys-color-on-primary, #1a3059) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.1px !important;
+}
+
+html[data-m3e-accent] body .createWebCardButton[aria-disabled="true"],
+html[data-m3e-accent] body .createWebCardButton:disabled {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 12%,
+    transparent
+  ) !important;
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 38%,
+    transparent
+  ) !important;
+}
+
+/* --- text card colour grid ------------------------------------------- */
+html[data-m3e-accent] body .textCardDialog {
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
+  padding: 8px !important;
+}
+
+html[data-m3e-accent] body .textCardDialogCell {
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  padding: 8px !important;
+  background-color: transparent !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+html[data-m3e-accent] body .textCardDialogCell:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+/* The swatch keeps LoiLo's inline colour; only its shape is ours. */
+html[data-m3e-accent] body .textCardDialogCellBox {
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 auto !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  corner-shape: superellipse(1);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant, #44474f);
+}
+
+/* --- test / survey popover ------------------------------------------- */
+html[data-m3e-accent] body .testCardPopover {
+  width: 168px !important;
+  padding: 4px !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: var(--md-sys-color-surface-container, #171a1f) !important;
+  box-shadow: var(--md-sys-elevation-level2) !important;
+}
+
+html[data-m3e-accent] body .testCardPopover .testCardDialog {
+  width: 100% !important;
+  background: transparent !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 2px !important;
+}
+
+html[data-m3e-accent] body .testCardPopover .menuButton {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 56px !important;
+  padding: 0 12px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px !important;
+  border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+  background-color: transparent !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .testCardPopover .menuButton:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+html[data-m3e-accent] body .testCardPopover .menuButton img.menuButtonIcon {
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+}
+
+html[data-m3e-accent] body .testCardPopover .menuTitle {
+  width: auto !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  color: inherit !important;
+  text-align: start !important;
+}
+
+/* --- thinking tool drawer -------------------------------------------- */
+html[data-m3e-accent] body .thinkingToolModal {
+  border-radius: 0 var(--md-sys-shape-corner-large, 16px)
+    var(--md-sys-shape-corner-large, 16px) 0 !important;
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant, #44474f) !important;
+  background-color: var(--md-sys-color-surface-container, #171a1f) !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModalBody {
+  background-color: transparent !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModalBanner {
+  box-sizing: border-box;
+  height: 88px !important;
+  margin: 8px 12px 4px !important;
+  padding: 0 16px 0 0 !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
+  overflow: hidden;
+}
+
+html[data-m3e-accent] body .thinkingToolModalUsageLink {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  color: var(--md-sys-color-primary, #b6c6ee) !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModalContent {
+  padding: 8px 12px 24px !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr !important;
+  gap: 8px !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModalCell {
+  box-sizing: border-box;
+  width: auto !important;
+  height: auto !important;
+  padding: 8px 8px 12px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+html[data-m3e-accent] body .thinkingToolModalCell:hover {
+  background-color: var(--md-sys-color-surface-container-highest, #33353b) !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModalCellImage {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModalCellDesk {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.5px !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+}
+
+/* --- §22 refinements -------------------------------------------------- */
+/* Tighter colour grid: the swatch is the tap target, so the cell's own
+   padding only adds dead space. */
+html[data-m3e-accent] body .textCardDialog {
+  padding: 4px !important;
+}
+
+html[data-m3e-accent] body .textCardDialogCell {
+  padding: 4px !important;
+}
+
+html[data-m3e-accent] body .textCardDialogCellBox {
+  width: 40px !important;
+  height: 40px !important;
+}
+
+/* The banner is an image and a link side by side; without a flex row the
+   label runs under the image and gets clipped by the card's radius. */
+html[data-m3e-accent] body .thinkingToolModalBanner {
+  display: flex !important;
+  align-items: center;
+  gap: 12px !important;
+  padding: 0 16px 0 0 !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModalBannerImg {
+  flex: 0 0 88px !important;
+  width: 88px !important;
+  height: 88px !important;
+  overflow: hidden;
+}
+
+html[data-m3e-accent] body .thinkingToolModalBannerImg img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+html[data-m3e-accent] body .thinkingToolModalUsageLink {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+/* The orientation toggle sits under the colour grid as a plain white card. */
+html[data-m3e-accent] body .textCardDialogRotateButton {
+  box-sizing: border-box;
+  width: 40px !important;
+  height: 40px !important;
+  margin: 8px auto 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: transparent !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+html[data-m3e-accent] body .textCardDialogRotateButton:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+html[data-m3e-accent] body .textCardDialogRotateButton img,
+html[data-m3e-accent] body .textCardDialogRotateButton svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* --- card picker (editor header "+") --------------------------------- */
+html[data-m3e-accent] body .addCardDialog {
+  padding: 8px !important;
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  background-color: var(--md-sys-color-surface-container, #171a1f) !important;
+}
+
+html[data-m3e-accent] body .addCardButton {
+  box-sizing: border-box;
+  width: 88px !important;
+  height: 88px !important;
+  padding: 8px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px !important;
+  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  background-color: transparent !important;
+  color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+html[data-m3e-accent] body .addCardButton:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface, #e3e5f0) 8%,
+    transparent
+  ) !important;
+}
+
+html[data-m3e-accent] body .addCardIcon {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+html[data-m3e-accent] body .addCardButtonDesc {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.5px !important;
+  color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
+}
+
+html[data-m3e-accent] body .addTextCardButtonBox {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant, #44474f);
+}
