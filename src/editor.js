@@ -70,7 +70,18 @@
     if (!original) return;
     event.preventDefault();
     event.stopPropagation();
-    original.click();
+    // A bare `.click()` is not enough: LoiLo wires the finger/laser toggles on
+    // pointerdown/up, so the laser never flipped. Replay the whole press the
+    // way a real mouse would, anchored on the original's own rect.
+    const rect = original.getBoundingClientRect();
+    const x = Math.round(rect.left + rect.width / 2);
+    const y = Math.round(rect.top + rect.height / 2);
+    const base = { bubbles: true, cancelable: true, composed: true, pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y };
+    original.dispatchEvent(new PointerEvent("pointerdown", { ...base, buttons: 1 }));
+    original.dispatchEvent(new MouseEvent("mousedown", { ...base, buttons: 1 }));
+    original.dispatchEvent(new PointerEvent("pointerup", { ...base, buttons: 0 }));
+    original.dispatchEvent(new MouseEvent("mouseup", { ...base, buttons: 0 }));
+    original.dispatchEvent(new MouseEvent("click", { ...base, buttons: 0 }));
   }
 
   /** Anchor LoiLo's fixed popover to a mirror button (same contract as panels.js). */
@@ -180,22 +191,43 @@
 
   function syncSelected() {
     if (!bar) return;
+    const scope = editorScope();
+    // 指 and レーザー share one state on the editor (`data-finger-tool-type`):
+    // `aria-pressed` sticks to 指 even after the laser is armed, so the pair is
+    // read from that attribute instead of from the buttons themselves.
+    const fingerType = scope
+      ?.querySelector("[data-finger-tool-type]")
+      ?.getAttribute("data-finger-tool-type");
+
+    const penArmed =
+      editorScope()?.querySelector(".drawButton")?.closest("button, .uiButton, [role='button']")
+        ?.getAttribute("aria-checked") === "true";
+
     for (const btn of bar.querySelectorAll("m3e-icon-button[toggle]")) {
-      // LoiLo marks a toggle with `aria-pressed`, but the tools that own a
-      // popover (手書き / 線の太さ / 背景色 / その他) are armed with
-      // `data-active` instead. Read both or those never look selected.
-      const src = btn.__fwd;
-      // LoiLo spells "armed" three ways. `data-active` is the only one that
-      // really follows the tool the stylus will use: `aria-pressed` lingers on
-      // the last pen variant and `aria-checked` stays on 手書き even while the
-      // eraser is armed. Prefer `data-active` when the element has it, and fall
-      // back to the others for the tools that never got one (指 / レーザー).
-      const on =
-        !!src &&
-        (src.hasAttribute("data-active")
+      const tool = btn.__tool;
+      let src = btn.__fwd;
+      // LoiLo re-renders the header, so the bound node can go stale.
+      if (tool && (!src || !src.isConnected)) src = btn.__fwd = buttonFor(scope, tool);
+
+      let on = false;
+      if (tool && (tool.key === "finger" || tool.key === "laser")) {
+        // Arming the pen clears the finger/laser pill in LoiLo's own header,
+        // even though `data-finger-tool-type` keeps its last value.
+        on = !penArmed && fingerType === (tool.key === "finger" ? "finger" : "laser");
+      } else if (tool && tool.key === "draw") {
+        // 手書き keeps `data-active="true"` even when it is idle, so the armed
+        // flag is `aria-checked` for this one.
+        on = src?.getAttribute("aria-checked") === "true";
+      } else if (src) {
+        // `data-active` is the only flag that follows the tool the stylus will
+        // use: `aria-pressed` lingers on the last pen variant and
+        // `aria-checked` stays on 手書き even while the eraser is armed.
+        on = src.hasAttribute("data-active")
           ? src.getAttribute("data-active") === "true"
           : src.getAttribute("aria-pressed") === "true" ||
-            src.getAttribute("aria-checked") === "true");
+            src.getAttribute("aria-checked") === "true";
+      }
+
       if (on) btn.setAttribute("selected", "");
       else btn.removeAttribute("selected");
     }

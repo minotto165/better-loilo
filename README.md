@@ -472,6 +472,21 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
   `npm run icons`（マスク用）。
   拡張の読み込みにビルドを挟まないため。
 
+### ヘッダーの 指 / レーザー / 手書き
+
+この3つの「選択中」は**別々の場所**にある。
+
+- `指` と `レーザー` は LoiLo では1つのピル（セグメント）で、状態は
+  `data-finger-tool-type`（`finger` / `laser`）。**`aria-pressed` は指に
+  残り続ける**ので、押下属性で判断すると両方点いてしまう。
+- `手書き` は `aria-checked`。`data-active` は常に `true` なので使えない。
+- `手書き` を選ぶとロイロ側の指ピルは消える（`data-finger-tool-type` は
+  最後の値のまま）ので、手書きが armed のときは指/レーザーを非選択にする。
+- レーザーは **`pointerdown`/`pointerup` でしか切り替わらない**。
+  `element.click()` だけでは反応しないため、`forward()` は
+  pointerdown → mousedown → pointerup → mouseup → click を
+  元ボタンの矩形中心に対して順に投げている。
+
 ### ペン列（ツール行）の色と選択
 
 ロイロのペン列は、アイコンの上に**色付きのインライン SVG を重ねて**
