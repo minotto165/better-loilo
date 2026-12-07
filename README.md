@@ -312,7 +312,7 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 | 項目の高さ | 56px（ラベル無し） | インジケータ 32 + 上下 12 |
 | ラベル | 非表示（DOM には残す） | — |
 | グループ区切り | 64×1px、上下 8px | `m3e-divider` |
-| 締切チップ | 高さ 48px / 角丸 16px / 左右 20px / 間隔 16px | 本文参照 |
+| 締切チップ | 高さ 56px / ピル / 左右 24px / 間隔 20px | 本文参照 |
 | ゴミ箱・保存ピル | 48px のアイコンボタン / 24px のピル | `m3e-icon-button` / label |
 
 ロイロの実装に合わせて潰した点:
@@ -342,10 +342,15 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   `src/note.js` が `--desktopBackColor` を 1×1 canvas に塗って輝度を測り、
   `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
   チップと保存ピルは自前の面を持つのでテーマ色のまま。
-- 締切チップは Expressive 側に振った: 高さ 48px、角丸 16px、左右 20px、
-  要素間 16px、`surface-container-high` + 1px `outline-variant` + elevation 1、
-  hover で elevation 2。先頭に `event` のグリフ（`error` 色）を挿し、
-  ロイロが置いている 10×5 の空スペーサは 1×20px の縦罫線に置き換えた。
+- 締切チップは Expressive 側に振った: 高さ 56px の**ピル**（`corner-full`）、
+  枠線なし、左右 24px、要素間 20px、`surface-container-highest`、影なしで
+  hover すると `surface-container-high` に沈む。先頭に `event` のグリフ
+  （`error` 色）を挿し、時刻は `error` 14/500、課題名は 15/500。ロイロが
+  置いている 10×5 の空スペーサは、ピルでは間隔が役割を兼ねるので消した。
+- 右上のコース名 + ノート名も同じ 56px ピル（`surface-container`）に入れた。
+  以前は面を持たない 12px の 2 行が隅に浮いていて、チップと高さも揃って
+  いなかった。中身は label.large（14/500）と body.small（12/400、
+  `on-surface-variant`）で階層を付け、`top: 12px` でチップと帯を揃えている。
 
 ### FAB（`src/fab-kit.js` / `src/fab.js` / `src/note-fab.js`）
 

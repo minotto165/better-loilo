@@ -1799,31 +1799,26 @@ html [data-m3e-note-rail] .desktopTrashBox .loilo-m3e-ico {
    spacer LoiLo ships. */
 html .desktopHeader .submissionBoard {
   box-sizing: border-box;
-  height: 48px !important;
+  height: 56px !important;
   margin-top: 12px !important;
-  padding: 0 20px !important;
+  padding: 0 24px !important;
   display: inline-flex !important;
   align-items: center;
-  gap: 16px !important;
-  border: 1px solid var(--md-sys-color-outline-variant, #44474f) !important;
-  border-radius: 16px !important;
-  corner-shape: superellipse(1);
-  background-color: var(--md-sys-color-surface-container-high, #2b2d31) !important;
+  gap: 20px !important;
+  border: 0 !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: var(--md-sys-color-surface-container-highest, #36393e) !important;
   color: var(--md-sys-color-on-surface, #e6e1e5) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   line-height: 20px !important;
   letter-spacing: 0.1px !important;
-  box-shadow: var(--md-sys-elevation-level1, 0 1px 3px 1px rgb(0 0 0 / 0.15)) !important;
   transition:
     background-color var(--md-sys-motion-duration-short4, 200ms)
-      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    box-shadow var(--md-sys-motion-duration-short4, 200ms)
       var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
 }
 html .desktopHeader .submissionBoard:hover {
-  background-color: var(--md-sys-color-surface-container-highest, #36393e) !important;
-  box-shadow: var(--md-sys-elevation-level2, 0 2px 6px 2px rgb(0 0 0 / 0.15)) !important;
+  background-color: var(--md-sys-color-surface-container-high, #2b2d31) !important;
 }
 /* The leading glyph is injected by src/note.js as .loilo-m3e-ico. */
 html .desktopHeader .submissionBoard > .loilo-m3e-ico {
@@ -1832,12 +1827,10 @@ html .desktopHeader .submissionBoard > .loilo-m3e-ico {
   height: 20px;
   color: var(--md-sys-color-error, #ffb4ab);
 }
-/* LoiLo ships an empty 10x5 spacer between the time and the title. */
+/* LoiLo ships an empty 10x5 spacer between the time and the title. Inside a
+   pill the gap carries the grouping, so it collapses to nothing. */
 html .desktopHeader .submissionBoard > div:not([class]) {
-  flex: 0 0 auto;
-  width: 1px !important;
-  height: 20px !important;
-  background-color: var(--md-sys-color-outline-variant, #44474f);
+  display: none !important;
 }
 html .desktopHeader .submissionBoardTime {
   font-size: 14px !important;
@@ -1856,7 +1849,7 @@ html .desktopHeader .submissionBoardTitle {
   min-width: 0;
 }
 html .desktopHeader .submissionBoardTitle .ellipsisText {
-  font-size: 14px !important;
+  font-size: 15px !important;
   font-weight: 500 !important;
   line-height: 20px !important;
   letter-spacing: 0.1px !important;
@@ -1864,18 +1857,53 @@ html .desktopHeader .submissionBoardTitle .ellipsisText {
 }
 
 /* --- header: course + note name --------------------------------------- */
+/* LoiLo floats two 12px lines in the corner: no surface, 12px from the edge,
+   sitting 9px above the deadline chip's baseline. Give them the same tonal pill
+   as the chip so the header reads as one row of surfaces instead of loose text
+   on the canvas. */
+html .desktopHeader .userProfileV2 {
+  box-sizing: border-box;
+  top: 12px !important;
+  right: 16px !important;
+  height: 56px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px !important;
+  border: 0 !important;
+  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: var(--md-sys-color-surface-container-high, #2b2d31) !important;
+  transition:
+    background-color var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html .desktopHeader .userProfileV2:hover {
+  background-color: var(--md-sys-color-surface-container-highest, #36393e) !important;
+}
+html .desktopHeader .userProfileCourse {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px !important;
+  min-width: 0;
+}
+/* label.large for the course, body.small for the note line: a real hierarchy
+   instead of two equal 12px rows. */
 html .userProfileV2 .userProfileText {
-  font-size: 12px !important;
+  font-size: 14px !important;
   font-weight: 500 !important;
-  line-height: 16px !important;
-  letter-spacing: 0.5px !important;
-  /* the header sits on the canvas, not on the rail surface */
-  color: var(--loilo-rail-ink) !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  color: var(--md-sys-color-on-surface, #e6e1e5) !important;
+  white-space: nowrap;
+  text-align: start;
 }
 html .userProfileV2 .userProfileText + .userProfileText {
+  font-size: 12px !important;
   font-weight: 400 !important;
-  /* also painted on the canvas, not on a themed surface */
-  color: color-mix(in oklab, var(--loilo-rail-ink) 76%, transparent) !important;
+  line-height: 16px !important;
+  letter-spacing: 0.4px !important;
+  color: var(--md-sys-color-on-surface-variant, #a8abb5) !important;
 }
 
 /* --- save indicator: a small label pill -------------------------------- */
