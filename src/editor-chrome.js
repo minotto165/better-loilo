@@ -281,25 +281,39 @@
     });
   }
 
-  /* m3e's standard button group stretches the pressed button and squeezes its
-   * neighbours (`IconButtonElement.#handlePressedChange`): the press grows by
-   * 15% of its width times the number of neighbours, each neighbour gives up
-   * half of that, and the whole thing springs with `spring.fastSpatial`. Our
-   * pen tiles are plain divs, so the component's code never runs for them —
-   * this is the same arithmetic, run on the wrappers. */
-  /* m3e's standard group stretch, from `IconButtonElement.#handlePressedChange`:
-   * the held button grows by 15% of its width (8.4px at 56) and its neighbours
-   * pay for it — half each when both exist, all of it when there is only one.
-   * React swaps the row's children inside its own pointerdown handler (a swatch
-   * press selects and re-renders), which kills both `:active` and any inline
-   * style we set, so drive it from the pointer's position and re-assert it every
-   * frame until the finger lifts. */
+  /* m3e's button group stretches the pressed button and squeezes its neighbours
+   * (`IconButtonElement.#handlePressedChange`): the press grows by 15% of its
+   * width times the number of neighbours, each neighbour gives up half of that,
+   * and it springs with `spring.fastSpatial`. That code returns early for the
+   * `connected` variant we use, so the arithmetic is run here for two shapes:
+   * the real `m3e-icon-button`s in our bar, and LoiLo's plain divs in the pen
+   * row. The row is driven from the pointer's position and re-asserted every
+   * frame, because React swaps its children inside its own pointerdown handler
+   * (a swatch press selects and re-renders), which kills `:active` and any
+   * inline style written once. */
+  const STRETCH = 0.15;
+  const TILE = 56;
   let pressPoint = null;
+  let pressGroup = null;
   let pressFrame = 0;
 
-  function paintPressStretch() {
+  function stretchGroup() {
+    const { group, at } = pressGroup;
+    if (!group.isConnected) return stopPressStretch();
+    const buttons = [...group.children].filter((child) => child.tagName === "M3E-ICON-BUTTON");
+    if (at >= buttons.length) return stopPressStretch();
+    const neighbours = [buttons[at - 1], buttons[at + 1]].filter(Boolean);
+    if (!neighbours.length) return;
+    const shrink = (TILE * STRETCH) / (neighbours.length > 1 ? 2 : 1);
+    buttons.forEach((button, i) => {
+      if (i === at) button.style.width = `${TILE + shrink * neighbours.length}px`;
+      else if (neighbours.includes(button)) button.style.width = `${TILE - shrink}px`;
+    });
+  }
+
+  function stretchPenRow() {
     const draw = document.querySelector(".focusScope.editor .editorDrawTools");
-    if (!pressPoint || !draw || draw.getBoundingClientRect().width < 300) return stopPressStretch();
+    if (!draw || draw.getBoundingClientRect().width < 300) return false;
     const tiles = [...draw.children];
     const at = tiles.findIndex((tile) => {
       const r = tile.getBoundingClientRect();
@@ -308,25 +322,36 @@
     if (at >= 0) {
       const neighbours = [tiles[at - 1], tiles[at + 1]].filter(Boolean);
       if (neighbours.length) {
-        let shrink = (56 * 0.15) / (neighbours.length > 1 ? 2 : 1);
+        let shrink = (TILE * STRETCH) / (neighbours.length > 1 ? 2 : 1);
         // A neighbour can only give up its end padding: (56 - 24) / 2 = 16px.
-        shrink = Math.min(shrink, (56 - 24) / 2);
+        shrink = Math.min(shrink, (TILE - 24) / 2);
         tiles.forEach((tile, i) => {
           tile.style.setProperty("--loilo-press-grow", i === at ? `${shrink * neighbours.length}px` : "0px");
           tile.style.setProperty("--loilo-press-shrink", i !== at && neighbours.includes(tile) ? `${shrink}px` : "0px");
         });
       }
     }
-    pressFrame = requestAnimationFrame(paintPressStretch);
+    return true;
+  }
+
+  function paintPressStretch() {
+    pressFrame = 0;
+    if (pressGroup) stretchGroup();
+    else if (pressPoint && !stretchPenRow()) return stopPressStretch();
+    if (pressGroup || pressPoint) pressFrame = requestAnimationFrame(paintPressStretch);
   }
 
   function stopPressStretch() {
     pressPoint = null;
+    pressGroup = null;
     if (pressFrame) cancelAnimationFrame(pressFrame);
     pressFrame = 0;
     document.querySelectorAll(".focusScope.editor .editorDrawTools > div").forEach((tile) => {
       tile.style.removeProperty("--loilo-press-grow");
       tile.style.removeProperty("--loilo-press-shrink");
+    });
+    document.querySelectorAll("#loilo-m3e-editor-bar m3e-button-group > m3e-icon-button").forEach((button) => {
+      button.style.removeProperty("width");
     });
   }
 
@@ -336,9 +361,22 @@
     document.addEventListener(
       "pointerdown",
       (event) => {
+        const target = event.target;
+        const owner = target instanceof Element ? target.closest("m3e-button-group") : null;
+        if (bar && owner && bar.contains(owner)) {
+          const buttons = [...owner.children].filter((child) => child.tagName === "M3E-ICON-BUTTON");
+          const at = buttons.indexOf(target.closest("m3e-icon-button"));
+          if (at >= 0) {
+            pressGroup = { group: owner, at };
+            pressPoint = null;
+            if (!pressFrame) pressFrame = requestAnimationFrame(paintPressStretch);
+            return;
+          }
+        }
         const draw = document.querySelector(".focusScope.editor .editorDrawTools");
-        if (!draw || !draw.contains(event.target) || draw.getBoundingClientRect().width < 300) return;
+        if (!draw || !draw.contains(target) || draw.getBoundingClientRect().width < 300) return;
         pressPoint = { x: event.clientX, y: event.clientY };
+        pressGroup = null;
         if (!pressFrame) pressFrame = requestAnimationFrame(paintPressStretch);
       },
       true,
@@ -386,6 +424,8 @@
         clearInterval(poll);
         poll = setInterval(schedule, 300);
       }
+      /* Groups stretch even while the pen row is closed, so wire once per mount. */
+      wirePressStretch();
       syncSelected();
       syncDrawRow(scope);
     });

@@ -2002,6 +2002,24 @@ html[data-m3e-editor] .editorHeaderInner {
   --m3e-icon-button-end-end-shape: var(--md-sys-shape-corner-small, 8px);
 }
 
+/* A pill end makes its glyph read as if it sat too far out, so the icons at the
+   ends of a connected group are nudged a hair toward the inside. Two pixels is
+   what it takes at 56px with a 28px end radius. */
+#loilo-m3e-editor-bar m3e-button-group > m3e-icon-button:first-child m3e-icon {
+  translate: 2px 0;
+}
+
+#loilo-m3e-editor-bar m3e-button-group > m3e-icon-button:last-child m3e-icon {
+  translate: -2px 0;
+}
+
+/* `connected` returns early in m3e's own press handler, so the width change is
+   written by script and animated here — `spring.fastSpatial`, the same spring
+   the `standard` variant uses. */
+#loilo-m3e-editor-bar m3e-button-group > m3e-icon-button {
+  transition: width var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1)) !important;
+}
+
 /* LoiLo's icon buttons carry the pen/eraser selection colour on a span, and
    the mirror reads `aria-pressed` — but 手書き also opens a palette, so the
    mirror needs a pressed look that survives the 200ms React tick. M3E's tonal
