@@ -313,6 +313,7 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 | ラベル | 非表示（DOM には残す） | — |
 | グループ区切り | 64×1px、上下 8px | `m3e-divider` |
 | 締切チップ | 高さ 56px / ピル / 左右 24px / 間隔 20px | 本文参照 |
+| 余白の基準 | 端 24px / 積み間隔 8px / 帯 56px | `--loilo-chrome-inset` 他 |
 | ゴミ箱 | 48px のアイコンボタン（右上、コース名の下） | `m3e-icon-button` |
 
 ロイロの実装に合わせて潰した点:
@@ -330,10 +331,10 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 - `.uploadStatusButtonIconWrapper` は 50px 角の箱で、アイコンを差し替えても
   行の高さが 68px に膨らむ。32px に固定して 64px のリズムを揃えた。
 - `.desktopTrashBox` は 77px のイラスト + `position: fixed` の `left`/`top`
-  （ロイロが直接指定）。右下は FAB の場所になったので、`top: 76px / right:
-  16px` でコース名の下（ヘッダーの 56px 帯の 8px 下）へ移した。ロイロの
-  `left` と 12px/27px の margin が残ると `right` が無視されるので、
-  `left: auto` と `margin: 0` も一緒に上書きしている。
+  （ロイロが直接指定）。右下は FAB の場所になったので、コース名の下
+  （`inset + band + stack`）へ移した。ロイロの `left` と 12px/27px の
+  margin が残ると `right` が無視されるので、`left: auto` と `margin: 0` も
+  一緒に上書きしている。
 - 保存状態のピルは画面から外した（`display: none`）。キャンバスは常時保存で
   生徒が操作する状態ではないうえ、ゴミ箱と場所を取り合っていた。DOM には
   残るのでライブリージョンの読み上げは生きている。
@@ -346,6 +347,11 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   `src/note.js` が `--desktopBackColor` を 1×1 canvas に塗って輝度を測り、
   `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
   チップは自前の面を持つのでテーマ色のまま。
+- 浮いているクロームの余白は `--loilo-chrome-inset: 24px` /
+  `--loilo-chrome-stack: 8px` / `--loilo-chrome-band: 56px` の 3 つだけで決める。
+  FAB は右と下が同じ 24px、ヘッダーのコース名とゴミ箱は右端が FAB と揃い、
+  締切チップとコース名は上辺が揃い、ゴミ箱はコース名の帯の 8px 下。個別の
+  マジックナンバーは置かない。
 - 締切チップは Expressive 側に振った: 高さ 56px の**ピル**（`corner-full`）、
   枠線なし、左右 24px、要素間 20px、`surface-container-highest`、影なしで
   hover すると `surface-container-high` に沈む。先頭に `event` のグリフ

@@ -1769,8 +1769,8 @@ html [data-m3e-note-rail] .desktopTrashBox {
      text, 8px below its 56px band, still inside the canvas's top-right. LoiLo
      writes `left`/`top` inline, so `left` has to be released or the box wins on
      `right` and stays put. */
-  top: 76px !important;
-  right: 16px !important;
+  top: calc(var(--loilo-chrome-inset) + var(--loilo-chrome-band) + var(--loilo-chrome-stack)) !important;
+  right: var(--loilo-chrome-inset) !important;
   left: auto !important;
   bottom: auto !important;
   /* LoiLo's own 12px right / 27px bottom margins otherwise pull it off the
@@ -1811,8 +1811,8 @@ html [data-m3e-note-rail] .desktopTrashBox .loilo-m3e-ico {
    spacer LoiLo ships. */
 html .desktopHeader .submissionBoard {
   box-sizing: border-box;
-  height: 56px !important;
-  margin-top: 12px !important;
+  height: var(--loilo-chrome-band) !important;
+  margin-top: var(--loilo-chrome-inset) !important;
   padding: 0 24px !important;
   display: inline-flex !important;
   align-items: center;
@@ -1868,15 +1868,28 @@ html .desktopHeader .submissionBoardTitle .ellipsisText {
   color: var(--md-sys-color-on-surface, #e6e1e5) !important;
 }
 
+/* --- chrome grid ------------------------------------------------------- */
+/* One inset for every piece of floating chrome, so the header row, the trash
+   and the FAB share edges instead of each carrying its own magic number.
+   `--loilo-chrome-inset` is the distance from the window edge (right and
+   bottom for the FAB, right for the header, top for the header row) and
+   `--loilo-chrome-stack` is the gap between two stacked items in the same
+   column (the course line and the trash). */
+html {
+  --loilo-chrome-inset: 24px;
+  --loilo-chrome-stack: 8px;
+  --loilo-chrome-band: 56px;
+}
+
 /* --- header: course + note name --------------------------------------- */
 /* LoiLo floats two 12px lines in the corner. Keep them as plain text — no
    surface — but give them the header's type scale and align the block with the
    deadline chip's 56px band so the two read as one row. */
 html .desktopHeader .userProfileV2 {
   box-sizing: border-box;
-  top: 12px !important;
-  right: 16px !important;
-  height: 56px !important;
+  top: var(--loilo-chrome-inset) !important;
+  right: var(--loilo-chrome-inset) !important;
+  height: var(--loilo-chrome-band) !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center;
@@ -2485,8 +2498,8 @@ html[data-m3e-editor] .editorFooterItem .uiButton:hover {
 /* The host only decides *where* it sits; sizing and the menu come from
    `.loilo-m3e-fab-host` in fab.css (shared with the note-list FAB). */
 #loilo-m3e-note-fab {
-  right: 24px;
-  bottom: 96px;
+  right: var(--loilo-chrome-inset);
+  bottom: var(--loilo-chrome-inset);
 }
 
 /* Sit above the ゴミ箱 and the 保存済み pill rather than on them. */
