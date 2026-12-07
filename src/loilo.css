@@ -1377,7 +1377,9 @@ html[data-m3e-accent] body .uiPopover .uiPopoverItem:last-child {
    both the item list and each item, so a one-entry menu was just as wide as
    a five-entry one. Only menus are resized: popovers that carry a dialog
    keep their own width. */
-html[data-m3e-accent] body .uiPopover:has(> .uiPopoverItems) {
+html[data-m3e-accent] body .uiPopover:has(> .uiPopoverItems),
+html[data-m3e-accent] body .uiPopover:has(> .popoverMenu) {
+  box-sizing: border-box !important;
   width: fit-content !important;
   min-width: 112px !important;
   max-width: 280px !important;
@@ -1414,6 +1416,11 @@ html[data-m3e-accent] .popoverMenuItem:hover {
 }
 html[data-m3e-accent] .popoverMenuItemPager {
   color: var(--md-sys-color-on-surface-variant);
+}
+/* LoiLo pins the label box to 12px, which clips a 14px caption. */
+html[data-m3e-accent] .popoverMenuItemTitle {
+  height: auto !important;
+  line-height: 16px !important;
 }
 html[data-m3e-accent] .popoverMenuItemBackground {
   background-color: transparent !important;
