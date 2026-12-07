@@ -1943,6 +1943,18 @@ html .focusScope.editor .editorFooterItem {
    invisible; every click on the mirror is forwarded to it.
    -------------------------------------------------------------------------- */
 
+/* Hide LoiLo's header from the very first paint. `data-m3e-editor` is only set
+   once our bar is built (a few hundred ms of React + custom element upgrade
+   later), and that gap is long enough to see the raw chrome. The editor scope
+   exists in the same frame as the header it contains, so `:has()` closes the
+   window. The rule excludes the pen-row state instead of relying on source
+   order: both selectors carry `!important`, so being mutually exclusive is the
+   only thing that cannot be upset by a later edit. */
+html:not([data-m3e-editor-tools]):has(.focusScope.editor) .editorHeaderInner {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 html[data-m3e-editor] .editorHeaderInner {
   opacity: 0 !important;
   pointer-events: none !important;
