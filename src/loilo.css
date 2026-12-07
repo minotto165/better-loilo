@@ -3432,6 +3432,16 @@ html[data-m3e-accent] body .nav .navHeader {
 html[data-m3e-accent] body .nav .navHeader::after {
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
   background-image: none !important;
+  /* LoiLo masks this strip with a linear-gradient so the last 8px fade out.
+     Repainting the colour leaves the fade, which reads as a shadow under an
+     opaque bar. */
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+html[data-m3e-accent] body .nav .navHeader::before {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
 
 html[data-m3e-accent] body .timelineBody {
