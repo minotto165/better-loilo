@@ -37,9 +37,9 @@
       '.uiIcon_list_view, .uiIcon_grid_3x3, .uiIcon_grid_view',
     );
     return {
-      // Scope the create button to the note-list strip: the rail carries its own
-      // .navCreateButton (クラス参加コード入力).
-      create: button(".navHeaderNote .navCreateButton") || button(".navCreateButton"),
+      // Only the note-list strip qualifies: the note-canvas rail carries its own
+      // .navCreateButton and owns a separate FAB (src/note-fab.js).
+      create: button(".navHeaderNote .navCreateButton"),
       sort: button(".uiIcon_sort"),
       grid: viewIcon ? viewIcon.closest('[role="button"], [role="switch"], button') : null,
       reload: button(".uiIcon_reload"),
@@ -105,13 +105,23 @@
     // repaint the selected rail row away from LoiLo's blue brand.
   }
 
+  /**
+   * The note canvas and the card editor each own the bottom-right corner
+   * (the canvas has its own FAB in src/note-fab.js), so this one stands down
+   * there instead of stacking a second FAB on the same spot.
+   */
+  function relevant() {
+    if (document.querySelector("[data-m3e-note-rail]")) return false;
+    if (document.querySelector(".focusScope.editor")) return false;
+    const btns = originalButtons();
+    return !!(btns.create || btns.sort);
+  }
+
   function mount() {
     if (document.getElementById(HOST_ID)) return;
-
-    const btns = originalButtons();
-    // Only the note-list screen carries these; other screens keep LoiLo's own UI.
-    if (!btns.create && !btns.sort) return;
     if (!document.body) return;
+    if (!relevant()) return;
+    const btns = originalButtons();
 
     // The view toggle only exists on the note-list screen; its slot stays in
     // the menu even when missing so the order never shifts.
@@ -131,6 +141,12 @@
       mount();
       return;
     }
+
+    // One FAB per screen: hide this one while another screen owns the corner.
+    const show = relevant();
+    if (host.hidden === show) host.hidden = !show;
+    if (!show) return;
+
     // Re-bind if LoiLo re-rendered its buttons (labels/menus change per screen).
     const btns = originalButtons();
     for (const item of host.querySelectorAll("m3e-fab-menu-item[data-key]")) {

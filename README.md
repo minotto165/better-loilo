@@ -374,6 +374,19 @@ FAB は2画面にあるが、組み立ては `src/fab-kit.js` の `create()` 1�
   位置は `right: 24px / bottom: 96px`（保存ピルとゴミ箱の上）、
   カード編集画面（`.focusScope.editor`）では `hidden`。
 
+
+#### 展開時のモーフ
+
+- ホストは閉じた状態の 96px 角を確保し、FAB をその**右上**に置く（`align-items: flex-start` +
+  `justify-content: flex-end`）。`bottom` で置くと、96→56 に縮むとき円が下端に沿って滑る。
+- コンポーネント自身は `min-height` と `padding` を `spring.fastEffects`（150ms）でしか
+  動かさず、幅と角丸は瞬時に切り替わる。そのため `src/fab-kit.js` の `smoothMorph()` が
+  shadow root にシートを足し、`.base` を `inset: 0` で埋めて角丸と背景だけを
+  `spring.fastSpatial`（350ms, `cubic-bezier(0.27, 1.06, 0.18, 1)`）に載せ替えている。
+  ホスト側の `width`/`height`・グリフの `font-size` も同じ 350ms にして、4 つの動きを揃える。
+- 2 つの FAB は画面ごとに 1 つだけ出す。`src/fab.js` の `relevant()` が
+  `[data-m3e-note-rail]`（キャンバス）と `.focusScope.editor`（カード編集）を検出して
+  一覧用 FAB を `hidden` にする（キャンバスは `src/note-fab.js` が持つ）。
 ### ノートエディタのクローム（`src/editor-chrome.js`）
 
 カードを開いた編集画面。カードそのものは canvas だが、ヘッダーとフッターは

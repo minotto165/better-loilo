@@ -29,6 +29,45 @@
    * @property {Element|null} [target] Element whose click() performs the action.
    */
 
+  /**
+   * The component only animates `min-height` and `padding` (spring.fastEffects,
+   * 150ms) when it expands; the width comes from the host box and the container
+   * shape is swapped outright, so the square-to-circle morph reads as a jump.
+   * Re-time the shadow parts to the spatial spring so width, height, radius and
+   * glyph share one 350ms curve.
+   * @param {HTMLElement} fab
+   */
+  const smoothMorph = (fab) => {
+    if (fab.__loiloMorph) return;
+    const root = fab.shadowRoot;
+    if (!root) return;
+    fab.__loiloMorph = true;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`
+      /* Fill the host box exactly. The host owns the 96 -> 56 size and its own
+         spring; letting `.base` run its min-height spring on a second clock made
+         the painted circle trail the box by a few pixels mid-flight. */
+      :host {
+        position: relative;
+      }
+      .base,
+      .base.with-menu {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        height: auto;
+        min-height: 0 !important;
+        transition:
+          background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+          border-radius var(--loilo-fab-morph, 350ms cubic-bezier(0.27, 1.06, 0.18, 1)) !important;
+      }
+      .base.with-menu .wrapper {
+        transition: padding var(--loilo-fab-morph, 350ms cubic-bezier(0.27, 1.06, 0.18, 1)) !important;
+      }
+    `);
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  };
+
   /** @param {string} name @param {boolean} slotted */
   const glyph = (name, slotted) => {
     const el = document.createElement("m3e-icon");
@@ -77,6 +116,7 @@
     trigger.setAttribute("for", menu.id);
     trigger.append(glyph("add", false));
     fab.append(trigger);
+    smoothMorph(fab);
 
     host.append(menu, fab);
     return { host, menu, fab, trigger, entries };

@@ -21,6 +21,16 @@ html body .navCreateButton {
 .loilo-m3e-fab-host {
   position: fixed;
   z-index: 2147483000;
+  /* Reserve the closed FAB's square and place the FAB at its top-right corner.
+     The component only shrinks 96 -> 56 when it expands, so anchoring the host
+     at `bottom` would have the circle slide along the bottom edge; with the
+     square pinned and the FAB at `flex-start`/`flex-end` the circle grows out
+     of (and collapses back into) the corner the collapsed state leaves behind. */
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 96px;
+  height: 96px;
   /* Keep the host from swallowing clicks on the page behind it. */
   pointer-events: none;
 }
@@ -40,9 +50,13 @@ html body .navCreateButton {
      rectangle around the host and read as a halo in light mode. */
   box-shadow: none !important;
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.32));
+  /* Spatial motion for the size change (M3: spatial springs own size and
+     position, effect springs own color and opacity). 150ms effects spring made
+     the morph snappy; the shared 350ms curve also matches the shadow parts, see
+     smoothMorph() in fab-kit.js. */
   transition:
-    width var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)),
-    height var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)),
+    width var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1)),
+    height var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1)),
     filter var(--md-sys-motion-duration-short-4, 200ms)
       var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
 }
@@ -82,6 +96,12 @@ html body .navCreateButton {
   flex: 0 0 auto;
   width: 1em;
   height: 1em;
+  /* The slot's font-size (36px closed, 24px open) is what sizes the 1em box, so
+     animating the glyph's own font-size carries it along the same spring. */
+  transition:
+    font-size var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1)),
+    color var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .loilo-m3e-fab-host m3e-fab-menu-item m3e-icon {
