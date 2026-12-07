@@ -2016,7 +2016,12 @@ html[data-m3e-editor] .editorHeaderInner {
 /* `connected` returns early in m3e's own press handler, so the width change is
    written by script and animated here — `spring.fastSpatial`, the same spring
    the `standard` variant uses. */
+/* The width has to start from a number, not from `auto`: a `width` transition
+   from `auto` does not interpolate, so the tile would jump. 56px is the medium
+   icon button's own container height. */
 #loilo-m3e-editor-bar m3e-button-group > m3e-icon-button {
+  width: 56px;
+  flex: 0 0 auto;
   transition: width var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1)) !important;
 }
 
