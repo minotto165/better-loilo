@@ -3358,3 +3358,27 @@ html[data-m3e-dark="true"] body .materialBox .materialBoxContents .materialBoxDi
   filter: brightness(0) invert(1) !important;
   opacity: 0.78 !important;
 }
+
+/* The three side panes share one app bar. LoiLo paints `.navHeader::after`
+   with a translucent white strip that survives any scheme, so repaint both the
+   bar and its overlay, and give every pane body the same top inset. */
+html[data-m3e-accent] body .nav .navHeader {
+  box-sizing: border-box !important;
+  height: 64px !important;
+  min-height: 0 !important;
+  padding: 0 4px !important;
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  box-shadow: none !important;
+  border-bottom: 0 !important;
+}
+
+html[data-m3e-accent] body .nav .navHeader::after {
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  background-image: none !important;
+}
+
+html[data-m3e-accent] body .timelineBody {
+  box-sizing: border-box !important;
+  padding: 132px 12px 24px !important;
+  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+}
