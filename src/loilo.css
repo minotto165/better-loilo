@@ -1372,6 +1372,97 @@ html[data-m3e-accent] body .uiPopover .uiPopoverItem:last-child {
   border-end-start-radius: calc(var(--m3e-popover-radius, 16px) - 4px) !important;
   border-end-end-radius: calc(var(--m3e-popover-radius, 16px) - 4px) !important;
 }
+/* m3e sizes a menu to its content (min 112, max 280). LoiLo pins every
+   menu to `--uiPopoverWidth` (280 on the card menus) through min-width on
+   both the item list and each item, so a one-entry menu was just as wide as
+   a five-entry one. Only menus are resized: popovers that carry a dialog
+   keep their own width. */
+html[data-m3e-accent] body .uiPopover:has(> .uiPopoverItems) {
+  width: fit-content !important;
+  min-width: 112px !important;
+  max-width: 280px !important;
+}
+html[data-m3e-accent] body .uiPopover:has(> .uiPopoverItems) .uiPopoverItems,
+html[data-m3e-accent] body .uiPopover:has(> .uiPopoverItems) .uiPopoverItem {
+  min-width: 0 !important;
+}
+
+/* --- popover family 2: .popoverMenu, a horizontal strip of presets ----
+   LoiLo draws these as a row of cells separated by 1px #ccc borders, and
+   paints each cell bright white. Inside a themed .uiPopover that leaves a
+   row of light hairlines on the menu surface. An M3E container separates
+   its children with space, not lines, so the borders go and the cells
+   become 12px pills that fill on hover. The preset text colour
+   (--presetColor) is left alone: the same strip carries the colour swatches. */
+html[data-m3e-accent] .popoverMenu {
+  background-color: transparent !important;
+}
+html[data-m3e-accent] .popoverMenuItems > .popoverMenuItem,
+html[data-m3e-accent] .popoverMenuItemPager:first-child,
+html[data-m3e-accent] .popoverMenuItemPager:last-child {
+  border-right: 0 !important;
+  border-left: 0 !important;
+}
+html[data-m3e-accent] .popoverMenuItem {
+  border-radius: var(--md-sys-shape-corner-small, 8px);
+  corner-shape: superellipse(1);
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+html[data-m3e-accent] .popoverMenuItem:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+html[data-m3e-accent] .popoverMenuItemPager {
+  color: var(--md-sys-color-on-surface-variant);
+}
+html[data-m3e-accent] .popoverMenuItemBackground {
+  background-color: transparent !important;
+}
+html[data-m3e-accent] .popoverMenuItemBackground[data-selected="true"],
+html[data-m3e-accent] .popoverMenuItem[data-selected="true"] .popoverMenuItemBackground {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent) !important;
+  border-radius: var(--md-sys-shape-corner-small, 8px);
+}
+
+/* --- popover family 3: .uiPopoverIconItem, an icon-led option row -----
+   LoiLo ships a 44px icon column + 10px gaps + a 0.5px separator under
+   every row after the first. An M3E menu row is a 24px icon, 12px from the
+   edges, on a 44px row with 4px corners and no dividers; the label is
+   label.large, not a blue link. */
+html[data-m3e-accent] .uiPopoverIconItem {
+  grid-template-columns: 24px 1fr auto !important;
+  grid-gap: 12px !important;
+  min-height: 44px;
+  padding: 0 12px !important;
+  border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+  corner-shape: superellipse(1);
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+html[data-m3e-accent] .uiPopoverIconItem:not(:first-child):before {
+  display: none !important;
+}
+html[data-m3e-accent] .uiPopoverIconItem:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+html[data-m3e-accent] .uiPopoverIconItemIcon img,
+html[data-m3e-accent] .uiPopoverIconItemIcon .maskedImage {
+  width: 24px !important;
+  height: 24px !important;
+  max-height: 24px !important;
+}
+html[data-m3e-accent] .uiPopoverIconItemText {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  color: var(--md-sys-color-on-surface) !important;
+  margin-right: 0 !important;
+}
+html[data-m3e-accent] .uiPopoverIconItem[aria-disabled="true"] > .uiPopoverIconItemText {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent) !important;
+}
+
 /* LoiLo's own inline colours inside a popover item (13px/700 title,
    13px/400 lines) → an M3E menu entry: label.large + body.small. */
 html[data-m3e-accent] body .uiPopover .coursePeriodPopoverItemTitle {
