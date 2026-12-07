@@ -2460,74 +2460,14 @@ html[data-m3e-editor] .editorFooterItem .uiButton:hover {
    at 96px. The menu opens upward for the same reason.
    ========================================================================== */
 
+/* The host only decides *where* it sits; sizing and the menu come from
+   `.loilo-m3e-fab-host` in fab.css (shared with the note-list FAB). */
 #loilo-m3e-note-fab {
-  position: fixed;
   right: 24px;
   bottom: 96px;
-  z-index: 2147482000;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-  pointer-events: none;
 }
 
+/* Sit above the ゴミ箱 and the 保存済み pill rather than on them. */
 #loilo-m3e-note-fab[hidden] {
   display: none !important;
-}
-
-#loilo-m3e-note-fab > * {
-  pointer-events: auto;
-}
-
-/* Medium FAB: 56px, 24px glyph. The host must carry the width — the component
-   takes its height from the size class but not its width. */
-#loilo-m3e-note-fab m3e-fab {
-  /* 56px is the `small` FAB size; pinning it keeps both states (plus / close)
-     the same circle instead of letting the host shrink to its content. */
-  width: 56px !important;
-  height: 56px !important;
-  --m3e-fab-menu-item-icon-size: 24px;
-}
-
-#loilo-m3e-note-fab m3e-fab:hover {
-  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.36));
-}
-
-/* Size the glyph through the component's own token. Setting width/height on
-   the <m3e-icon> instead squeezes it inside the trigger's slot (it renders
-   4x24 and the plus disappears). */
-#loilo-m3e-note-fab m3e-fab m3e-icon,
-#loilo-m3e-note-fab m3e-fab-menu-item m3e-icon {
-  font-size: 24px !important;
-}
-
-/* The FAB's two icon slots sit in the same 24px of content, so the trigger's
-   glyph must not be allowed to shrink. */
-#loilo-m3e-note-fab m3e-fab m3e-icon {
-  flex: 0 0 auto !important;
-  width: 24px !important;
-  height: 24px !important;
-}
-
-
-/* The menu anchors itself above the FAB (`positionAnchor(…, "top-end")` in
-   FabMenuElement.show), so no inset is forced here — pinning it would freeze
-   the placement the component computes from the FAB's own rect. */
-#loilo-m3e-note-fab m3e-fab-menu {
-  max-height: 380px !important;
-  z-index: 2147482001;
-}
-
-/* The component sizes each item to its label, which leaves six ragged pill
-   widths stacked on the same right edge. One width for all of them reads as a
-   menu; the icon stays on the leading edge. */
-#loilo-m3e-note-fab m3e-fab-menu-item {
-  width: 200px !important;
-  justify-content: flex-start !important;
-}
-
-html[data-m3e-motion="reduced"] #loilo-m3e-note-fab m3e-icon,
-html[data-m3e-motion="reduced"] #loilo-m3e-note-fab m3e-fab {
-  transition-duration: 1ms !important;
 }

@@ -7,6 +7,9 @@
  * anything away: every item forwards a click to the rail button that owns the
  * tool, so LoiLo's own popover and state machine stay in charge.
  *
+ * Assembly, sizing and menu placement come from `fab-kit.js` — this file only
+ * decides *which* items exist and *when* the host is on screen.
+ *
  * The FAB hides while the card editor is open — that screen already carries a
  * 追加 button in its header, and the footer owns the bottom edge.
  */
@@ -14,7 +17,6 @@
   "use strict";
 
   const HOST_ID = "loilo-m3e-note-fab";
-  const MENU_ID = "loilo-m3e-note-fab-menu";
 
   /* Order matches `.menu .menuButton` in LoiLo's rail. */
   const TOOLS = [
@@ -26,76 +28,18 @@
     { icon: "quiz", label: "テスト" },
   ];
 
-  const icon = (name, size) => {
-    const el = document.createElement("m3e-icon");
-    el.setAttribute("name", name);
-    el.setAttribute("variant", "rounded");
-    if (size) el.style.setProperty("--m3e-icon-size", `${size}px`);
-    return el;
-  };
-
   /** The rail buttons in DOM order; LoiLo renders exactly six. */
   function railButtons() {
     return [...document.querySelectorAll("[data-m3e-note-rail] .menu .menuButton")];
   }
 
-  function build() {
-    const host = document.createElement("div");
-    host.id = HOST_ID;
-
-    const menu = document.createElement("m3e-fab-menu");
-    menu.id = MENU_ID;
-
-    TOOLS.forEach((tool, index) => {
-      const item = document.createElement("m3e-fab-menu-item");
-      item.dataset.index = String(index);
-      const glyph = icon(tool.icon);
-      glyph.setAttribute("slot", "icon");
-      item.append(glyph);
-      item.append(document.createTextNode(tool.label));
-      menu.append(item);
-    });
-
-    const fab = document.createElement("m3e-fab");
-    fab.setAttribute("variant", "primary");
-    fab.setAttribute("size", "small");
-    fab.setAttribute("aria-label", "カードを追加");
-
-    // The trigger owns the whole interaction: it sets aria-haspopup /
-    // aria-expanded / aria-controls on the FAB, swaps the plus for the
-    // built-in close glyph while open, and hands `show()` the FAB so the
-    // menu anchors itself above it (`positionAnchor(this, trigger, "top-end")`).
-    const trigger = document.createElement("m3e-fab-menu-trigger");
-    trigger.setAttribute("for", MENU_ID);
-    trigger.append(icon("add"));
-    fab.append(trigger);
-
-    host.append(menu, fab);
-    return host;
-  }
-
+  /** Point every item at its rail button, in rail order. */
   function bind(host) {
     const buttons = railButtons();
-    for (const item of host.querySelectorAll("m3e-fab-menu-item")) {
-      const index = Number(item.dataset.index);
-      const target = buttons[index] || null;
-      item.__fwd = target;
-      if (target) item.removeAttribute("disabled");
-      else item.setAttribute("disabled", "");
+    for (const item of host.querySelectorAll("m3e-fab-menu-item[data-key]")) {
+      const target = buttons[Number(item.dataset.key)] || null;
+      window.__loiloFabKit.rebind(item, target);
     }
-    // m3e-fab-menu-item has no click command of its own here: forward once,
-    // then let the menu collapse on its own (the component does that on
-    // activation).
-    if (host.__bound) return;
-    host.__bound = true;
-    host.addEventListener("click", (event) => {
-      const item = event.target.closest("m3e-fab-menu-item");
-      if (!item) return;
-      const target = item.__fwd;
-      if (!target) return;
-      event.preventDefault();
-      target.click();
-    });
   }
 
   function mounted() {
@@ -106,10 +50,20 @@
     if (mounted()) return null;
     if (!document.querySelector("[data-m3e-note-rail]")) return null;
     if (!document.body) return null;
-    const host = build();
-    document.body.append(host);
-    bind(host);
-    return host;
+    const spec = window.__loiloFabKit.create({
+      id: HOST_ID,
+      size: "large",
+      label: "カードを追加",
+      items: TOOLS.map((tool, index) => ({
+        key: String(index),
+        icon: tool.icon,
+        label: tool.label,
+        target: null,
+      })),
+    });
+    document.body.append(spec.host);
+    bind(spec.host);
+    return spec.host;
   }
 
   function sync() {

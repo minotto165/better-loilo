@@ -347,27 +347,32 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   hover で elevation 2。先頭に `event` のグリフ（`error` 色）を挿し、
   ロイロが置いている 10×5 の空スペーサは 1×20px の縦罫線に置き換えた。
 
-### キャンバス画面の FAB（`src/note-fab.js`）
+### FAB（`src/fab-kit.js` / `src/fab.js` / `src/note-fab.js`）
 
-ノート画面で「カードを追加する」唯一の入口はレールの 6 ツールに散っている。
-FAB を 1 つ置き、`m3e-fab-menu` に同じ 6 ツールを並べて 1 つの主アクションに
-まとめた（プラス = カードを追加）。各項目はレールのボタンへクリックを転送する
-だけで、ツールのポップオーバーもロイロの状態機械もそのまま動く。
+FAB は2画面にあるが、組み立ては `src/fab-kit.js` の `create()` 1か所だけ。
+`fab.js`（ノート一覧）と `note-fab.js`（キャンバス）は「どの項目を並べるか」と
+「どこに置くか」だけを決める。
 
-- `m3e-fab variant="primary" size="medium"`（56px / 24px グリフ）。ホストに
-  幅を書かないと 80px の loaf になるので `width: 56px` を明示。
-- **`m3e-fab-menu-trigger` は使えない**: medium の FAB の中では
-  `display: contents` になり、グリフのレイアウトボックスが 0×0 になって
-  プラスが描かれない。FAB 自身にクリックを付け、`menu.toggle(fab)` を呼び、
-  `toggle` イベントで `aria-expanded` を同期している（開いている間は
-  アイコンが 45° 回って × になる）。
-- メニュー項目は既定だとラベル幅に合わせて 122〜192px とバラバラで、右端だけ
-  揃った不揃いのピルになる。全部 200px に固定してメニューとして読ませる。
-- 位置は `right: 24px / bottom: 96px`。右下は保存ピル（下から 27〜51px）と
-  ゴミ箱（27〜75px）がロイロの fixed で占有しているので、その上に逃がした。
-  メニューも上方向に開く（`inset: auto 24px 172px auto`）。
-- カード編集画面（`.focusScope.editor`）では `hidden`。あちらはヘッダーに
-  追加ボタンがあり、フッターが下端を専有している。
+- どちらも `m3e-fab variant="primary" size="large"`（96px / 36px グリフ）+
+  `m3e-fab-menu-trigger`。トリガが `aria-haspopup` / `aria-expanded` /
+  `aria-controls` を張り、開いている間はグリフを内蔵の × に差し替え、
+  `show(fab)` に FAB を渡して `positionAnchor(this, trigger, "top-end")` で
+  メニューを FAB の直上に置かせる。
+- **`size` は small=56 / medium=80 / large=96**（`fab/styles/FabSizeToken.ts`）。
+  ホストに幅を書かないと 80×96 の loaf になるので、`fab.css` で
+  閉=96×96・開=56×56（×ボタンの円）を明示している。展開時に
+  `min-height: 56px` と角丸しか変えないのが本家なので、幅を96で固定したままに
+  すると × が 96×56 の楕円になる。
+- メニュー項目の幅・寄せ・メニューの位置は**一切指定しない**。本家は
+  `min-width: 112px` / 中央寄せ / ラベル幅に応じた可変幅なので、
+  指定すると「右端だけ揃った不揃いのピル」か「全部同じ幅の箱」になる。
+- グリフは `flex: 0 0 auto` + `width/height: 1em`。FAB は icon スロットを
+  2つ（既定 + close-icon）持つので、flex 収縮を止めないと 4×24 に潰れる。
+- キャンバスの FAB は項目がレールの 6 ツール（カメラ / テキスト / Web /
+  ファイル / シンキングツール / テスト）。各項目はレールのボタンへクリックを
+  転送するだけで、ポップオーバーもロイロの状態機械もそのまま動く。
+  位置は `right: 24px / bottom: 96px`（保存ピルとゴミ箱の上）、
+  カード編集画面（`.focusScope.editor`）では `hidden`。
 
 ### ノートエディタのクローム（`src/editor-chrome.js`）
 
@@ -660,9 +665,8 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
   キャレットとインクが canvas 側に描かれるため隠れてしまう。
   調査用の `src/probe-canvas.js` は manifest からは外してある。
 - アイコンは未設定（Chrome の既定アイコン）。
-- FAB のサイズは `src/fab.css` でホストを明示的に 96×96 にしている。
-  `@m3e/web` の FAB は高さだけ size クラス、幅はホスト依存なので、
-  指定しないと 80×96 の loaf になる。
+- FAB はホストの幅を明示する必要がある（`@m3e/web` の FAB は高さだけ
+  size クラス、幅はホスト依存）。閉 96×96 / 開 56×56 を `fab.css` で固定。
 
 ## 構成
 
@@ -674,8 +678,10 @@ src/
   icons.generated.css   アイコンのマスク差し替え（自動生成）
   icons-register.js     m3e-icon へのアイコン登録（weight 500、自動生成）
   loilo.css             形状・状態・エレベーション・モーション・ダークの上書き
-  fab.css               FAB の配置とメニューのアンカー、元ボタンの非表示
-  fab.js                FAB の組み立てと元ボタンへのクリック転送（MAIN world）
+  fab.css               FAB ホストの共通スタイル、元ボタンの非表示
+  fab-kit.js            FAB の組み立て（create / rebind、MAIN world）
+  fab.js                ノート一覧の FAB と元ボタンへの転送（MAIN world）
+  note-fab.js           キャンバスの FAB（レールの 6 ツール、MAIN world）
   rail.js               左レールの m3e-nav-menu mirror（MAIN world）
   tabs.js               上部タブバーの m3e-nav-bar mirror（MAIN world）
   account.js            右上アカウント mirror（MAIN world）

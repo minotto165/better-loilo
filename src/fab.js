@@ -10,7 +10,6 @@
   "use strict";
 
   const HOST_ID = "loilo-m3e-fab";
-  const MENU_ID = "loilo-m3e-fab-menu";
   const THEME_ID = "loilo-m3e-theme";
 
   /** Seed colours, mirrored from scripts/gen-tokens.mjs. */
@@ -24,14 +23,6 @@
   };
 
   /** @typedef {{key:string, icon:string, label:string, el:Element|null}} Action */
-
-  const icon = (name) => {
-    const i = document.createElement("m3e-icon");
-    i.setAttribute("name", name);
-    i.setAttribute("variant", "rounded");
-    i.setAttribute("slot", "icon");
-    return i;
-  };
 
   /** @returns {Record<string, Element|null>} */
   function originalButtons() {
@@ -65,58 +56,15 @@
     return text || aria || fallback;
   }
 
-  /** Fire LoiLo's own handler without stealing the node. */
-  function forward(el) {
-    if (!el) return;
-    el.click();
-  }
-
-  function build(btns) {
-    const host = document.createElement("div");
-    host.id = HOST_ID;
-
-    const menu = document.createElement("m3e-fab-menu");
-    menu.id = MENU_ID;
-
-    /** @type {[string, string, string, Element|null][]} */
-    const actions = [
-      ["create", "note_add", labelOf(btns.create, "新しいノート"), btns.create],
-      ["sort", "sort", labelOf(btns.sort, "並び替え"), btns.sort],
-      ["grid", "grid_view", labelOf(btns.grid, "表示を切り替え"), btns.grid],
-      ["reload", "refresh", labelOf(btns.reload, "再読み込み"), btns.reload],
-      ["more", "more_horiz", labelOf(btns.more, "その他の操作"), btns.more],
-    ];
-
-    // The view toggle only exists on the note-list screen; keep its slot in the
-    // menu even when it is missing so the order never shifts.
-    for (const [key, iconName, label, target] of actions) {
-      if (!target && key !== "grid") continue;
-      const item = document.createElement("m3e-fab-menu-item");
-      item.dataset.action = key;
-      item.__fwd = target || null;
-      item.append(icon(iconName));
-      item.__label = document.createTextNode(label);
-      item.append(item.__label);
-      item.addEventListener("click", () => forward(item.__fwd));
-      if (!target) item.setAttribute("disabled", "");
-      menu.append(item);
-    }
-
-    const fab = document.createElement("m3e-fab");
-    fab.setAttribute("variant", "primary");
-    fab.setAttribute("size", "large");
-    fab.setAttribute("aria-label", "操作メニューを開く");
-
-    const trigger = document.createElement("m3e-fab-menu-trigger");
-    trigger.setAttribute("for", MENU_ID);
-    const triggerIcon = document.createElement("m3e-icon");
-    triggerIcon.setAttribute("name", "add");
-    triggerIcon.setAttribute("variant", "rounded");
-    trigger.append(triggerIcon);
-    fab.append(trigger);
-
-    host.append(menu, fab);
-    return host;
+  /** The five note-list actions, resolved against LoiLo's current DOM. */
+  function menuItems(btns) {
+    return [
+      { key: "create", icon: "note_add", label: labelOf(btns.create, "新しいノート"), target: btns.create },
+      { key: "sort", icon: "sort", label: labelOf(btns.sort, "並び替え"), target: btns.sort },
+      { key: "grid", icon: "grid_view", label: labelOf(btns.grid, "表示を切り替え"), target: btns.grid },
+      { key: "reload", icon: "refresh", label: labelOf(btns.reload, "再読み込み"), target: btns.reload },
+      { key: "more", icon: "more_horiz", label: labelOf(btns.more, "その他の操作"), target: btns.more },
+    ].filter((item) => item.target || item.key === "grid");
   }
 
   /**
@@ -165,7 +113,15 @@
     if (!btns.create && !btns.sort) return;
     if (!document.body) return;
 
-    document.body.append(build(btns));
+    // The view toggle only exists on the note-list screen; its slot stays in
+    // the menu even when missing so the order never shifts.
+    const spec = window.__loiloFabKit.create({
+      id: HOST_ID,
+      size: "large",
+      label: "操作メニューを開く",
+      items: menuItems(btns),
+    });
+    document.body.append(spec.host);
     syncTheme();
   }
 
@@ -177,16 +133,13 @@
     }
     // Re-bind if LoiLo re-rendered its buttons (labels/menus change per screen).
     const btns = originalButtons();
-    for (const item of host.querySelectorAll("m3e-fab-menu-item[data-action]")) {
-      const key = item.dataset.action;
-      const target = btns[key];
-      item.__fwd = target || null;
-      if (item.__label && target) item.__label.nodeValue = labelOf(target, item.__label.nodeValue);
-      if (!target) {
-        item.setAttribute("disabled", "");
-      } else {
-        item.removeAttribute("disabled");
-      }
+    for (const item of host.querySelectorAll("m3e-fab-menu-item[data-key]")) {
+      const target = btns[item.dataset.key] || null;
+      window.__loiloFabKit.rebind(
+        item,
+        target,
+        target ? labelOf(target, item.__label?.nodeValue ?? "") : undefined,
+      );
     }
   }
 

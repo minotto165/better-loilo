@@ -13,89 +13,93 @@ html body .navCreateButton {
   display: none !important;
 }
 
-/* ---------- FAB host ---------- */
+/* ---------- FAB host (shared by both FABs) ---------- */
 
-#loilo-m3e-fab {
+/* Assembly lives in src/fab-kit.js; only geometry shared by every FAB is here.
+   The component takes its height from the `size` class but its width from the
+   host box, so the host has to state both. */
+.loilo-m3e-fab-host {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
   z-index: 2147483000;
-  display: block;
   /* Keep the host from swallowing clicks on the page behind it. */
   pointer-events: none;
 }
 
-#loilo-m3e-fab > * {
+.loilo-m3e-fab-host[hidden] {
+  display: none !important;
+}
+
+.loilo-m3e-fab-host > * {
   pointer-events: auto;
 }
 
-#loilo-m3e-fab m3e-theme {
-  display: contents;
+.loilo-m3e-fab-host m3e-fab {
+  --m3e-elevation-level: 3;
+
+  /* A filter shadow follows the painted shape; a box-shadow would draw a
+     rectangle around the host and read as a halo in light mode. */
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.32));
+  transition:
+    width var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)),
+    height var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)),
+    filter var(--md-sys-motion-duration-short-4, 200ms)
+      var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
 }
 
-/* Large FAB: 96x96 with a 28px squircle corner and a 36px glyph.
-   The component takes its height from the size class but its width from the
-   host box, so an unspecified width renders an 80x96 loaf. */
-#loilo-m3e-fab m3e-fab m3e-icon {
-  width: 36px !important;
-  height: 36px !important;
-  font-size: 36px !important;
+/* Closed: the size class's own square. Open: the close button's 56px circle.
+   The component only sets `min-height: 56px` + full corners when expanded, so
+   pinning the width at the closed value is what made the × a 96x56 oval. */
+.loilo-m3e-fab-host m3e-fab[size="large"] {
+  width: 96px !important;
+  height: 96px !important;
 }
 
-#loilo-m3e-fab m3e-fab-menu-item m3e-icon {
+.loilo-m3e-fab-host m3e-fab[size="large"][aria-expanded="true"] {
+  width: 56px !important;
+  height: 56px !important;
+}
+
+.loilo-m3e-fab-host m3e-fab[size="small"],
+.loilo-m3e-fab-host m3e-fab[size="medium"][aria-expanded="true"] {
+  width: 56px !important;
+  height: 56px !important;
+}
+
+.loilo-m3e-fab-host m3e-fab[size="medium"] {
+  width: 80px !important;
+  height: 80px !important;
+}
+
+.loilo-m3e-fab-host m3e-fab:hover {
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.38));
+}
+
+/* The glyph inherits its size from the FAB's icon slot; `flex: none` is what
+   keeps the two slots (default + close-icon) from sharing one 24px box and
+   squeezing the plus to 4px. */
+.loilo-m3e-fab-host m3e-fab m3e-icon {
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+}
+
+.loilo-m3e-fab-host m3e-fab-menu-item m3e-icon {
   width: 24px;
   height: 24px;
   font-size: 24px;
 }
 
-#loilo-m3e-fab m3e-fab {
-  --m3e-elevation-level: 3;
-  --m3e-fab-icon-size: 36px;
-  width: 96px !important;
-  height: 96px !important;
-
-  /* A filter shadow follows the painted circle; a box-shadow would draw a
-     rectangle around the 56px host and read as a halo in light mode. */
-  box-shadow: none !important;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.32));
-  transition:
-    border-radius var(--md-sys-motion-spring-fast-effects, 150ms cubic-bezier(0.31, 0.94, 0.34, 1)),
-    filter var(--md-sys-motion-duration-short-4, 200ms)
-      var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
-}
-
-/* Expressive: the FAB settles from a squircle back to a full round on hover. */
-#loilo-m3e-fab m3e-fab:hover {
-  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.38));
-}
-
-#loilo-m3e-fab m3e-fab-menu {
-  /* Anchor the menu to the FAB ourselves: the component's own inset math
-     resolves against the viewport and lands off-screen in some layouts. */
-  position: fixed !important;
-  inset: auto 24px 132px auto !important;
-  top: auto !important;
-  left: auto !important;
+/* No menu inset: FabMenuElement calls positionAnchor(this, trigger, "top-end")
+   and sizes the menu from its items. Pinning either is what made the two
+   copies disagree. */
+.loilo-m3e-fab-host m3e-fab-menu {
   max-height: 420px !important;
-  z-index: 2147483001;
 }
 
-html[data-m3e-density="compact"] #loilo-m3e-fab m3e-fab-menu {
-  inset: auto 16px 116px auto !important;
-}
-
-#loilo-m3e-fab m3e-fab-menu-item {
-  --m3e-fab-menu-item-min-width: 184px;
-}
-
-#loilo-m3e-fab m3e-fab-menu-trigger m3e-icon {
-  transition: transform
-    var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1));
-}
-
-#loilo-m3e-fab m3e-fab:has(m3e-fab-menu-trigger[aria-expanded="true"]) m3e-icon,
-#loilo-m3e-fab m3e-fab[expanded] m3e-icon {
-  transform: rotate(45deg);
+#loilo-m3e-fab {
+  right: 24px;
+  bottom: 24px;
 }
 
 /* ---------- compact density ---------- */
@@ -107,14 +111,14 @@ html[data-m3e-density="compact"] #loilo-m3e-fab {
 
 /* ---------- reduced motion ---------- */
 
-html[data-m3e-motion="reduced"] #loilo-m3e-fab m3e-icon,
-html[data-m3e-motion="reduced"] #loilo-m3e-fab m3e-fab {
+html[data-m3e-motion="reduced"] .loilo-m3e-fab-host m3e-icon,
+html[data-m3e-motion="reduced"] .loilo-m3e-fab-host m3e-fab {
   transition-duration: 1ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-m3e-motion="expressive"]) #loilo-m3e-fab m3e-icon,
-  html:not([data-m3e-motion="expressive"]) #loilo-m3e-fab m3e-fab {
+  html:not([data-m3e-motion="expressive"]) .loilo-m3e-fab-host m3e-icon,
+  html:not([data-m3e-motion="expressive"]) .loilo-m3e-fab-host m3e-fab {
     transition-duration: 1ms !important;
   }
 }

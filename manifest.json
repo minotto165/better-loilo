@@ -37,6 +37,7 @@
       ],
       "js": [
         "src/vendor/m3e.bundle.js",
+        "src/fab-kit.js",
         "src/fab.js",
         "src/rail.js",
         "src/account.js",
