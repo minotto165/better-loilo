@@ -368,10 +368,14 @@ DOM なので M3E コンポーネントに置き換えられる。
   出し、ペン列の左（ロイロの指ピルがあった位置）に置いて戻れるようにした。
   位置は `--loilo-finger-left` を実測から入れる。
 - ペン列のアイコン（`.pencilIcon` / `.highlighterIcon` / `.objectEraserIcon` /
-  `.rulerIcon` / `.cantUndoIcon` / `.cantRedoIcon` / `.lassoIcon`）は
+  `.rulerIcon` / `.cantUndoIcon` / `.cantRedoIcon` / `.undoIcon` / `.redoIcon` /
+  `.lassoIcon`）は
   data URI の SVG で、選択中のペンは**水色の円を絵に焼き込んで**いた。
   `ART_MAP` で mask に置き換え、選択は `aria-pressed` → `secondary-container`
-  で表す。
+  で表す。ロイロは履歴が空かどうかで**クラス名を差し替える**
+  （`.cantUndoIcon` → 描けるようになると `.undoIcon`）。片方だけ写すと、
+  線を引いた瞬間にアイコンがロイロ本来の絵へ戻るので、両方の綴りを
+  `ART_MAP` に入れてある。
 - ペン列のコンテナは 50px の水色ピル（`rgb(172,224,241)` + 2px の水色罫線）。
   子の矩形を 1px も動かさずに容器だけ透明にし、11 個の 46px ボタンを
   connected group のタイルとして塗る。
