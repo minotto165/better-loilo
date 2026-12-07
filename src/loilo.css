@@ -2072,8 +2072,10 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
   justify-content: center !important;
   box-sizing: border-box !important;
   border: 1px solid transparent !important;
-  /* Same height as the header's tiles (56), so the pill ends both come out at
-     28px and the two clusters read as one control family. */
+  /* Same 56px square as the header's tiles, so the pill ends both come out at
+     28px and the two clusters read as one control family. The extra width also
+     gives the 24px glyphs room to breathe (the row was 44 wide per tile). */
+  width: 56px !important;
   height: 56px !important;
   /* Same tonal surface as the header's tool cluster, so the expanded row and
      the collapsed group read as one control family. */
@@ -2091,21 +2093,26 @@ html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
   > div:first-child {
-  /* LoiLo hands this wrapper 4px of extra width (it is 50 wide, the others 46).
-     Inset the left edge by 4 and the right by none so the painted tile stays 44
-     wide and every seam reads as 2px. */
-  border-inline-start-width: 5px !important;
+  /* LoiLo hands this wrapper 4px of extra width. Give it the same width as the
+     rest so the group reads as one rhythm; the 1px transparent borders keep the
+     seam at 2px. */
+  width: 56px !important;
+  border-inline-start-width: 1px !important;
   border-inline-end-width: 1px !important;
-  border-start-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
-  border-end-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  /* 28px = half of the 56px tile, i.e. the pill end. It must be a literal:
+     a 9999px radius overflows the 56px side, so Chromium scales the whole
+     corner set down and the inner 8px corner collapses to 0 — which is exactly
+     how the tile's junction corners used to look square. */
+  border-start-start-radius: 28px !important;
+  border-end-start-radius: 28px !important;
 }
 
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
   > div:last-child {
-  border-start-end-radius: var(--md-sys-shape-corner-full, 9999px) !important;
-  border-end-end-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  border-start-end-radius: 28px !important;
+  border-end-end-radius: 28px !important;
 }
 
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover {
