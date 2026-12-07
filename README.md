@@ -352,6 +352,10 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   FAB は右と下が同じ 24px、ヘッダーのコース名とゴミ箱は右端が FAB と揃い、
   締切チップとコース名は上辺が揃い、ゴミ箱はコース名の帯の 8px 下。個別の
   マジックナンバーは置かない。
+- コース名は 2 行を中央揃えにすると 1 行目がチップの文字より上に来る。帯の
+  高さから 1 行分を引いた 18px を `padding-block-start` にして 1 行目の行箱を
+  チップの文字の行箱に合わせ、2 行目が帯の下端で終わるようにしている。
+  ロイロが 1 行目に付けている `padding-bottom: 5px` は消す（残すと 5px 溢れる）。
 - 締切チップは Expressive 側に振った: 高さ 56px の**ピル**（`corner-full`）、
   枠線なし、左右 24px、要素間 20px、`surface-container-highest`、影なしで
   hover すると `surface-container-high` に沈む。先頭に `event` のグリフ

@@ -1903,7 +1903,15 @@ html .desktopHeader .userProfileCourse {
   display: flex !important;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: center;
+  /* Top-align the first line with the chip's own line box rather than centring
+     the two-line block: centring left the course line one line-height above the
+     chip's text, which is what read as "the tops don't line up". 18px is
+     (band 56 - line 20) / 2, so line 1 starts exactly where the chip's line
+     does and the 20 + 2 + 16 stack still ends on the band's bottom edge. */
+  justify-content: flex-start;
+  box-sizing: border-box;
+  height: 100%;
+  padding-block-start: calc((var(--loilo-chrome-band) - 20px) / 2);
   gap: 2px !important;
   min-width: 0;
 }
@@ -1916,6 +1924,10 @@ html .userProfileV2 .userProfileText {
   color: var(--md-sys-color-on-surface, #e6e1e5) !important;
   white-space: nowrap;
   text-align: end;
+  /* LoiLo puts 5px of padding under the first line, which pushed the stack
+     5px past the band and made the padding-top guess useless. The block's
+     vertical rhythm is 20 + 2 + 16 = 38 plus 18 of lead-in = 56. */
+  padding: 0 !important;
 }
 html .userProfileV2 .userProfileText + .userProfileText {
   font-size: 12px !important;
