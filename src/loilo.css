@@ -2024,11 +2024,14 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
     var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
 }
 
-/* Only the two ends get the group's pill ends. */
+/* Only the two ends get the group's pill ends. The first wrapper is 48px wide
+   (LoiLo gives it the collapse icon's padding), so it needs a wider inset on
+   the right or its paint would touch the second tile and lose the seam. */
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
   > div:first-child {
+  border-inline-end-width: 3px !important;
   border-start-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
   border-end-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
 }

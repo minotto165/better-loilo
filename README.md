@@ -354,7 +354,7 @@ DOM なので M3E コンポーネントに置き換えられる。
 | 指 / レーザー / 手書き | `m3e-icon-button toggle` + `selected` | 押下状態を持つので toggle が適切 |
 | 戻る / カードを追加 | `m3e-icon-button`（tonal / filled） | ナビゲーションと主要操作 |
 | 送る | `m3e-button variant="filled"` | 画面の主アクション |
-| 手書きのペン列 | ロイロの行をそのまま M3E の面に re-skin | 幅・色のポップオーバーがこの行に anchor するため、ミラーすると位置が壊れる |
+| 手書きのペン列 | ロイロの行のボタンを connected group のタイルに見立てる | 幅・色のポップオーバーがこの行のボタンに anchor するため、ミラーすると位置が壊れる。寸法は動かさず塗りだけ差し替える |
 
 `aria-pressed` を MutationObserver で読み、ミラーの `selected` に反映する。
 クリックはすべて `forward()` で元のボタンに渡すので、React の状態はロイロが
@@ -373,8 +373,19 @@ DOM なので M3E コンポーネントに置き換えられる。
   `ART_MAP` で mask に置き換え、選択は `aria-pressed` → `secondary-container`
   で表す。
 - ペン列のコンテナは 50px の水色ピル（`rgb(172,224,241)` + 2px の水色罫線）。
-  子の矩形を 1px も動かさずに容器だけ `surface-container` に塗り替える
-  （動かすとポップオーバーの anchor がずれる）。
+  子の矩形を 1px も動かさずに容器だけ透明にし、11 個の 46px ボタンを
+  connected group のタイルとして塗る。
+- **タイルはボタンではなく、それを包む `div` に塗る**。ペン列の 2 つ
+  （消しゴム・定規）はロイロがアイコンを**ボタン自身の `mask-image`** で
+  描いており、ボタンに背景を塗ると mask で全部削られてしまう。包みの `div`
+  は mask されていないので、そちらに塗ればアイコンは生きたままタイルが残る。
+  この 2 つだけは `background-color: currentColor` でアイコンを描く。
+- 継ぎ目は `border: 1px solid transparent` + `background-clip: padding-box`
+  で出す。レイアウトは 1px も変えず、塗りだけ 2px 内側に縮む。
+  最初の包みだけ 48px 幅（折りたたみアイコンの padding ぶん）なので、
+  右の border を 3px にして継ぎ目を揃えている。
+- 選択中は `> div:has(> .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton))`
+  で `secondary` に。`aria-pressed` を持つ色スウォッチは除外する。
 - ロイロのヘッダーは `opacity: 0` で隠すが DOM には残す。ペン列が開いたとき
   （`data-m3e-editor-tools`）だけ中の `.editorDrawTools` を可視に戻す。
 - ペン列の折りたたみは**属性が変わらない**（幅だけ）ので、
