@@ -343,7 +343,7 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
   チップと保存ピルは自前の面を持つのでテーマ色のまま。
 
-### ノートエディタのクローム（`src/editor.js`）
+### ノートエディタのクローム（`src/editor-chrome.js`）
 
 カードを開いた編集画面。カードそのものは canvas だが、ヘッダーとフッターは
 DOM なので M3E コンポーネントに置き換えられる。
@@ -391,13 +391,25 @@ DOM なので M3E コンポーネントに置き換えられる。
   この 2 つだけは `background-color: currentColor` でアイコンを描く。
 - タイルの塗りは **`::before`** に載せる。46px のボタンは 1px も動かさない
   （ポップオーバーの anchor がずれない）。
-- 押したときの反応は**本家の `m3e-ripple` をそのまま挿す**。`src/editor.js` の
+- 押したときの反応は**本家の `m3e-ripple` をそのまま挿す**。`src/editor-chrome.js` の
   `wireRipples()` が各タイルに `<m3e-ripple for="...">` を置き、ボタンに id を
   振る。ripple は `filter: blur(20px)` の円を `scale(0) → scale(4)` に広げる
   もので、`long1` で入り `medium3` で抜ける（`RippleElement.ts`）。自前の
   `scale()` や疑似アニメーションで真似すると「押した感」が別物になる。
-- 継ぎ目は `border: 1px solid transparent` + `background-clip: padding-box`
-  で出す。レイアウトは 1px も変えず、塗りだけ 2px 内側に縮む。
+- 押し込むと**隣が譲って押したタイルが横に伸びる**。これは `m3e-button-group` の
+  `standard` だけが持つモーションで、本家は `ButtonElement.#handlePressedChange()`
+  が JS で `--_pressed-growth` / `--_adjacent-shrink` を差し込み、
+  `transition: width spring.fastSpatial` で動かしている（幅の 15%、中央なら
+  隣で半分ずつ。隣は自分の端の padding 以上は痩せられないので `(56-24)/2 = 16px`
+  で頭打ち）。ペン列のタイルは `div` なので本家の JS は走らず、同じ算術を
+  自前で回している。**`:active` や inline style の一度書きでは効かない** —
+  スウォッチを押すと React が pointerdown の中で行を作り直し、`:active` も
+  書き込んだ style も消える。押した座標を覚えて rAF ごとに貼り直すこと。
+- **JS を変えたらファイル名も変える**。Helium は unpacked 拡張のスクリプトを
+  コードキャッシュから読むので、`src/editor.js` を編集して再起動しても古い
+  ビルドが動き続ける（CSS はキャッシュされない）。`editor-chrome.js` という
+  名前はそのためのもの。`document.documentElement.dataset.m3eEditorBuild` で
+  どのビルドが生きているかを確認できる。
   最初の包みだけ 48px 幅（折りたたみアイコンの padding ぶん）なので、
   右の border を 3px にして継ぎ目を揃えている。
 - 選択中は `> div:has(> .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton))`
@@ -505,7 +517,7 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
 - `手書き` を押すと指ピル（`.fingerButton` と `.fingerToggleButton`）は
   **DOM から消える**。ミラーを「元ボタンがある時だけ作る」と、一度ペンに
   入った後はミラーが無いままになり、二度とレーザーを選べなくなる。
-  ミラーは常に作り、押された時に元ボタンを引き直す（`src/editor.js`）。
+  ミラーは常に作り、押された時に元ボタンを引き直す（`src/editor-chrome.js`）。
 
 ### ペン列とヘッダーの見た目を揃える
 
@@ -562,7 +574,7 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 選択状態は 3 通りの属性で表現されるので、`aria-pressed` /
 `aria-checked` / `data-active` をすべて読む。手書きはヘッダーでは
 `aria-checked`、列では `aria-pressed`、ポップオーバーを開くツールは
-`data-active` を使う。`syncSelected()`（`src/editor.js`）とペン列の
+`data-active` を使う。`syncSelected()`（`src/editor-chrome.js`）とペン列の
 `:has()` の両方でこの 3 つを見る。
 
 ### ポップオーバーの中身（`#fff` の掃除）

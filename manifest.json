@@ -42,7 +42,7 @@
         "src/account.js",
         "src/tabs.js",
         "src/panels.js",
-        "src/editor.js"
+        "src/editor-chrome.js"
       ],
       "run_at": "document_start",
       "world": "MAIN",
