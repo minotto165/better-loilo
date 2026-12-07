@@ -2082,7 +2082,11 @@ html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
   > div:first-child {
-  border-inline-end-width: 3px !important;
+  /* LoiLo hands this wrapper 4px of extra width (it is 50 wide, the others 46).
+     Inset the left edge by 4 and the right by none so the painted tile stays 44
+     wide and every seam reads as 2px. */
+  border-inline-start-width: 5px !important;
+  border-inline-end-width: 1px !important;
   border-start-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
   border-end-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
 }
