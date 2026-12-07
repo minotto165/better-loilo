@@ -309,11 +309,10 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 | レール幅 / 項目幅 | 96px | `--m3e-nav-rail-compact-width` |
 | アクティブインジケータ | 56×32、`left: calc(50% - 28px)` | nav rail item |
 | アイコン | 24px（インジケータの中央） | `--m3e-nav-rail-item-icon-size` |
-| アイコン → ラベル | 4px | `space50` |
-| 項目の上下パディング | 6px | `space75` |
-| ラベル | label.medium 12px/500/16px/0.5px、2 行まで | typescale |
+| 項目の高さ | 56px（ラベル無し） | インジケータ 32 + 上下 12 |
+| ラベル | 非表示（DOM には残す） | — |
 | グループ区切り | 64×1px、上下 8px | `m3e-divider` |
-| 締切チップ | 高さ 32px / 角丸 8px / label.large | `m3e-chip` |
+| 締切チップ | 高さ 48px / 角丸 16px / 左右 20px / 間隔 16px | 本文参照 |
 | ゴミ箱・保存ピル | 48px のアイコンボタン / 24px のピル | `m3e-icon-button` / label |
 
 ロイロの実装に合わせて潰した点:
@@ -321,12 +320,13 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
 - `.menu` / `.mstMenu` は白い板（`rgb(248,248,248)`）で、ラベルは
   `rgb(89,87,87)` の固定色。そのままだと白アイコンが白地に乗って消えるので、
   板を消して（`background: transparent`）キャンバスの上に直接置いた。
-- `.menuTitle` には `transform: scale(0.9)` が入っていて、長いラベルだけ
-  10.8px に縮んでいた。M3E は label.medium を保つので `transform: none`。
-- `シンキングツール` は 12px × 8 文字 + tracking 0.5px = 99.6px で 96px の
-  レールに入らず、`シンキングツー / ル` と切れる。0.5px の tracking は
-  ラテン文字向けの値なので、`html:lang(ja)` のときだけ 0 にして 1 行に
-  収めた（95.6px）。
+- レールのラベルは**表示しない**方針にした（アイコンのみ）。テキストは
+  DOM に残るので、支援技術の名前とロイロのラベル差し替えはそのまま効く。
+  項目は 56px（インジケータ 32 + 上下 12px）で、インジケータは
+  `top: calc(50% - 16px)` で中央に来る。
+- ラベルを消す前は `.menuTitle` の `transform: scale(0.9)` と
+  `シンキングツール` の折返し（12px × 8 文字 + tracking 0.5px = 99.6px で
+  96px に入らない）を個別に潰していた。ラベルを出さないなら不要。
 - `.uploadStatusButtonIconWrapper` は 50px 角の箱で、アイコンを差し替えても
   行の高さが 68px に膨らむ。32px に固定して 64px のリズムを揃えた。
 - `.desktopTrashBox` は 77px のイラスト + `position: fixed` の `left`/`top`
@@ -342,6 +342,32 @@ mask を持つ `<span class="loilo-m3e-ico" data-icon="…">` に差し替える
   `src/note.js` が `--desktopBackColor` を 1×1 canvas に塗って輝度を測り、
   `data-m3e-on-light` を立ててインク色（`--loilo-rail-ink`）を切り替える。
   チップと保存ピルは自前の面を持つのでテーマ色のまま。
+- 締切チップは Expressive 側に振った: 高さ 48px、角丸 16px、左右 20px、
+  要素間 16px、`surface-container-high` + 1px `outline-variant` + elevation 1、
+  hover で elevation 2。先頭に `event` のグリフ（`error` 色）を挿し、
+  ロイロが置いている 10×5 の空スペーサは 1×20px の縦罫線に置き換えた。
+
+### キャンバス画面の FAB（`src/note-fab.js`）
+
+ノート画面で「カードを追加する」唯一の入口はレールの 6 ツールに散っている。
+FAB を 1 つ置き、`m3e-fab-menu` に同じ 6 ツールを並べて 1 つの主アクションに
+まとめた（プラス = カードを追加）。各項目はレールのボタンへクリックを転送する
+だけで、ツールのポップオーバーもロイロの状態機械もそのまま動く。
+
+- `m3e-fab variant="primary" size="medium"`（56px / 24px グリフ）。ホストに
+  幅を書かないと 80px の loaf になるので `width: 56px` を明示。
+- **`m3e-fab-menu-trigger` は使えない**: medium の FAB の中では
+  `display: contents` になり、グリフのレイアウトボックスが 0×0 になって
+  プラスが描かれない。FAB 自身にクリックを付け、`menu.toggle(fab)` を呼び、
+  `toggle` イベントで `aria-expanded` を同期している（開いている間は
+  アイコンが 45° 回って × になる）。
+- メニュー項目は既定だとラベル幅に合わせて 122〜192px とバラバラで、右端だけ
+  揃った不揃いのピルになる。全部 200px に固定してメニューとして読ませる。
+- 位置は `right: 24px / bottom: 96px`。右下は保存ピル（下から 27〜51px）と
+  ゴミ箱（27〜75px）がロイロの fixed で占有しているので、その上に逃がした。
+  メニューも上方向に開く（`inset: auto 24px 172px auto`）。
+- カード編集画面（`.focusScope.editor`）では `hidden`。あちらはヘッダーに
+  追加ボタンがあり、フッターが下端を専有している。
 
 ### ノートエディタのクローム（`src/editor-chrome.js`）
 

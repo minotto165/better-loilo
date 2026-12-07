@@ -1627,20 +1627,23 @@ html [data-m3e-note-rail] .mstMenu::before {
   background-color: var(--md-sys-color-outline-variant, #44474f);
 }
 
-/* --- rail items: 96×64, 56×32 indicator -------------------------------- */
+/* --- rail items: 96×56, 56×32 indicator, icon only --------------------- */
+/* The labels are gone by request. An icon-only item is 56px tall, which is the
+   same height as the indicator plus its 12px of vertical padding, so the pill
+   stays optically centred in the rail. */
 html [data-m3e-note-rail] .menuButton,
 html [data-m3e-note-rail] .uploadStatusButton {
   position: relative;
   box-sizing: border-box;
   width: 96px !important;
   height: auto !important;
-  min-height: 64px !important;
-  padding: 6px 0 !important;
+  min-height: 56px !important;
+  padding: 0 !important;
   display: flex !important;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 4px !important;
+  justify-content: center;
+  gap: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: none !important;
@@ -1654,7 +1657,7 @@ html [data-m3e-note-rail] .menuButton::before,
 html [data-m3e-note-rail] .uploadStatusButton::before {
   content: "";
   position: absolute;
-  top: 6px;
+  top: calc(50% - 16px);
   left: calc(50% - 28px);
   width: 56px;
   height: 32px;
@@ -1679,46 +1682,20 @@ html [data-m3e-note-rail] .uploadStatusButton:active::before {
   opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1);
 }
 
-/* --- rail labels -------------------------------------------------------- */
-/* LoiLo shrinks the long thought-tool label to 0.9; M3E keeps label.medium. */
-html [data-m3e-note-rail] .menuTitle {
-  transform: none !important;
-}
-/* 0.5px tracking is a Latin metric. At 12px it pushes eight full-width
-   glyphs (シンキングツール) past the 96px rail and breaks the word as
-   「シンキングツー／ル」, so Japanese labels run at 0. */
-html:lang(ja) [data-m3e-note-rail] .menuTitle,
-html:lang(ja) [data-m3e-note-rail] .uploadStatusButtonText {
-  letter-spacing: 0 !important;
-}
-
+/* --- rail labels: hidden by request ------------------------------------ */
+/* Icon-only rail. The labels stay in the DOM (LoiLo toggles their text and the
+   accessible name comes from them), they are just not painted. */
 html [data-m3e-note-rail] .menuTitle,
-html [data-m3e-note-rail] .uploadStatusButtonText {
-  box-sizing: border-box;
-  display: -webkit-box !important;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  width: 96px !important;
-  height: auto !important;
-  margin: 0 !important;
-  max-height: 32px;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  line-height: 16px !important;
-  letter-spacing: 0.5px !important;
-  text-align: center;
-  color: inherit !important;
-  text-shadow: none !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  overflow: hidden;
+html [data-m3e-note-rail] .uploadStatusButtonText,
+html [data-m3e-note-rail] .desktopBackButton > span {
+  display: none !important;
 }
 
 /* --- upload badge ------------------------------------------------------- */
 html [data-m3e-note-rail] .uploadStatusButtonBadge {
   position: absolute;
-  top: 2px;
-  left: calc(50% + 6px);
+  top: 12px;
+  left: calc(50% + 8px);
   box-sizing: border-box;
   min-width: 16px !important;
   height: 16px !important;
@@ -1741,13 +1718,13 @@ html [data-m3e-note-rail] .desktopBackButton {
   box-sizing: border-box;
   width: 96px !important;
   height: auto !important;
-  min-height: 64px !important;
-  padding: 6px 0 !important;
+  min-height: 56px !important;
+  padding: 0 !important;
   display: flex !important;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 4px !important;
+  justify-content: center;
+  gap: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: none !important;
@@ -1763,7 +1740,7 @@ html [data-m3e-note-rail] .desktopBackButton {
 html [data-m3e-note-rail] .desktopBackButton::before {
   content: "";
   position: absolute;
-  top: 6px;
+  top: calc(50% - 16px);
   left: calc(50% - 28px);
   width: 56px;
   height: 32px;
@@ -1781,7 +1758,7 @@ html [data-m3e-note-rail] .desktopBackButton:hover::before {
 html [data-m3e-note-rail] .desktopBackButton .uiIcon {
   width: 24px !important;
   height: 24px !important;
-  margin: 4px 0 !important;
+  margin: 0 !important;
 }
 
 /* --- trash: a 48px icon button, not a 77px illustration ---------------- */
@@ -1815,16 +1792,21 @@ html [data-m3e-note-rail] .desktopTrashBox .loilo-m3e-ico {
 }
 
 /* --- header: deadline chip -------------------------------------------- */
-/* m3e-chip: height 32, corner.small (8px), label.large, 1px outline. */
+/* Expressive pass: the deadline is the one piece of information a student
+   looks for on this screen, so it reads as a floating tonal surface rather
+   than a 32px tag. 48px tall, corner.large-ish 16px, 20px of side padding,
+   16px between the three groups, and a real 1px divider instead of the 10x5
+   spacer LoiLo ships. */
 html .desktopHeader .submissionBoard {
   box-sizing: border-box;
-  height: 32px !important;
-  padding: 0 12px !important;
+  height: 48px !important;
+  margin-top: 12px !important;
+  padding: 0 20px !important;
   display: inline-flex !important;
   align-items: center;
-  gap: 8px !important;
+  gap: 16px !important;
   border: 1px solid var(--md-sys-color-outline-variant, #44474f) !important;
-  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+  border-radius: 16px !important;
   corner-shape: superellipse(1);
   background-color: var(--md-sys-color-surface-container-high, #2b2d31) !important;
   color: var(--md-sys-color-on-surface, #e6e1e5) !important;
@@ -1832,7 +1814,30 @@ html .desktopHeader .submissionBoard {
   font-weight: 500 !important;
   line-height: 20px !important;
   letter-spacing: 0.1px !important;
-  box-shadow: none !important;
+  box-shadow: var(--md-sys-elevation-level1, 0 1px 3px 1px rgb(0 0 0 / 0.15)) !important;
+  transition:
+    background-color var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    box-shadow var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+html .desktopHeader .submissionBoard:hover {
+  background-color: var(--md-sys-color-surface-container-highest, #36393e) !important;
+  box-shadow: var(--md-sys-elevation-level2, 0 2px 6px 2px rgb(0 0 0 / 0.15)) !important;
+}
+/* The leading glyph is injected by src/note.js as .loilo-m3e-ico. */
+html .desktopHeader .submissionBoard > .loilo-m3e-ico {
+  margin: 0 !important;
+  width: 20px;
+  height: 20px;
+  color: var(--md-sys-color-error, #ffb4ab);
+}
+/* LoiLo ships an empty 10x5 spacer between the time and the title. */
+html .desktopHeader .submissionBoard > div:not([class]) {
+  flex: 0 0 auto;
+  width: 1px !important;
+  height: 20px !important;
+  background-color: var(--md-sys-color-outline-variant, #44474f);
 }
 html .desktopHeader .submissionBoardTime {
   font-size: 14px !important;
@@ -1842,17 +1847,19 @@ html .desktopHeader .submissionBoardTime {
   color: var(--md-sys-color-error, #ffb4ab) !important;
   border: 0 !important;
   padding: 0 !important;
+  white-space: nowrap;
 }
 html .desktopHeader .submissionBoardTitle {
   background-color: transparent !important;
   border: 0 !important;
   padding: 0 !important;
+  min-width: 0;
 }
 html .desktopHeader .submissionBoardTitle .ellipsisText {
   font-size: 14px !important;
-  font-weight: 400 !important;
+  font-weight: 500 !important;
   line-height: 20px !important;
-  letter-spacing: 0.25px !important;
+  letter-spacing: 0.1px !important;
   color: var(--md-sys-color-on-surface, #e6e1e5) !important;
 }
 
@@ -2442,4 +2449,89 @@ html[data-m3e-editor] .editorFooterItem .uiButton {
 
 html[data-m3e-editor] .editorFooterItem .uiButton:hover {
   background-color: color-mix(in oklab, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+
+/* ==========================================================================
+   Canvas FAB (src/note-fab.js)
+   --------------------------------------------------------------------------
+   One primary action for the note screen: adding a card. It sits above the
+   save pill and the trash can, which LoiLo pins to the bottom-right corner
+   (save pill 27..51px from the bottom, trash 27..75px), so the FAB clears both
+   at 96px. The menu opens upward for the same reason.
+   ========================================================================== */
+
+#loilo-m3e-note-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 96px;
+  z-index: 2147482000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+#loilo-m3e-note-fab[hidden] {
+  display: none !important;
+}
+
+#loilo-m3e-note-fab > * {
+  pointer-events: auto;
+}
+
+/* Medium FAB: 56px, 24px glyph. The host must carry the width — the component
+   takes its height from the size class but not its width. */
+#loilo-m3e-note-fab m3e-fab {
+  --m3e-fab-icon-size: 24px;
+  width: 56px !important;
+  height: 56px !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
+  transition: filter var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+#loilo-m3e-note-fab m3e-fab:hover {
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.36));
+}
+
+#loilo-m3e-note-fab m3e-fab m3e-icon {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 24px !important;
+}
+
+#loilo-m3e-note-fab m3e-fab m3e-icon {
+  transition: transform
+    var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1));
+}
+
+/* The plus becomes a close affordance while the menu is open. */
+#loilo-m3e-note-fab m3e-fab[aria-expanded="true"] m3e-icon {
+  transform: rotate(45deg);
+}
+
+/* The component's own inset math resolves against the viewport and lands
+   off-screen here, so the menu is pinned above the FAB. */
+#loilo-m3e-note-fab m3e-fab-menu {
+  position: fixed !important;
+  inset: auto 24px 172px auto !important;
+  top: auto !important;
+  left: auto !important;
+  max-height: 380px !important;
+  z-index: 2147482001;
+}
+
+/* The component sizes each item to its label, which leaves six ragged pill
+   widths stacked on the same right edge. One width for all of them reads as a
+   menu; the icon stays on the leading edge. */
+#loilo-m3e-note-fab m3e-fab-menu-item {
+  width: 200px !important;
+  justify-content: flex-start !important;
+}
+
+html[data-m3e-motion="reduced"] #loilo-m3e-note-fab m3e-icon,
+html[data-m3e-motion="reduced"] #loilo-m3e-note-fab m3e-fab {
+  transition-duration: 1ms !important;
 }

@@ -172,6 +172,8 @@ const SYMBOL_MAP = {
   delete: "delete",
   hourglass_top: "hourglass_top",
   event_busy: "event_busy",
+  // deadline chip on the note screen (src/note.js)
+  event: "event",
 };
 
 const svgCache = new Map();

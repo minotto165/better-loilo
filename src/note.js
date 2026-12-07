@@ -96,6 +96,21 @@
     scope.dataset.m3eOnLight = lum > 0.45 ? "true" : "false";
   }
 
+  /**
+   * The deadline chip leads with a glyph: it is the one piece of information a
+   * student opens the note for, and a bare two-line tag reads as chrome.
+   * Injected once; the span is a currentColor mask like the rail glyphs.
+   */
+  function markDeadline() {
+    const board = document.querySelector(".desktopHeader .submissionBoard");
+    if (!board || board.querySelector(":scope > .loilo-m3e-ico")) return;
+    const span = document.createElement("span");
+    span.className = "loilo-m3e-ico";
+    span.dataset.icon = "event";
+    span.setAttribute("aria-hidden", "true");
+    board.prepend(span);
+  }
+
   function enhance() {
     // The note screen's rail lives in `.menuWrapper`; the same file-name
     // icons also appear on the submission rows of the course list, which is
@@ -109,6 +124,7 @@
     // which is a sibling scope that can be open at the same time.
     scope.dataset.m3eNoteRail = "";
     syncContrast(scope);
+    markDeadline();
   }
 
   let scheduled = false;

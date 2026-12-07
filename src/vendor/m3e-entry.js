@@ -57,6 +57,12 @@ import "./icons-register.js";
 // @m3e/icons/rounded/task_alt
 // @m3e/icons/rounded/grading
 // @m3e/icons/rounded/chevron_right
+// Note screen FAB (src/note-fab.js): the six card tools the rail exposes.
+// @m3e/icons/rounded/photo_camera
+// @m3e/icons/rounded/language
+// @m3e/icons/rounded/upload_file
+// @m3e/icons/rounded/account_tree
+// @m3e/icons/rounded/quiz
 // Account mirror (src/account.js): user button + profile menu.
 import "@m3e/web/menu";
 // Rail row "…": the course period popover renders as an m3e rich tooltip.
