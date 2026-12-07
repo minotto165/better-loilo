@@ -2151,6 +2151,29 @@ html[data-m3e-editor-tools]
   --m3e-ripple-color: var(--md-sys-color-on-secondary);
 }
 
+/* Press feedback is the state layer, not the ripple. In m3e the ripple is only
+   the flourish: what makes the press read as instant is the 10% layer under the
+   finger. Our tile had no pressed state, so a quick click looked like nothing
+   happened (the blurred ripple only covers a few pixels that early). */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:active::before {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-secondary-container) 10%,
+    var(--md-sys-color-secondary-container)
+  ) !important;
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:has(.uiButton[data-active="true"]:not(.editorDrawToolColorButton)):active::before {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-secondary) 10%,
+    var(--md-sys-color-secondary)
+  ) !important;
+}
+
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover::before {
   background-color: color-mix(
     in oklab,
