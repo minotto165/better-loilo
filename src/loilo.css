@@ -1991,25 +1991,94 @@ html[data-m3e-editor-tools] #loilo-m3e-editor-finger {
   left: var(--loilo-finger-left, 459px);
 }
 
-/* The expanded pen row is LoiLo's own 50px pill (light blue, 2px cyan border)
-   that appears in place of the tool cluster and owns the width/colour
-   popovers. Re-skin the container only: every child keeps its exact rect, so
-   the popovers stay anchored where LoiLo expects them. */
+/* The expanded pen row is LoiLo's own 50px pill that appears in place of the
+   tool cluster and owns the width/colour popovers. Its eleven 46px buttons sit
+   edge to edge, so tile them the way an m3e connected button group would.
+
+   The tile has to live on the wrapper `div`, not on the button: two of the
+   buttons carry LoiLo's icon *as a mask on the button element itself*
+   (`.uiButton.editorSvgButtonIcon`), which masks away any background we paint
+   there. The wrapper is unmasked, so the tile survives while the icon keeps
+   its mask.
+
+   The painted area is inset by a transparent border (background-clip:
+   padding-box), which yields the 2-3px seam without moving a single rect — so
+   LoiLo's popover anchors stay valid. */
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools {
-  background-color: var(--md-sys-color-surface-container) !important;
-  border: 1px solid var(--md-sys-color-outline-variant) !important;
-  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
-  box-shadow: var(--md-sys-elevation-level2, 0 1px 3px rgba(0, 0, 0, 0.3)) !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  border: 1px solid transparent !important;
+  background-color: var(--md-sys-color-surface-container-high) !important;
+  background-clip: padding-box !important;
+  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+
+/* Only the two ends get the group's pill ends. */
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:first-child {
+  border-start-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  border-end-start-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:last-child {
+  border-start-end-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  border-end-end-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+}
+
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 8%,
+    var(--md-sys-color-surface-container-high)
+  ) !important;
+}
+
+/* The armed tool owns the tile, the way a selected chip in the group does. */
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:has(> .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton)) {
+  background-color: var(--md-sys-color-secondary) !important;
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:has(> .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton))
+  .uiButton {
+  color: var(--md-sys-color-on-secondary) !important;
 }
 
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton {
-  color: var(--md-sys-color-on-surface) !important;
-  border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+  background-color: transparent !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
 }
 
-html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton) {
-  background-color: var(--md-sys-color-secondary-container) !important;
-  color: var(--md-sys-color-on-secondary-container) !important;
+/* Two of the buttons carry their icon as a mask on the button itself rather
+   than on a child span. Those draw the glyph with `background-color`, so they
+   need currentColor back (the tile lives on the wrapper), and the colour
+   follows the pressed state above. */
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  .uiButton.editorSvgButtonIcon {
+  background-color: currentColor !important;
 }
 
 /* The armed pen uses LoiLo's cyan; on an M3E surface it reads as a second
