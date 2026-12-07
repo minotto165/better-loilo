@@ -439,6 +439,15 @@
     poll = 0;
     document.documentElement.removeAttribute("data-m3e-editor");
     document.documentElement.removeAttribute("data-m3e-editor-tools");
+    /* Closing the card unmounts the scope we were observing, and LoiLo mounts a
+     * fresh one the next time a card opens. Without re-arming here the second
+     * open would keep LoiLo's own header — nothing would ever call schedule()
+     * again, because the observer was attached to the dead node. */
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    if (!editorScope()) armWatch();
   }
 
   /* Helium serves unpacked scripts out of its code cache: editing a file and
@@ -448,25 +457,37 @@
   document.documentElement.dataset.m3eEditorBuild = "build-1348";
 
   /* React re-renders the header on every tool change; one observer on the
-   * body would fire constantly, so watch the editor scope only. */
-  function watch() {
-    const scope = editorScope();
-    if (!scope) {
-      setTimeout(watch, 300);
-      return;
-    }
-    new MutationObserver(schedule).observe(scope, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["aria-pressed", "aria-checked", "data-active", "class"],
-    });
-    schedule();
+   * body would fire constantly, so watch the editor scope only — and keep
+   * re-arming until one shows up, because the scope is mounted and unmounted
+   * once per card. */
+  let observer = null;
+  let watcher = 0;
+
+  function armWatch() {
+    if (watcher) return;
+    const loop = () => {
+      watcher = 0;
+      const scope = editorScope();
+      if (!scope) {
+        watcher = setTimeout(loop, 300);
+        return;
+      }
+      if (observer) observer.disconnect();
+      observer = new MutationObserver(schedule);
+      observer.observe(scope, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["aria-pressed", "aria-checked", "data-active", "class"],
+      });
+      schedule();
+    };
+    loop();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", watch, { once: true });
+    document.addEventListener("DOMContentLoaded", armWatch, { once: true });
   } else {
-    watch();
+    armWatch();
   }
 })();
