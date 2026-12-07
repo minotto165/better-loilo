@@ -2066,7 +2066,9 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
   justify-content: center !important;
   box-sizing: border-box !important;
   border: 1px solid transparent !important;
-  background-color: var(--md-sys-color-surface-container-high) !important;
+  /* Same tonal surface as the header's tool cluster, so the expanded row and
+     the collapsed group read as one control family. */
+  background-color: var(--md-sys-color-secondary-container) !important;
   background-clip: padding-box !important;
   border-radius: var(--md-sys-shape-corner-small, 8px) !important;
   transition: background-color var(--md-sys-motion-duration-short4, 200ms)
@@ -2097,7 +2099,7 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover {
   background-color: color-mix(
     in oklab,
     var(--md-sys-color-on-surface) 8%,
-    var(--md-sys-color-surface-container-high)
+    var(--md-sys-color-secondary-container)
   ) !important;
 }
 
@@ -2123,7 +2125,26 @@ html[data-m3e-editor-tools]
 
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton {
   background-color: transparent !important;
-  color: var(--md-sys-color-on-surface-variant) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+}
+
+/* Match the header cluster's 24px glyphs. The row's art is a mix of inline
+   <svg> and masks painted onto the button, so both need clamping; the colour
+   swatches keep their own size. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton svg,
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton svg * {
+  width: 24px;
+  height: 24px;
+}
+
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton.editorSvgButtonIcon,
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .uiButton[class*="Icon"]:not([class*="Color"]) {
+  -webkit-mask-size: 24px 24px !important;
+  mask-size: 24px 24px !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
 }
 
 /* Two of the buttons carry their icon as a mask on the button itself rather
