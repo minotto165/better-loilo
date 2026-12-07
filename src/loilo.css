@@ -2077,13 +2077,41 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
      gives the 24px glyphs room to breathe (the row was 44 wide per tile). */
   width: 56px !important;
   height: 56px !important;
-  /* Same tonal surface as the header's tool cluster, so the expanded row and
-     the collapsed group read as one control family. */
-  background-color: var(--md-sys-color-secondary-container) !important;
+  /* The fill lives on ::before, not here: the material has to be able to
+     stretch under a press while the 46px button keeps its box, or the popover
+     anchored to that button would jump. */
+  position: relative !important;
+  background-color: transparent !important;
   background-clip: padding-box !important;
   border-radius: var(--md-sys-shape-corner-small, 8px) !important;
-  transition: background-color var(--md-sys-motion-duration-short4, 200ms)
-    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) !important;
+}
+
+/* Same tonal surface as the header's tool cluster, so the expanded row and the
+   collapsed group read as one control family. `inset: 0` sits inside the 1px
+   transparent border, which is what keeps the 2px seam between tiles. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--md-sys-color-secondary-container);
+  transform-origin: center;
+  transition:
+    background-color var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    transform var(--md-sys-motion-spring-fast-effects, 150ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* Press answers with the squeeze the header's icon buttons get from their
+   ripple: the material contracts, the glyph stays put. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:active::before {
+  transform: scale(0.9);
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 10%,
+    var(--md-sys-color-secondary-container)
+  );
 }
 
 /* Only the two ends get the group's pill ends. The first wrapper is 48px wide
@@ -2115,7 +2143,7 @@ html[data-m3e-editor-tools]
   border-end-end-radius: 28px !important;
 }
 
-html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover {
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover::before {
   background-color: color-mix(
     in oklab,
     var(--md-sys-color-on-surface) 8%,
@@ -2131,8 +2159,21 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover {
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
-  > div:has(.uiButton[data-active="true"]:not(.editorDrawToolColorButton)) {
+  > div:has(.uiButton[data-active="true"]:not(.editorDrawToolColorButton))::before {
   background-color: var(--md-sys-color-secondary) !important;
+  animation: m3e-tile-grow var(--md-sys-motion-spring-fast-effects, 150ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* The armed tile's material grows into place, the way the nav rail's selection
+   indicator does, instead of simply switching colour. */
+@keyframes m3e-tile-grow {
+  from {
+    transform: scale(0.86);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 html[data-m3e-editor-tools]
@@ -2181,8 +2222,10 @@ html[data-m3e-editor-tools]
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
-  > div:has(.editorDrawToolColorButton[aria-pressed="true"]) {
+  > div:has(.editorDrawToolColorButton[aria-pressed="true"])::before {
   background-color: var(--md-sys-color-secondary) !important;
+  animation: m3e-tile-grow var(--md-sys-motion-spring-fast-effects, 150ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
 html[data-m3e-editor-tools]
