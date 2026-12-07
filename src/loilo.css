@@ -2133,6 +2133,24 @@ html[data-m3e-editor-tools]
   border-end-end-radius: 28px !important;
 }
 
+/* Ripples take the tone's ink, the way m3e's tonal icon button does
+   (`--m3e-ripple-color` = onSecondaryContainer / onSecondary). Without this the
+   ripple is `onSurface` everywhere and disappears on the light selected tile. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div {
+  --m3e-ripple-color: var(--md-sys-color-on-secondary-container);
+}
+
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:has(.uiButton[data-active="true"]:not(.editorDrawToolColorButton)),
+html[data-m3e-editor-tools]
+  .focusScope.editor
+  .editorDrawTools
+  > div:has(.editorDrawToolColorButton[aria-pressed="true"]) {
+  --m3e-ripple-color: var(--md-sys-color-on-secondary);
+}
+
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover::before {
   background-color: color-mix(
     in oklab,
