@@ -1590,10 +1590,13 @@ html [data-m3e-note-rail] {
   /* one hairline so the panel reads as chrome over the canvas */
   border-inline-end: 1px solid var(--md-sys-color-outline-variant, #44474f);
   color: var(--md-sys-color-on-surface-variant, #c4c7c5) !important;
-  /* The rail's first item starts on the same 24px line as the deadline chip
-     and the course block, so all three tops read as one band. border-box keeps
-     the panel at 100% height. */
-  padding-block-start: var(--loilo-chrome-inset, 24px) !important;
+  /* Align the *pill*, not the 56px hit box: the indicator is 32px tall and
+     sits (56 - 32) / 2 = 12px below the item's top. Starting the first item at
+     24 - 12 = 12px puts the hover pill's top edge on the same 24px line as the
+     deadline chip and the course block. border-box keeps the panel at 100%. */
+  padding-block-start: calc(
+    var(--loilo-chrome-inset, 24px) - (56px - 32px) / 2
+  ) !important;
 }
 html [data-m3e-note-rail] .menu,
 html [data-m3e-note-rail] .mstMenu {
