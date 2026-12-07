@@ -2483,42 +2483,38 @@ html[data-m3e-editor] .editorFooterItem .uiButton:hover {
 /* Medium FAB: 56px, 24px glyph. The host must carry the width — the component
    takes its height from the size class but not its width. */
 #loilo-m3e-note-fab m3e-fab {
-  --m3e-fab-icon-size: 24px;
+  /* 56px is the `small` FAB size; pinning it keeps both states (plus / close)
+     the same circle instead of letting the host shrink to its content. */
   width: 56px !important;
   height: 56px !important;
-  box-shadow: none !important;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
-  transition: filter var(--md-sys-motion-duration-short4, 200ms)
-    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  --m3e-fab-menu-item-icon-size: 24px;
 }
 
 #loilo-m3e-note-fab m3e-fab:hover {
   filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.36));
 }
 
-#loilo-m3e-note-fab m3e-fab m3e-icon {
-  width: 24px !important;
-  height: 24px !important;
+/* Size the glyph through the component's own token. Setting width/height on
+   the <m3e-icon> instead squeezes it inside the trigger's slot (it renders
+   4x24 and the plus disappears). */
+#loilo-m3e-note-fab m3e-fab m3e-icon,
+#loilo-m3e-note-fab m3e-fab-menu-item m3e-icon {
   font-size: 24px !important;
 }
 
+/* The FAB's two icon slots sit in the same 24px of content, so the trigger's
+   glyph must not be allowed to shrink. */
 #loilo-m3e-note-fab m3e-fab m3e-icon {
-  transition: transform
-    var(--md-sys-motion-spring-fast-spatial, 350ms cubic-bezier(0.27, 1.06, 0.18, 1));
+  flex: 0 0 auto !important;
+  width: 24px !important;
+  height: 24px !important;
 }
 
-/* The plus becomes a close affordance while the menu is open. */
-#loilo-m3e-note-fab m3e-fab[aria-expanded="true"] m3e-icon {
-  transform: rotate(45deg);
-}
 
-/* The component's own inset math resolves against the viewport and lands
-   off-screen here, so the menu is pinned above the FAB. */
+/* The menu anchors itself above the FAB (`positionAnchor(…, "top-end")` in
+   FabMenuElement.show), so no inset is forced here — pinning it would freeze
+   the placement the component computes from the FAB's own rect. */
 #loilo-m3e-note-fab m3e-fab-menu {
-  position: fixed !important;
-  inset: auto 24px 172px auto !important;
-  top: auto !important;
-  left: auto !important;
   max-height: 380px !important;
   z-index: 2147482001;
 }

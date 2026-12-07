@@ -56,25 +56,19 @@
       menu.append(item);
     });
 
-    // The FAB opens the menu itself. `m3e-fab-menu-trigger` renders as
-    // `display: contents` inside a medium FAB and the glyph ends up with no
-    // layout box, so the plain slot is used and `toggle()` is called directly.
     const fab = document.createElement("m3e-fab");
     fab.setAttribute("variant", "primary");
-    fab.setAttribute("size", "medium");
+    fab.setAttribute("size", "small");
     fab.setAttribute("aria-label", "カードを追加");
-    fab.setAttribute("aria-haspopup", "menu");
-    fab.setAttribute("aria-controls", MENU_ID);
-    fab.setAttribute("aria-expanded", "false");
-    fab.append(icon("add"));
 
-    fab.addEventListener("click", () => {
-      menu.toggle(fab);
-    });
-    menu.addEventListener("toggle", (event) => {
-      const open = event.newState === "open";
-      fab.setAttribute("aria-expanded", String(open));
-    });
+    // The trigger owns the whole interaction: it sets aria-haspopup /
+    // aria-expanded / aria-controls on the FAB, swaps the plus for the
+    // built-in close glyph while open, and hands `show()` the FAB so the
+    // menu anchors itself above it (`positionAnchor(this, trigger, "top-end")`).
+    const trigger = document.createElement("m3e-fab-menu-trigger");
+    trigger.setAttribute("for", MENU_ID);
+    trigger.append(icon("add"));
+    fab.append(trigger);
 
     host.append(menu, fab);
     return host;
