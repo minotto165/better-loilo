@@ -472,6 +472,26 @@ npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
   `npm run icons`（マスク用）。
   拡張の読み込みにビルドを挟まないため。
 
+### ペン列（ツール行）の色と選択
+
+ロイロのペン列は、アイコンの上に**色付きのインライン SVG を重ねて**
+「いまのペン色」を表現している（`<svg class="editorDrawToolPenColorIcon"
+style="fill: rgb(255,255,0)">`）。線の太さは `stroke="#000000FF"` で描いた
+SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**黒や黄色の
+汚れ**に見えるので、次の方針で潰している。
+
+- ペン色の重ね SVG は `display: none`。色は色スウォッチのタイルが示す。
+- インライン SVG は `fill` / `stroke` を `currentColor` に（`fill="none"` は
+  そのまま）。描画色はタイルのインク色に一本化される。
+- `editorHeaderPopoverButtonTriangle`（「ポップオーバーが開く」を示す
+  ロイロの 6px の三角形）は M3E に無い表現なので隠す。
+
+選択状態は 3 通りの属性で表現されるので、`aria-pressed` /
+`aria-checked` / `data-active` をすべて読む。手書きはヘッダーでは
+`aria-checked`、列では `aria-pressed`、ポップオーバーを開くツールは
+`data-active` を使う。`syncSelected()`（`src/editor.js`）とペン列の
+`:has()` の両方でこの 3 つを見る。
+
 ### ポップオーバーの中身（`#fff` の掃除）
 
 ロイロはポップオーバーやダイアログの**内側**を `#fff` で直に塗っている

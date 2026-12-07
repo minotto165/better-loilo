@@ -2105,14 +2105,22 @@ html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools > div:hover {
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
-  > div:has(> .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton)) {
+  > div:has(
+    > .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton),
+    > .uiButton[aria-checked="true"]:not(.editorDrawToolColorButton),
+    > .uiButton[data-active="true"]:not(.editorDrawToolColorButton)
+  ) {
   background-color: var(--md-sys-color-secondary) !important;
 }
 
 html[data-m3e-editor-tools]
   .focusScope.editor
   .editorDrawTools
-  > div:has(> .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton))
+  > div:has(
+    > .uiButton[aria-pressed="true"]:not(.editorDrawToolColorButton),
+    > .uiButton[aria-checked="true"]:not(.editorDrawToolColorButton),
+    > .uiButton[data-active="true"]:not(.editorDrawToolColorButton)
+  )
   .uiButton {
   color: var(--md-sys-color-on-secondary) !important;
 }
@@ -2142,6 +2150,37 @@ html[data-m3e-dark="true"] .editorDrawToolWidthButtonCanvas {
 
 /* The armed pen uses LoiLo's cyan; on an M3E surface it reads as a second
    accent. Selection is already carried by aria-pressed above, so drop it. */
+/* LoiLo paints the pen's current colour into the glyph with an inline
+   <svg fill="...">. That swatch is already shown by the colour tile, and on a
+   dark tile the hard black/yellow fill reads as dirt, so drop it and let the
+   mask carry the whole shape. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .editorDrawToolPenColorIcon {
+  display: none !important;
+}
+
+/* Same story for the tools drawn as inline SVG (the line-width zigzag strokes
+   itself with stroke="#000000FF"): the hard black vanishes on a dark surface.
+   Only repaint the paint the author actually used, so shapes that rely on
+   fill="none" don't suddenly grow an outline. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools svg,
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools svg * {
+  fill: currentColor !important;
+}
+
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools [stroke]:not([stroke="none"]) {
+  stroke: currentColor !important;
+}
+
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools [fill="none"] {
+  fill: none !important;
+}
+
+/* LoiLo's little cyan triangle marks "this opens a popover". M3E menus have no
+   such marker and it reads as a speck of dirt on the tile. */
+html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .editorHeaderPopoverButtonTriangle {
+  display: none !important;
+}
+
 html[data-m3e-editor-tools] .focusScope.editor .editorDrawTools .drawButton {
   background-color: transparent !important;
 }

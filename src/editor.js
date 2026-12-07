@@ -181,8 +181,19 @@
   function syncSelected() {
     if (!bar) return;
     for (const btn of bar.querySelectorAll("m3e-icon-button[toggle]")) {
-      const pressed = btn.__fwd?.getAttribute("aria-pressed");
-      if (pressed === "true") btn.setAttribute("selected", "");
+      // LoiLo marks a toggle with `aria-pressed`, but the tools that own a
+      // popover (手書き / 線の太さ / 背景色 / その他) are armed with
+      // `data-active` instead. Read both or those never look selected.
+      const src = btn.__fwd;
+      // LoiLo uses three different spellings for "this tool is armed":
+      // `aria-pressed` (指/レーザー/手書き in the row), `aria-checked`
+      // (手書き in the header) and `data-active` (popover owners). Read all.
+      const on =
+        !!src &&
+        (src.getAttribute("aria-pressed") === "true" ||
+          src.getAttribute("aria-checked") === "true" ||
+          src.getAttribute("data-active") === "true");
+      if (on) btn.setAttribute("selected", "");
       else btn.removeAttribute("selected");
     }
   }
@@ -252,7 +263,7 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["aria-pressed", "class"],
+      attributeFilter: ["aria-pressed", "aria-checked", "data-active", "class"],
     });
     schedule();
   }
