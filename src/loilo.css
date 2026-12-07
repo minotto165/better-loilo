@@ -3385,10 +3385,15 @@ html[data-m3e-accent] body .submissionBox .navTranslucentHeaderGroup {
   padding-top: 0 !important;
 }
 
-/* LoiLo reserves the old header height above the body */
-html[data-m3e-accent] body .materialBox .navBody,
-html[data-m3e-accent] body .submissionBox .navBody {
+/* LoiLo reserves the old header height above the body. The material box also
+   carries a 56px search bar; the submission sheet has none, so it would keep a
+   search bar's worth of blank space at the top. */
+html[data-m3e-accent] body .materialBox .navBody {
   padding-top: 132px !important;
+}
+
+html[data-m3e-accent] body .submissionBox .navBody {
+  padding-top: 84px !important;
 }
 
 /* folder badges follow the list's leading-icon slot */
