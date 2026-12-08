@@ -2893,8 +2893,6 @@ html[data-m3e-accent] body .testCardPopover .menuTitle {
    leading edge only. The app bar is shared (§24 `:is(.materialBox, ...)`), so
    only the shape and the drawer's own scroll box are set here. */
 html[data-m3e-accent] body .thinkingToolModal {
-  border-radius: 0 var(--md-sys-shape-corner-large, 16px)
-    var(--md-sys-shape-corner-large, 16px) 0 !important;
   border-inline-end: 0 !important;
 }
 
@@ -3166,14 +3164,22 @@ html[data-m3e-accent] body .materialBoxDialogHeaderTitleIcon {
  * pane becomes those components instead of approximating them.
  *
  *   app bar  ...... 64px tall, 4px leading padding, 40px round icon button,
- *                    title 22/400/28, subtitle 12/500/16 on-surface-variant
+ *                   subtitle 12/500/16 on-surface-variant, title 16/500/24
  *   search bar ... 56px tall, corner-full, surface-container-high,
  *                   input body.large 16/400/24/0.5
  *   list ......... padding-inline 12px, rows 56px (72px with supporting text),
  *                   padding 8px 16px, leading 24px, hover corner 12px
+ *   shape ....... trailing edge corner.large 16px, like m3e's modal drawer
+ *                   (--m3e-modal-drawer-end-shape defaults to corner.large)
  * ------------------------------------------------------------------------- */
 html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) {
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
+  /* The panes float over the canvas, so the trailing edge is shaped the way
+     m3e's modal drawer shapes it. The clip is load-bearing: the header child
+     paints its own square surface right over the host's rounded corner. */
+  border-start-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  border-end-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
+  overflow: clip !important;
 }
 
 html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navTranslucentHeaderGroup {

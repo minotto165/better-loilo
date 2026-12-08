@@ -740,6 +740,7 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 | section 見出し | 14/500/20/0.1（`label.large`）、余白は左右 12px インセット + `padding: 12px 24px 4px` |
 | list 行 | **56px**（supporting-text 付きは 72px）/ 左右 12px インセット / 角丸 0 → hover で **12px** + `on-surface` 8% / leading 24px / 本文 16/400/24/0.5 |
 | ペイン面 | `surface`、`.navBody` の上端は **132px**（app bar 64 + 検索 68 のぶん空ける。0 にすると行がヘッダーの下へ潜る） |
+| ペインの形 | 右辺だけ **`corner.large` 16px**（m3e の modal drawer の既定 `--m3e-modal-drawer-end-shape`）。キャンバスの上に浮く紙なので、左端は画面に密着させて 0 |
 
 実装で踏んだ点:
 
@@ -751,6 +752,11 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
   明るくする。24px に縮めて leading icon として揃える。
 - 提出の状況アイコン（提出済み / 未提出 / 期限切れ）は**意味を持つ色**なので
   シルエット化しない。
+- 角丸はホストに書くだけでは出ない。`.navHeader` が自分の `surface` を
+  四角く塗り返すので、`overflow: clip` でホストの角で切る必要がある
+  （`hidden` ではなく `clip` — スクロールコンテナを作らず、内部の
+  `.navBody` のスクロールを保つ）。浮いている ⋯ メニューは
+  `position: fixed` の portal なので clip の外に出る（実測で確認済み）。
 
 `materialBox` 系のアイコンは `uiIcon_search_icon` → `search`、`uiIcon_close_28` → `close` で
 Material Symbols に置換済み（`scripts/gen-icons.mjs` の `MAP`）。
