@@ -2,9 +2,10 @@
  * Generates `src/tokens.generated.css` from seed colors using the same
  * DynamicScheme pipeline that `@m3e/web`'s `<m3e-theme>` uses.
  *
- * Run with: npm run tokens
- * (esbuild bundles this file first because material-color-utilities ships
- * extensionless ESM imports that Node's resolver rejects.)
+ * Run with: bun run tokens
+ * (Bun resolves the extensionless ESM imports that material-color-utilities
+ * ships; Node's resolver rejects them, which is why this used to need an
+ * esbuild pre-bundle.)
  */
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

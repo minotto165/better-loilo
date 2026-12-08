@@ -59,7 +59,7 @@
    - アイコンの白い丸は `.noteSearchIconWrap` の `background-color: #fff`。
      マスク化するときは一緒に消す。
    - アイコンは Material Symbols Rounded **weight 700**
-     （`node_modules/@material-symbols/svg-500`、`npm run icons` で再生成）。
+     （`node_modules/@material-symbols/svg-500`、`bun run icons` で再生成）。
 
 4. **アイコン置換** — ロイロのアイコンは `<svg>` ではなく
    `.uiIcon` + `-webkit-mask-image` の div。マスクの画像だけを
@@ -540,7 +540,7 @@ DOM なので M3E コンポーネントに置き換えられる。
   扱いになり、ロイロはそのフォントを読み込まないので**生のテキスト**が出る）。
 - 未登録の名前を使うと同じくテキストになるので、`src/vendor/m3e-entry.js` の
   アイコン import を足してから `node scripts/gen-vendor-icons.mjs` →
-  `npm run vendor`。
+  `bun run vendor`。
 
 ## インストール
 
@@ -566,20 +566,25 @@ chrome://extensions → デベロッパーモード ON → パッケージ化さ
 ## 開発
 
 ```sh
-npm install
-npm run tokens     # src/tokens.generated.css を再生成
-npm run icons      # src/icons.generated.css を再生成
-npm run vendor     # src/vendor/m3e.bundle.js を再ビルド
-npm run build      # 上 3 つをまとめて
-npm run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視確認
+bun install
+bun run tokens     # src/tokens.generated.css を再生成
+bun run icons      # src/icons.generated.css を再生成
+bun run vendor     # src/vendor/m3e.bundle.js を再ビルド
+bun run build      # 上 3 つをまとめて
+bun run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視確認
 ```
 
-- アクセントを足す → `scripts/gen-tokens.mjs` の `ACCENTS` を編集して `npm run tokens`。
-- アイコンの対応を足す → `scripts/gen-icons.mjs` の `MAP` を編集して `npm run icons`。
+- アクセントを足す → `scripts/gen-tokens.mjs` の `ACCENTS` を編集して `bun run tokens`。
+- パッケージマネージャは **Bun**（`bun.lock` をコミット、`package-lock.json` は持たない）。
+  生成スクリプトは Node でも動くが、`gen-tokens.mjs` は extensionless な ESM import を
+  解決できる Bun 前提（旧構成では esbuild で先にバンドルしていた）。
+- `@m3e/web` / `@m3e/icons` は **2.13.9 に固定**。CSS の実測値と形状モーフの
+  挙動をこの版で合わせ込んでいるので、上げるときは再計測してから。
+- アイコンの対応を足す → `scripts/gen-icons.mjs` の `MAP` を編集して `bun run icons`。
 - 生成物（`tokens.generated.css` / `icons.generated.css` / `m3e.bundle.js`）はコミットする。
 - アイコンを足す → `src/vendor/m3e-entry.js` のコメント一覧に名前を加え
-  `npm run vendor`（`m3e-icon` 用）、`scripts/gen-icons.mjs` の `MAP` と
-  `npm run icons`（マスク用）。
+  `bun run vendor`（`m3e-icon` 用）、`scripts/gen-icons.mjs` の `MAP` と
+  `bun run icons`（マスク用）。
   拡張の読み込みにビルドを挟まないため。
 
 ### ヘッダーの 指 / レーザー / 手書き
@@ -730,8 +735,8 @@ Material Symbols に置換済み（`scripts/gen-icons.mjs` の `MAP`）。
   イベントで動いているので、押下位置を取るにはポインタを横取りする必要があり、
   現状は状態レイヤー（hover / focus / pressed）で表現している。
 - アイコンの線の太さは weight 700 で統一。`m3e-icon` は
-  `src/vendor/icons-register.js`（`npm run vendor` で再ビルド）、マスクは
-  `npm run icons` で再生成する。太さを変えるには `svg-500` を別 weight の
+  `src/vendor/icons-register.js`（`bun run vendor` で再ビルド）、マスクは
+  `bun run icons` で再生成する。太さを変えるには `svg-500` を別 weight の
   パッケージに差し替えて両方を再生成する（`svg-600` / `svg-700` を
   devDependencies に足してあるので、`svg-500` に戻すなら参照先を戻すだけ）。
 - ダークモードは、ロイロが `#fff` を直書きしている箇所を

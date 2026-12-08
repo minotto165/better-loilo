@@ -1,4 +1,4 @@
-# LoiLo M3E
+# BetterLoilo
 
 ロイロノート・スクールの UI を [Material 3 Expressive](https://github.com/matraic/m3e) に
 組み替える Chrome 拡張（Manifest V3）。
@@ -17,9 +17,9 @@
 
 ## 開発
 
-```sh
-npm install
-npm run build   # トークン・アイコン・m3e バンドルを再生成
-```
+Bun を使います。
 
-仕組み、クラスごとの対応表、ハマりどころは [AGENTS.md](AGENTS.md) にまとめてあります。
+```sh
+bun install
+bun run build   # トークン・アイコン・m3e バンドルを再生成
+```

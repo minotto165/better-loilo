@@ -5,12 +5,13 @@
   "type": "module",
   "description": "Material 3 Expressive re-skin for LoiLoNote School",
   "scripts": {
-    "tokens": "esbuild scripts/gen-tokens.mjs --bundle --platform=node --format=esm --outfile=.tmp/gen-tokens.bundle.mjs --log-level=warning && node .tmp/gen-tokens.bundle.mjs",
-    "icons": "node scripts/gen-icons.mjs",
+    "tokens": "bun scripts/gen-tokens.mjs",
+    "icons": "bun scripts/gen-icons.mjs",
     "vendor": "esbuild src/vendor/m3e-entry.js --bundle --format=iife --minify --target=chrome120 --outfile=src/vendor/m3e.bundle.js --log-level=warning",
-    "build": "npm run tokens && npm run icons && npm run vendor",
+    "build": "bun run tokens && bun run icons && bun run vendor",
     "mock": "python3 scripts/mock.py"
   },
+  "packageManager": "bun@1.4.4",
   "devDependencies": {
     "@material-symbols/svg-400": "^0.50.0",
     "@material-symbols/svg-600": "^0.50.0",
@@ -19,8 +20,8 @@
     "esbuild": "^0.28.2"
   },
   "dependencies": {
-    "@m3e/icons": "^2.13.9",
-    "@m3e/web": "^2.13.9",
+    "@m3e/icons": "2.13.9",
+    "@m3e/web": "2.13.9",
     "@material-symbols/svg-500": "^0.50.0",
     "lit": "^3.3.3"
   }
