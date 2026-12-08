@@ -37,8 +37,8 @@ function sync() {
      */
     const small = root.closest(".loadMoreSpinnerWrapper");
     if (small) {
-      indicator.style.setProperty("--m3e-loading-indicator-container-size", "48px");
-      indicator.style.setProperty("--m3e-loading-indicator-active-indicator-size", "38px");
+      indicator.style.setProperty("--m3e-loading-indicator-container-size", "56px");
+      indicator.style.setProperty("--m3e-loading-indicator-active-indicator-size", "44px");
     }
     root.append(indicator);
   }

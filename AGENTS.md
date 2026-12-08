@@ -289,9 +289,9 @@ React はルートごと差し替えるので、消えるときは一緒に消�
   `inset: 0; margin: auto` で中央寄せ。ルートが常に全面オーバーレイなので、
   `fixed`（画面全体）と `absolute`（ペイン内）の両方がこの 1 行で揃う。
   `pointer-events: none` を維持して、ロイロの「後ろは操作できる」挙動を残す。
-- サイズは m3e 既定より一段大きい **56 / 44**。待ち表示は大きな空き面に
+- サイズは m3e 既定の約 2 倍（**112 / 88**）。待ち表示は大きな空き面に
   単独で出るので、既定の 48 / 38 は小さく見える。小さく出る
-  `.loadMoreSpinnerWrapper`（直径 40）だけ 48 / 38 に落とす。
+  `.loadMoreSpinnerWrapper`（直径 40 の枠）だけ 56 / 44 に落とす。
   `variant="contained"` は使わない（ロイロの待ち表示は常に背景の上に
   浮く uncontained）。
 - 検証は合成の `.circleActivityIndicator` を差し込むのが速い。実物は
