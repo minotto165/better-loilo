@@ -3620,7 +3620,22 @@ html[data-m3e-accent] body .nav .navHeader::before {
 html[data-m3e-accent] body .timelineBody {
   box-sizing: border-box !important;
   padding: 132px 12px 24px !important;
-  background-color: var(--md-sys-color-surface, #0d0e12) !important;
+}
+
+/* The timeline is not a sheet. 資料箱 / 提出箱 / シンキングツール are modal
+   drawers, and m3e shapes those on the trailing edge only (shape.corner.large,
+   16px, --m3e-modal-drawer-end-shape). The timeline is the course tab's
+   content, which m3e shapes with <m3e-content-pane>: shape.corner.extraLarge
+   on every corner. So the tab body takes the content-pane shape, and the
+   surfaces LoiLo paints over it go transparent to let the shape through. */
+html[data-m3e-accent] body .navBody.courseMenuBody {
+  border-radius: var(--md-sys-shape-corner-extra-large, 28px) !important;
+  background-color: var(--md-sys-color-surface-container-low, #111318) !important;
+}
+
+html[data-m3e-accent] body .timelinePanelNav,
+html[data-m3e-accent] body .timelineBody {
+  background-color: transparent !important;
 }
 
 /* Normalise the pane rhythm: m3e stacks a 36px section label on 72px rows
