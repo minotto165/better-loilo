@@ -44,7 +44,8 @@
         "src/tabs.js",
         "src/panels.js",
         "src/editor-chrome.js",
-        "src/note-fab.js"
+        "src/note-fab.js",
+        "src/loading.js"
       ],
       "run_at": "document_start",
       "world": "MAIN",

@@ -3781,3 +3781,25 @@ html[data-m3e-accent] body .materialBox .iconListViewCellBody::before {
   content: none !important;
   border: 0 !important;
 }
+
+/* ---------------------------------------------------------------- spinners */
+
+/* LoiLo's activity indicator is five coloured dots on concentric orbits
+   (`.circleActivityIndicator`, created by React with inline position:fixed |
+   absolute and `width/height:100%` from ll.css). An M3E app shows the active
+   indicator instead, so the orbits go away and src/loading.js appends one
+   <m3e-loading-indicator> to each root. The root is a full-size overlay, which
+   makes `inset: 0; margin: auto` centre the indicator in both the fixed
+   (whole screen) and absolute (pane) cases. */
+html[data-m3e-accent] body .circleActivityIndicator .circleActivityIndicatorElementLayer {
+  display: none !important;
+}
+
+html[data-m3e-accent] body .circleActivityIndicator m3e-loading-indicator {
+  position: absolute !important;
+  inset: 0;
+  margin: auto;
+  /* The spinner never owned the pointer: LoiLo keeps the page interactive
+     behind it (`pointer-events: none` on the orbit layer). */
+  pointer-events: none;
+}

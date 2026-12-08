@@ -270,6 +270,31 @@ content script の isolated world では `window.customElements` が **null** �
 を立てる（チラつき防止）。設定は `chrome.storage.sync` と同期し、
 `fab.js` はその属性を読んで `<m3e-theme>` を更新する。
 
+### 待ち表示（`src/loading.js`）
+
+ロイロの待ち表示は React のコンポーネントで、クラス以外にフックがない:
+
+```
+.circleActivityIndicator                position: fixed | absolute（インライン）
+                                         top/left: 0; width/height: 100%（ll.css）
+  .circleActivityIndicatorElementLayer × 5   軌道 1 本ずつ
+    div[style="border-radius:50%; background-color:rgb(…)"]
+```
+
+`src/loading.js` は body 全体を 1 つの MutationObserver で見て、ルートに
+`<m3e-loading-indicator>` を 1 個だけ足す（`:scope >` で二重追加を防ぐ）。
+React はルートごと差し替えるので、消えるときは一緒に消える。
+
+- `loilo.css` 側は軌道レイヤーを `display: none`、インジケータを
+  `inset: 0; margin: auto` で中央寄せ。ルートが常に全面オーバーレイなので、
+  `fixed`（画面全体）と `absolute`（ペイン内）の両方がこの 1 行で揃う。
+  `pointer-events: none` を維持して、ロイロの「後ろは操作できる」挙動を残す。
+- サイズは m3e 既定の 48 / 38。小さく出る `.loadMoreSpinnerWrapper`
+  （直径 40）だけ 40 / 32 に落とす。`variant="contained"` は使わない
+  （ロイロの待ち表示は常に背景の上に浮く uncontained）。
+- 検証は合成の `.circleActivityIndicator` を差し込むのが速い。実物は
+  ノート一覧の再読み込みで数百 ms だけ出る。
+
 ### 右上のアカウント mirror（`src/account.js`）
 
 ヘッダーのユーザー名ボタン（`.userProfileV2UserName`）とその吹き出し
@@ -779,6 +804,7 @@ src/
   account.js            右上アカウント mirror（MAIN world）
   panels.js             タブ中身（カード/リスト/提出物/タイムライン）の mirror（MAIN world）
   note.js               ノート画面のレール/ヘッダー（isolated world）
+  loading.js            待ち表示（.circleActivityIndicator）の置き換え（MAIN world）
   content.js            属性の切り替えと設定同期
   vendor/               m3e のバンドル（自動生成）
   popup.html/.css/.js   設定パネル
