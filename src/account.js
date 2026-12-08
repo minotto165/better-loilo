@@ -4,7 +4,7 @@ document.documentElement.dataset.m3eAccountBoot = "1";
  * (.userProfileV2UserName) and its popover (.userProfileV2Popover) with a
  * real <m3e-button> + <m3e-menu>.
  *
- * Runs in the MAIN world (see README "MAIN world が必要な理由"). The mirror
+ * Runs in the MAIN world (see AGENTS.md "MAIN world が必要な理由"). The mirror
  * is appended to document.body and pinned with fixed positioning, so React
  * re-renders of the header cannot remove it. The original popover is
  * rendered on demand only, so every forwarded item click opens it first
