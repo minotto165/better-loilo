@@ -740,9 +740,21 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 | section 見出し | 14/500/20/0.1（`label.large`）、余白は左右 12px インセット + `padding: 12px 24px 4px` |
 | list 行 | **56px**（supporting-text 付きは 72px）/ 左右 12px インセット / 角丸 0 → hover で **12px** + `on-surface` 8% / leading 24px / 本文 16/400/24/0.5 |
 | ペイン面 | `surface`、`.navBody` の上端は **132px**（app bar 64 + 検索 68 のぶん空ける。0 にすると行がヘッダーの下へ潜る） |
-| ペインの形 | 右辺だけ **`corner.large` 16px**（m3e の modal drawer の既定 `--m3e-modal-drawer-end-shape`）。キャンバスの上に浮く紙なので、左端は画面に密着させて 0 |
+| ペインの形 | 4 種は 1 つの**パネルフレーム**（§24 冒頭の `:is()`）が持つ。drawer 3 種は右辺だけ **`corner.large` 16px**（`--m3e-modal-drawer-end-shape`）、コースのタブ面 `.navBody.courseMenuBody`（ノート / 共有 / 提出箱 / タイムライン）は四隅 **`corner.extraLarge` 28px**（`m3e-content-pane`）。radius は `--loilo-panel-radius-{start,end}-{start,end}` の 4 変数で、drawer 以外はここに値を入れる |
 
 実装で踏んだ点:
+
+- パネルは「形 + clip」を 1 つの `:is(.materialBox, .submissionBox, .thinkingToolModal,
+  .navBody.courseMenuBody)` が持ち、面の色・app bar・中身は別ルール。**新しいペインを
+  足すときはこの `:is()` にクラスを 1 つ加え、drawer でなければ
+  `--loilo-panel-radius-*` の 4 変数を設定する**だけ。app bar の規則は drawer 3 種だけに
+  残してある（タイムラインの app bar は上のタブバー）。
+- 角丸はホストに書くだけでは出ない。`.navHeader` が自分の `surface` を四角く
+  塗り返すので、`overflow: clip` でホストの角で切る必要がある（`hidden` ではなく
+  `clip` — スクロールコンテナを作らず、内部の `.navBody` のスクロールを保つ）。
+  浮いている ⋯ メニューは `position: fixed` の portal なので clip の外に出る。
+- タイムラインは自前で黒（`rgb(0,0,0)`）と `surface` を塗るので、`.timelinePanelNav` /
+  `.timelineBody` を transparent にしてパネルの面を通す。
 
 - LoiLo は `.navHeader::after` に**白い帯**（`rgba(245,245,247,0.9)`）を敷く。ここを
   `surface` に塗らないと、暗い面に白文字が乗って読めなくなる。

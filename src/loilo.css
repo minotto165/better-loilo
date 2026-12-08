@@ -3173,17 +3173,36 @@ html[data-m3e-accent] body .materialBoxDialogHeaderTitleIcon {
  *                   input body.large 16/400/24/0.5
  *   list ......... padding-inline 12px, rows 56px (72px with supporting text),
  *                   padding 8px 16px, leading 24px, hover corner 12px
- *   shape ....... trailing edge corner.large 16px, like m3e's modal drawer
- *                   (--m3e-modal-drawer-end-shape defaults to corner.large)
+ *   shape ....... owned by the panel frame below: drawers take the trailing
+ *                   corner.large 16px (--m3e-modal-drawer-end-shape), the
+ *                   content pane takes all four corners
  * ------------------------------------------------------------------------- */
+/* --- panels: one frame for every surface pinned to a window edge --------
+   A panel is whatever LoiLo paints as a full-height surface: the three
+   drawers (資料箱 / 提出箱 / シンキングツール) and the course tab body that
+   carries ノート / 共有ノート / 提出箱 / タイムライン. m3e shapes the two
+   kinds differently — a modal drawer rounds its trailing edge, a content
+   pane rounds all four — so the radius is a parameter here and everything
+   else (the clip) is shared. A new pane joins by adding its class to the
+   :is() and setting the four variables if it is not a drawer. */
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal, .navBody.courseMenuBody) {
+  border-start-start-radius: var(--loilo-panel-radius-start-start, 0px) !important;
+  border-start-end-radius: var(
+    --loilo-panel-radius-start-end,
+    var(--md-sys-shape-corner-large, 16px)
+  ) !important;
+  border-end-start-radius: var(--loilo-panel-radius-end-start, 0px) !important;
+  border-end-end-radius: var(
+    --loilo-panel-radius-end-end,
+    var(--md-sys-shape-corner-large, 16px)
+  ) !important;
+  /* Load-bearing: the header child paints its own square surface right over
+     the host's rounded corner. */
+  overflow: clip !important;
+}
+
 html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) {
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
-  /* The panes float over the canvas, so the trailing edge is shaped the way
-     m3e's modal drawer shapes it. The clip is load-bearing: the header child
-     paints its own square surface right over the host's rounded corner. */
-  border-start-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
-  border-end-end-radius: var(--md-sys-shape-corner-large, 16px) !important;
-  overflow: clip !important;
 }
 
 html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navTranslucentHeaderGroup {
@@ -3622,14 +3641,16 @@ html[data-m3e-accent] body .timelineBody {
   padding: 132px 12px 24px !important;
 }
 
-/* The timeline is not a sheet. 資料箱 / 提出箱 / シンキングツール are modal
-   drawers, and m3e shapes those on the trailing edge only (shape.corner.large,
-   16px, --m3e-modal-drawer-end-shape). The timeline is the course tab's
-   content, which m3e shapes with <m3e-content-pane>: shape.corner.extraLarge
-   on every corner. So the tab body takes the content-pane shape, and the
-   surfaces LoiLo paints over it go transparent to let the shape through. */
+/* The timeline is not a drawer: it is the course tab's content surface, and
+   m3e shapes that with <m3e-content-pane> — shape.corner.extraLarge on every
+   corner. It joins the panel frame above through .navBody.courseMenuBody;
+   all this rule does is hand the frame its radius and its tone. The surfaces
+   LoiLo paints over the pane go transparent so the shape comes through. */
 html[data-m3e-accent] body .navBody.courseMenuBody {
-  border-radius: var(--md-sys-shape-corner-extra-large, 28px) !important;
+  --loilo-panel-radius-start-start: var(--md-sys-shape-corner-extra-large, 28px);
+  --loilo-panel-radius-start-end: var(--md-sys-shape-corner-extra-large, 28px);
+  --loilo-panel-radius-end-start: var(--md-sys-shape-corner-extra-large, 28px);
+  --loilo-panel-radius-end-end: var(--md-sys-shape-corner-extra-large, 28px);
   background-color: var(--md-sys-color-surface-container-low, #111318) !important;
 }
 
