@@ -721,7 +721,7 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 | --- | --- | --- |
 | テキストカードの色 | `.textCardDialog` / `.textCardDialogCell` / `…CellBox` | 40px の丸スウォッチ、セル 12px、hover 8%、回転ボタンは 40px の丸アイコンボタン |
 | テスト / アンケート | `.testCardPopover` | 168px 幅のメニュー、行 56px、アイコン 24px、ラベル 14/500 |
-| シンキングツール | `.thinkingToolModal` | 左ドロワー、ヘッダー 56px、バナーは画像 88px + リンクの flex、セルは 3 列のカード（12px 角丸） |
+| シンキングツール | `.thinkingToolModal` | 資料箱と同じ app bar（64px、戻るは `arrow_back` の 40px 丸ボタン、題は 16/500）、バナーは画像 88px + リンクの flex（角丸 16px）、セルは 3 列のカード（16px 角丸） |
 | Web カード | `.addWebCardDialog` | 角丸 16px、URL 欄は 56px のフィールド、作成ボタンは 40px の filled |
 | カードを追加 | `.addCardDialog` | 88px 角のタイル、アイコン 32px、ラベル 12/500 |
 
@@ -735,7 +735,7 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 
 | 部位 | 値（m3e の実測から） |
 | --- | --- |
-| app bar | 高さ **64px**、✕ は 40×40 の丸（`corner-full`）、副題 12/500/16（`on-surface-variant`）、題 22/400/28（`on-surface`） |
+| app bar | 高さ **64px**、✕ は 40×40 の丸（`corner-full`）、副題 12/500/16（`on-surface-variant`）、題 16/500/24（`on-surface`） |
 | search bar | **56px** / `corner-full` / `surface-container-high` / 入力 16/400/24/0.5、末尾の虫眼鏡は 40×40 |
 | section 見出し | 14/500/20/0.1（`label.large`）、余白は左右 12px インセット + `padding: 12px 24px 4px` |
 | list 行 | **56px**（supporting-text 付きは 72px）/ 左右 12px インセット / 角丸 0 → hover で **12px** + `on-surface` 8% / leading 24px / 本文 16/400/24/0.5 |
@@ -754,6 +754,16 @@ SVG。どちらも M3E の面（暗い `surface-container-high`）の上では**
 
 `materialBox` 系のアイコンは `uiIcon_search_icon` → `search`、`uiIcon_close_28` → `close` で
 Material Symbols に置換済み（`scripts/gen-icons.mjs` の `MAP`）。
+
+app bar は 3 ペインで 1 つの規則を共有する。セレクタは
+`:is(.materialBox, .submissionBox, .thinkingToolModal)`（§24 冒頭）。新しいペインを
+足すときは、この `:is()` に 1 つ名前を加えれば bar・✕・題の体裁が付く。
+
+シンキングツールのドロワーは、LoiLo が「戻る」の**文字ボタン**と**空の 0 幅セル**で
+作っているので、`src/note.js` の `markThinkingTool()` が `arrow_back` のグリフと題の
+`span.ellipsisText` を差し込む。題はレールの `.menuTitle` から取るので、言語が増えても
+そのまま追従する。差し込む先の寸法（`.navHeaderGrid` の 3 列、`font-size: 0`）は
+§24 の続きに置いてある。
 
 ## 既知の制約
 

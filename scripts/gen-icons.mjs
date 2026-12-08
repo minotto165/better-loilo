@@ -177,6 +177,8 @@ const SYMBOL_MAP = {
   event_busy: "event_busy",
   // deadline chip on the note screen (src/note.js)
   event: "event",
+  // the thinking-tool drawer's leading button (src/note.js)
+  arrow_back: "arrow_back",
 };
 
 const svgCache = new Map();

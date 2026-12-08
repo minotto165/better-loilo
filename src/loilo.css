@@ -2686,8 +2686,7 @@ html[data-m3e-editor] .editorFooterItem .uiButton:hover {
    ====================================================================== */
 
 /* --- shared dialog chrome -------------------------------------------- */
-html[data-m3e-accent] body .addWebCardDialog,
-html[data-m3e-accent] body .thinkingToolModal {
+html[data-m3e-accent] body .addWebCardDialog {
   border-radius: var(--md-sys-shape-corner-large, 16px) !important;
   background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
   border: 0 !important;
@@ -2695,8 +2694,7 @@ html[data-m3e-accent] body .thinkingToolModal {
   overflow: hidden !important;
 }
 
-html[data-m3e-accent] body .addWebCardDialog .navHeader,
-html[data-m3e-accent] body .thinkingToolModal .navHeader {
+html[data-m3e-accent] body .addWebCardDialog .navHeader {
   height: 56px !important;
   min-height: 56px !important;
   padding: 0 8px 0 4px !important;
@@ -2704,13 +2702,11 @@ html[data-m3e-accent] body .thinkingToolModal .navHeader {
   border-bottom: 0 !important;
 }
 
-html[data-m3e-accent] body .addWebCardDialog .navHeaderGrid,
-html[data-m3e-accent] body .thinkingToolModal .navHeaderGrid {
+html[data-m3e-accent] body .addWebCardDialog .navHeaderGrid {
   align-items: center !important;
 }
 
-html[data-m3e-accent] body .addWebCardDialog .navButton,
-html[data-m3e-accent] body .thinkingToolModal .navButton {
+html[data-m3e-accent] body .addWebCardDialog .navButton {
   box-sizing: border-box;
   height: 40px !important;
   min-width: 40px !important;
@@ -2730,8 +2726,7 @@ html[data-m3e-accent] body .thinkingToolModal .navButton {
     var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
-html[data-m3e-accent] body .addWebCardDialog .navButton:hover,
-html[data-m3e-accent] body .thinkingToolModal .navButton:hover {
+html[data-m3e-accent] body .addWebCardDialog .navButton:hover {
   background-color: color-mix(
     in oklab,
     var(--md-sys-color-primary, #b6c6ee) 8%,
@@ -2894,11 +2889,13 @@ html[data-m3e-accent] body .testCardPopover .menuTitle {
 }
 
 /* --- thinking tool drawer -------------------------------------------- */
+/* Same sheet as 資料箱 / 提出箱: a 380px column on the surface, radius on the
+   leading edge only. The app bar is shared (§24 `:is(.materialBox, ...)`), so
+   only the shape and the drawer's own scroll box are set here. */
 html[data-m3e-accent] body .thinkingToolModal {
   border-radius: 0 var(--md-sys-shape-corner-large, 16px)
     var(--md-sys-shape-corner-large, 16px) 0 !important;
   border-inline-end: 0 !important;
-  background-color: var(--md-sys-color-surface-container, #171a1f) !important;
 }
 
 html[data-m3e-accent] body .thinkingToolModalBody {
@@ -2908,9 +2905,9 @@ html[data-m3e-accent] body .thinkingToolModalBody {
 html[data-m3e-accent] body .thinkingToolModalBanner {
   box-sizing: border-box;
   height: 88px !important;
-  margin: 8px 12px 4px !important;
+  margin: 12px 12px 8px !important;
   padding: 0 16px 0 0 !important;
-  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
   background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
   overflow: hidden;
 }
@@ -2924,7 +2921,7 @@ html[data-m3e-accent] body .thinkingToolModalUsageLink {
 }
 
 html[data-m3e-accent] body .thinkingToolModalContent {
-  padding: 8px 12px 24px !important;
+  padding: 0 12px 24px !important;
   display: grid !important;
   grid-template-columns: 1fr 1fr 1fr !important;
   gap: 8px !important;
@@ -2939,7 +2936,7 @@ html[data-m3e-accent] body .thinkingToolModalCell {
   flex-direction: column;
   align-items: center;
   gap: 8px !important;
-  border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  border-radius: var(--md-sys-shape-corner-large, 16px) !important;
   background-color: var(--md-sys-color-surface-container-high, #262a30) !important;
   transition: background-color var(--md-sys-motion-duration-short4, 200ms)
     var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
@@ -3175,20 +3172,17 @@ html[data-m3e-accent] body .materialBoxDialogHeaderTitleIcon {
  *   list ......... padding-inline 12px, rows 56px (72px with supporting text),
  *                   padding 8px 16px, leading 24px, hover corner 12px
  * ------------------------------------------------------------------------- */
-html[data-m3e-accent] body .materialBox,
-html[data-m3e-accent] body .submissionBox {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) {
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
 }
 
-html[data-m3e-accent] body .materialBox .navTranslucentHeaderGroup,
-html[data-m3e-accent] body .submissionBox .navTranslucentHeaderGroup {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navTranslucentHeaderGroup {
   height: auto !important;
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
   border-bottom: 0 !important;
 }
 
-html[data-m3e-accent] body .materialBox .navHeader,
-html[data-m3e-accent] body .submissionBox .navHeader {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeader {
   box-sizing: border-box !important;
   height: 64px !important;
   min-height: 0 !important;
@@ -3199,14 +3193,12 @@ html[data-m3e-accent] body .submissionBox .navHeader {
 
 /* LoiLo paints a translucent white strip behind the header; it stays light in
    any scheme and swallows the title, so paint it like the bar. */
-html[data-m3e-accent] body .materialBox .navHeader::after,
-html[data-m3e-accent] body .submissionBox .navHeader::after {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeader::after {
   background-color: var(--md-sys-color-surface, #0d0e12) !important;
   background-image: none !important;
 }
 
-html[data-m3e-accent] body .materialBox .navHeader .navButton,
-html[data-m3e-accent] body .submissionBox .navHeader .navButton {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeader .navButton {
   width: 40px !important;
   height: 40px !important;
   background-color: transparent !important;
@@ -3217,14 +3209,12 @@ html[data-m3e-accent] body .submissionBox .navHeader .navButton {
 /* LoiLo draws these glyphs for a 28px box and the generated mask fills
    whatever box it is given (`mask-size: 100% 100%`), so the icons came out
    17% larger than the Material app bar's 24px optical size. */
-html[data-m3e-accent] body .materialBox .navHeader .uiIcon,
-html[data-m3e-accent] body .submissionBox .navHeader .uiIcon {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeader .uiIcon {
   width: 24px !important;
   height: 24px !important;
 }
 
-html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter,
-html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeaderGridCellCenter {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -3233,13 +3223,11 @@ html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter {
   height: 64px !important;
 }
 
-html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter .ellipsisText,
-html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter .ellipsisText {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeaderGridCellCenter .ellipsisText {
   max-width: 100% !important;
 }
 
-html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter .ellipsisText:first-child,
-html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter .ellipsisText:first-child {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeaderGridCellCenter .ellipsisText:first-child {
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 16px !important;
@@ -3252,13 +3240,34 @@ html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter .ellipsisText
    the size of the window and the eye lands on the wrong thing first. 16px
    keeps the title above the 16px body text by weight, with the 12px course
    line doing the hierarchy above it. */
-html[data-m3e-accent] body .materialBox .navHeaderGridCellCenter .ellipsisText:last-child,
-html[data-m3e-accent] body .submissionBox .navHeaderGridCellCenter .ellipsisText:last-child {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navHeaderGridCellCenter .ellipsisText:last-child {
   font-size: 16px !important;
   font-weight: 500 !important;
   line-height: 24px !important;
   letter-spacing: 0.009375rem !important;
   color: var(--md-sys-color-on-surface, #e3e5f0) !important;
+}
+
+/* The thinking-tool drawer is the third pane, but LoiLo draws it with a text
+   "戻る" button and two empty 0-width cells, so it cannot inherit the bar
+   above as-is. src/note.js drops the arrow glyph into the button and a title
+   span into the middle cell; these rules give those two boxes the same
+   geometry as the panes' leading button and centre cell. */
+html[data-m3e-accent] body .thinkingToolModal .navHeaderGrid {
+  grid-template-columns: 1fr minmax(0, auto) 1fr !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModal .navHeader .navButton {
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  /* the label is replaced by the glyph, but stays for screen readers */
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+html[data-m3e-accent] body .thinkingToolModal .navHeader .navButton .loilo-m3e-ico {
+  margin: 0;
 }
 
 /* search bar */
@@ -3530,8 +3539,7 @@ html[data-m3e-accent] body .submissionBox .roundListItemBody .grayText {
 }
 
 /* the header sits flush with the top of the pane */
-html[data-m3e-accent] body .materialBox .navTranslucentHeaderGroup,
-html[data-m3e-accent] body .submissionBox .navTranslucentHeaderGroup {
+html[data-m3e-accent] body :is(.materialBox, .submissionBox, .thinkingToolModal) .navTranslucentHeaderGroup {
   padding-top: 0 !important;
 }
 

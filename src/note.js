@@ -111,11 +111,53 @@
     board.prepend(span);
   }
 
+  /**
+   * The thinking-tool drawer is a pane like 資料箱 and 提出箱, but LoiLo ships
+   * it with a text "戻る" button and no headline. Give it the same app bar:
+   * the arrow glyph the other panes' headers use, and the rail's own label as
+   * the title, so the three panes read as one component.
+   */
+  function markThinkingTool() {
+    const head = document.querySelector(".thinkingToolModal .navHeader");
+    if (!head) return;
+    const grid = head.querySelector(".navHeaderGrid");
+    const back = head.querySelector(".navButton");
+    if (!grid || !back) return;
+
+    if (!back.querySelector(":scope > .loilo-m3e-ico")) {
+      back.setAttribute("aria-label", back.textContent.trim() || "戻る");
+      const span = document.createElement("span");
+      span.className = "loilo-m3e-ico";
+      span.dataset.icon = "arrow_back";
+      span.setAttribute("aria-hidden", "true");
+      back.append(span);
+    }
+
+    // LoiLo leaves the centre and trailing cells empty, so the headline has to
+    // be built here. The label comes from the rail button that opens the
+    // drawer, which keeps it in the app's own language.
+    const middle = grid.children[1];
+    if (middle && !middle.querySelector(".ellipsisText")) {
+      const trigger = [
+        ...document.querySelectorAll("[data-m3e-note-rail] .menuButton"),
+      ].find((el) => el.querySelector('img[data-m3e-icon="account_tree"]'));
+      const title = document.createElement("span");
+      title.className = "ellipsisText";
+      title.textContent =
+        trigger?.querySelector(".menuTitle")?.textContent?.trim() ||
+        "シンキングツール";
+      middle.className = "navHeaderGridCellCenter";
+      middle.append(title);
+    }
+  }
+
   function enhance() {
     // The note screen's rail lives in `.menuWrapper`; the same file-name
     // icons also appear on the submission rows of the course list, which is
     // a different subtree. Sweep both (unknown files are ignored).
     for (const img of document.querySelectorAll(".menuWrapper img, .courseListBody img")) swap(img);
+
+    markThinkingTool();
 
     const scope = document.querySelector(".menuWrapper");
     if (!scope) return;
