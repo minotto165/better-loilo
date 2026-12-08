@@ -1195,13 +1195,17 @@ html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloon,
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloonContent {
   display: contents !important;
 }
-/* The thumbnail is the card body: large, rounded, clickable. */
+/* The thumbnail is the card body: large, rounded, clickable. m3e rounds a
+   card's media with the card's own shape (CardStyle: ::slotted(img) takes
+   CardToken.shape), so the paper takes the card's 20px instead of
+   shape.corner.small. At 8px the white page read as a square dropped into a
+   rounded card. */
 html[data-m3e-accent] body .timelineBody > .timelineRow .timelineBalloonContent > .uiButton {
   grid-area: thumb !important;
   width: 100% !important;
   height: 260px !important;
   flex: none !important;
-  border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+  border-radius: 20px !important;
   overflow: hidden !important;
   padding: 0 !important;
   background-color: var(--md-sys-color-surface-container-highest, rgb(29, 32, 38)) !important;
