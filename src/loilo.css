@@ -1087,7 +1087,16 @@ html body #loilo-m3e-subs m3e-action-list {
   overflow: visible !important;
 }
 /* The row's own base draws the hover/focus shape (ListItemElement.ts:231), so
-   the host must not clip it. */
+   the host must not clip it. Its resting shape is `none`, which makes the base
+   snap back to 0px the moment the pointer leaves — the fading state layer then
+   reads as a square-edged block. Pin the base to the hover radius so the
+   silhouette never changes. */
+html body #loilo-m3e-subs m3e-list-action,
+html body #loilo-m3e-notes m3e-list-action {
+  --m3e-list-item-container-shape: var(--md-sys-shape-corner-medium, 12px);
+  --m3e-list-item-hover-container-shape: var(--md-sys-shape-corner-medium, 12px);
+  --m3e-list-item-focus-container-shape: var(--md-sys-shape-corner-medium, 12px);
+}
 html body #loilo-m3e-subs m3e-list-action {
   display: block !important;
   border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
