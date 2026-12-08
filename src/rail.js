@@ -63,7 +63,10 @@ function shelfButtons() {
 }
 
 function sections() {
-  return [...document.querySelectorAll(".roundListSectionGroup > .roundListSection")];
+  // Scope to the rail: the 提出箱 tab reuses .roundListSectionGroup for the
+  // submission list inside the course panel, and an unscoped query pulled
+  // those sections into the rail mirror's signature and tree.
+  return [...(railRoot() || document).querySelectorAll(".roundListSectionGroup > .roundListSection")];
 }
 
 function labelOf(el) {

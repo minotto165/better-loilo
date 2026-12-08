@@ -41,6 +41,7 @@ function setMirrorAttr(key, on) {
   if (on) set.add(key);
   else set.delete(key);
   const next = [...set].sort().join(" ");
+  if (next === cur) return; // no writes on a no-op: the observer sees every one
   if (next) root.setAttribute("data-m3e-panels", next);
   else root.removeAttribute("data-m3e-panels");
 }
@@ -226,10 +227,21 @@ function buildNotes() {
 
 /** ---------- submissions: panel roundListSectionGroup → m3e-list ---------- */
 
+// (.roundListSectionGroup is LoiLo's generic list container: the rail's note
+// list uses it too, so a group only counts as the submission list when its
+// rows actually carry submission state.)
+function isSubsGroup(group) {
+  if (!group) return false;
+  return [...group.querySelectorAll(".roundListItem")].some(
+    (r) => /submission/i.test(r.className) || r.querySelector(".submissionStatusBadge, .submissionStatusText"),
+  );
+}
+
 function subsRoot() {
-  // The same list appears twice: inside the 提出箱 side sheet (its own route,
-  // /submissions) and inside the course panel (a top tab). Whichever is on
-  // screen owns the mirror, so the sheet wins while it is open.
+  // The same list appears three times: the 提出箱 side sheet (its own route,
+  // /submissions), the course panel's 提出箱 top tab, and the panel root.
+  // Whichever is on screen owns the mirror, so the sheet wins while it is open.
+  //
   // Read visibility off the sheet, never off the group: the group is
   // display:none precisely because this mirror exists, so testing the group
   // made the sheet fall back to the panel root and the mirror stopped
@@ -237,9 +249,16 @@ function subsRoot() {
   const sheet = document.querySelector(".submissionBox");
   if (sheet && sheet.getClientRects().length) {
     const group = sheet.querySelector(".navBody > .roundListSectionGroup");
-    if (group) return group;
+    if (isSubsGroup(group)) return group;
   }
-  return document.querySelector(".coursePanel .navBody:not(.courseMenuBody) .roundListSectionGroup");
+  // Closing and reopening the 提出箱 tab drops the sheet and React renders the
+  // same list straight into the panel's own navBody (.courseMenuBody). Nothing
+  // resolved a root there, the rail's blanket hide still applied, and the
+  // panel came back empty on the second open.
+  const tabbed = document.querySelector(".courseMenuBody .navBody > .roundListSectionGroup");
+  if (isSubsGroup(tabbed)) return tabbed;
+  const fallback = document.querySelector(".coursePanel .navBody:not(.courseMenuBody) .roundListSectionGroup");
+  return isSubsGroup(fallback) ? fallback : null;
 }
 
 // LoiLo signals the state of a submission with a pictogram baked into an
@@ -479,6 +498,18 @@ function reconcile() {
   for (const key of ["notes", "subs", "timeline"])
     if (key === "timeline" && CSS_ONLY_TIMELINE) continue; else {
     try {
+      // React replaces the panel body wholesale on a tab switch, which takes
+      // the mirror with it while the data-m3e-panels token (and therefore the
+      // hide rule on the original) survives. The signature alone never sees
+      // that: the rows are unchanged, so nothing rebuilt and the panel stayed
+      // empty. A token without its node always rebuilds (or clears the token).
+      const node = document.getElementById({ notes: NOTES_ID, subs: SUBS_ID, timeline: TIMELINE_ID }[key]);
+      const token = document.documentElement.dataset.m3ePanels || "";
+      if (!node && token.split(/\s+/).includes(key)) {
+        if (BUILDS[key]()) lastSig[key] = SIGS[key]();
+        else lastSig[key] = null;
+        continue;
+      }
       const sig = SIGS[key]();
       if (sig !== lastSig[key]) {
         if (BUILDS[key]()) lastSig[key] = SIGS[key]();
