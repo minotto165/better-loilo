@@ -4,6 +4,8 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Material 3 Expressive re-skin for LoiLoNote School",
+  "license": "Apache-2.0",
+  "author": "minotto",
   "scripts": {
     "tokens": "bun scripts/gen-tokens.mjs",
     "icons": "bun scripts/gen-icons.mjs",

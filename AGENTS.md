@@ -582,6 +582,9 @@ bun run mock       # .tmp/mock-*.html / fab-preview-*.html を生成して目視
   挙動をこの版で合わせ込んでいるので、上げるときは再計測してから。
 - アイコンの対応を足す → `scripts/gen-icons.mjs` の `MAP` を編集して `bun run icons`。
 - 生成物（`tokens.generated.css` / `icons.generated.css` / `m3e.bundle.js`）はコミットする。
+- ライセンスは **Apache-2.0**（`LICENSE`）。バンドルに含まれる `lit` / `@m3e/web`
+  （いずれも MIT）とは互換。新規ファイルを足すときも同じ条件で配布する前提で書く。
+  コードの出所を外部から持ち込むときは、そのライセンスが Apache-2.0 と両立するか確認する。
 - アイコンを足す → `src/vendor/m3e-entry.js` のコメント一覧に名前を加え
   `bun run vendor`（`m3e-icon` 用）、`scripts/gen-icons.mjs` の `MAP` と
   `bun run icons`（マスク用）。
