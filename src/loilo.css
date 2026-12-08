@@ -3799,6 +3799,10 @@ html[data-m3e-accent] body .circleActivityIndicator m3e-loading-indicator {
   position: absolute !important;
   inset: 0;
   margin: auto;
+  /* A step up from the 48/38 default: the spinner always sits alone on a
+     large empty surface, where the spec size reads as too small. */
+  --m3e-loading-indicator-container-size: 56px;
+  --m3e-loading-indicator-active-indicator-size: 44px;
   /* The spinner never owned the pointer: LoiLo keeps the page interactive
      behind it (`pointer-events: none` on the orbit layer). */
   pointer-events: none;
