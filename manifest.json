@@ -36,6 +36,7 @@
         "https://*.loilonote.app/*"
       ],
       "js": [
+        "src/canvas-skin.js",
         "src/vendor/m3e.bundle.js",
         "src/fab-kit.js",
         "src/fab.js",

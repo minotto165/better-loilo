@@ -329,7 +329,8 @@ React はルートごと差し替えるので、消えるときは一緒に消�
 
 ノート（キャンバス）画面の外周は DOM なので M3E 化できる。対象は左レール
 （戻る / 6 ツール / 資料箱・提出・送る / ゴミ箱）、ヘッダーの締切チップと
-コース名。カードそのものは canvas 描画なので触らない。
+コース名。カードと矢印は canvas 描画だが、色と形だけなら
+`src/canvas-skin.js` が差し替える（次節）。
 
 ロイロはレールのアイコンを `<img src="…/7.13.0/svg/camera_margin_less.svg">`
 で描く。`<img>` は色を持てないので、`src/note.js` が Material Symbol の
@@ -444,6 +445,51 @@ FAB は2画面にあるが、組み立ては `src/fab-kit.js` の `create()` 1�
 - 2 つの FAB は画面ごとに 1 つだけ出す。`src/fab.js` の `relevant()` が
   `[data-m3e-note-rail]`（キャンバス）と `.focusScope.editor`（カード編集）を検出して
   一覧用 FAB を `hidden` にする（キャンバスは `src/note-fab.js` が持つ）。
+### キャンバスのカードと矢印（`src/canvas-skin.js`）
+
+ノートの中身は `<canvas class="2d-canvas">` の描画で DOM を持たない。
+ただし色は描画コードに**リテラルで書かれている**ので、
+`CanvasRenderingContext2D.prototype` を包んで「その色で描かれたら
+トークンの色に差し替える」だけで M3E のパレットに揃う。
+`document_start` で包む必要がある（プロトタイプのメソッドは
+コンテキスト生成時に束縛される）。
+
+カード 1 枚はこの順で描かれる（実測）:
+
+1. `fillRect(#ffffff)` — 面
+2. `stroke(#e6e6e6, lineWidth 1)` — 枠
+3. `clip` — 中身のクリップ
+4. `drawImage` / `fillText` … — 中身
+
+矢印は `stroke(#f3ba04, 3.765)`（縁）+ `stroke(#ffeb32, 3.265)`（本体）、
+選択は `fillRect(#b3ddfc)` + `stroke(#a1c7e3)`。
+
+| 対象 | 元 | 置換後 |
+| --- | --- | --- |
+| カード面 | `#ffffff` の `fillRect`（w>24, h>16） | 同じ白のまま `roundRect` 12px |
+| カード枠 | `#e6e6e6` / lineWidth<=1.5 | `outline-variant` + 同じ roundRect |
+| 中身のクリップ | 面と同 bbox の `clip` | 同じ roundRect で clip |
+| 矢印 | `#f3ba04` / `#ffeb32` | `primary` |
+| 選択 | `#b3ddfc` / `#a1c7e3` | `secondary-container` / `primary` |
+
+角丸は**面・枠・クリップの 3 つを同じ `roundRect` に置き換えて初めて
+成立する**。面だけ丸めると中身のクリップが四角いままなので、角から
+画像がはみ出す。`fillRect` を差し替えるときは `beginPath()` で
+アプリのパスを捨てるため、直後に必ず `beginPath()` し直す命令列で
+あることを実測で確認してから当てている。
+
+面の色は**白のまま**にした。中身の文字・画像は白背景前提で描かれて
+いるので、暗い `surface-container-low` にすると文字が読めなくなる。
+M3E のカード（暗い面）にはならないが、中身の可読性を優先している。
+
+トークンは 800ms TTL + `html` の `data-m3e-accent` / `-dark` / `-scheme`
+の変更で無効化する。初回描画は `<m3e-theme>` がまだトークンを書いて
+いないことがあり、永続キャッシュにすると別テーマの色を掴んだまま
+固定される（実際に一度そうなった）。
+
+無効化は `html[data-m3e-canvas="off"]`。LoiLo が描画色を変えた場合は
+単に当たらなくなり、元の見た目に戻るだけで壊れない。
+
 ### ノートエディタのクローム（`src/editor-chrome.js`）
 
 カードを開いた編集画面。カードそのものは canvas だが、ヘッダーとフッターは
@@ -805,7 +851,10 @@ app bar は 3 ペインで 1 つの規則を共有する。セレクタは
 - ノートエディタでペン列を開いている間は、ロイロ自身が他のツールを
   `opacity: 0` / `pointer-events: none` にする。ミラーは 戻る / カードを追加 /
   送る / 指ツール だけを残し、ツール列はペン列に譲る。
-- ノート内のカードは **canvas 描画**なので対象外。UI クロームのみ。
+- ノート内のカードは **canvas 描画**なので M3E のコンポーネントには
+  できない。`src/canvas-skin.js` が色・角丸・枠・矢印だけを差し替える
+  （面は白のまま。理由は上記）。中身のタイポグラフィと状態レイヤーは
+  canvas 側の領分。
   調査結果: canvas は 1 枚で、`CanvasRenderingContext2D` のメソッドを
   `document_start` で包めば描画命令はすべて見える（`fillText` / `drawImage` /
   `fill` など）。ただしカードの角丸は `roundRect` ではなく `arc` + `clip` の
@@ -832,6 +881,7 @@ src/
   fab-kit.js            FAB の組み立て（create / rebind、MAIN world）
   fab.js                ノート一覧の FAB と元ボタンへの転送（MAIN world）
   note-fab.js           キャンバスの FAB（レールの 6 ツール、MAIN world）
+  canvas-skin.js        キャンバスのカード/矢印の色と角丸（MAIN world）
   rail.js               左レールの m3e-nav-menu mirror（MAIN world）
   tabs.js               上部タブバーの m3e-nav-bar mirror（MAIN world）
   account.js            右上アカウント mirror（MAIN world）
