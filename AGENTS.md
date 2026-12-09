@@ -172,8 +172,11 @@ shrink-wrap するホストに `width: 100%` を与える。項目はコンポ�
 fit-content 幅のまま `.base { justify-content: center }` で中央に寄せて
 クラスタを作る（右端のアカウント mirror とは離れる）。
 loilo.css section 15。ヘッダー行は 40px からバーの高さに伸び、LoiLo の
-`margin: 10px 16px 2px` を外してバーは top に密着する。アカウント mirror の
-top はこのモードでは 12px（40px ボタンの中心合わせ）。
+`margin: 10px 16px 2px` と `padding-inline: 4px` を外してバーは top・左右に密着する
+（padding を残すとバーの面がヘッダーより 4px 内側で始まり、左端に細い隙間が出る）。
+アカウント mirror の top はこのモードでは 12px（40px ボタンの中心合わせ）。
+`padding: 0` は詳細度が同じ `.nav .navHeader` の一括規則（`padding: 0 4px !important`）
+に負けるので、そちらから `.courseMenuHeader` を `:not()` で外しておく。
 
 `src/tabs.js` は **IIFE で包むこと**。MAIN world の content script はページと
 大域スコープを共有するため、`rail.js` が大域に宣言している

@@ -887,6 +887,11 @@ html[data-m3e-topbar="mirror"] body .courseMenuTabList {
 html[data-m3e-topbar="mirror"] body .navHeader.courseMenuHeader {
   height: auto !important;
   margin: 0 !important;
+  /* LoiLo's app bar carries padding-inline: 4px for its icon buttons. The
+     mirror's bar is a full-bleed surface, so that padding only leaves a 4px
+     sliver of header surface at each end (measured: bar 384..1633 inside a
+     380..1637 header). */
+  padding: 0 !important;
 }
 html[data-m3e-topbar="mirror"] body .navHeaderGrid {
   grid-template-rows: auto !important;
@@ -3611,7 +3616,7 @@ html[data-m3e-dark="true"] body .materialBox .materialBoxContents .materialBoxDi
 /* The three side panes share one app bar. LoiLo paints `.navHeader::after`
    with a translucent white strip that survives any scheme, so repaint both the
    bar and its overlay, and give every pane body the same top inset. */
-html[data-m3e-accent] body .nav .navHeader {
+html[data-m3e-accent] body .nav .navHeader:not(.courseMenuHeader) {
   box-sizing: border-box !important;
   height: 64px !important;
   min-height: 0 !important;
